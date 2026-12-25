@@ -6,7 +6,7 @@ globalThis.World = (() => {
   // Mỗi vùng có chỗ cho 2 con bug.
   const BUGS = SITES.map(s => [{ x: s.x - 3, y: s.y + 4 }, { x: s.x + 3, y: s.y - 4 }]);
   // Người đứng cạnh đường. Bạn đứng ngay phía trên để nói chuyện.
-  const NPCS = [{ id: 'sage', x: 8, y: 12 }, { id: 'libr', x: 35, y: 12 }, { id: 'exam', x: 44, y: 24 }];
+  const NPCS = [{ id: 'sage', x: 8, y: 12 }, { id: 'smith', x: 17, y: 12 }, { id: 'libr', x: 35, y: 12 }, { id: 'exam', x: 44, y: 24 }];
   const BIOMES = [
     { a: '#5aa84f', b: '#6fbd5c', road: '#d9b777', sky: ['#7cc8f2', '#b6e3f7'], hill: '#3f8f5a', things: ['tree', 'tree', 'mush'] },
     { a: '#4d5a52', b: '#5b6a5f', road: '#8b8577', sky: ['#2b2f52', '#565c8a'], hill: '#363d4d', things: ['grave', 'grave', 'dead'] },

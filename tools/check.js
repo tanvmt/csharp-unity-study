@@ -25,5 +25,11 @@ for (const h of HUNT) {
 for (const t of TOPICS) for (const x of t.ex || []) if (!x.n || !x.good || !x.e) err.push(`${t.id}: ví dụ thiếu n, good hoặc e`);
 for (const w of PLAN) for (const t of w.topics) if (!TOPICS.some(x => x.id === t)) err.push(`plan.js: không có chủ đề ${t}`);
 for (const t of TOPICS) if (!PLAN.some(w => w.topics.includes(t.id))) err.push(`plan.js: chủ đề ${t.id} chưa nằm trong tuần nào`);
-console.log(err.length ? err.join('\n') : `OK: ${TOPICS.length} chủ đề, ${QS.length} câu, ${tasks.length} mốc lộ trình, ${HUNT.length} bài săn bug`);
+const lab = require('./lab.js'), at = f => path.join(root, 'unity', f);
+for (const l of LAB) {
+  if (!l.name || !l.see.length || !l.hints.length || !l.why.length || !PLAN[l.w - 1]) err.push(`${l.id}: bài Unity thiếu nội dung hoặc sai tuần`);
+  for (const d of ['De/Bai/', 'DapAn/']) if (!fs.existsSync(at(d + l.file + '.cs'))) err.push(`${l.id}: thiếu unity/${d}${l.file}.cs`);
+}
+if (fs.readFileSync(lab.out, 'utf8').replace(/\r/g, '') !== lab.make()) err.push('unity/De/bai.json đã cũ, hãy chạy node tools/lab.js');
+console.log(err.length ? err.join('\n') : `OK: ${TOPICS.length} chủ đề, ${QS.length} câu, ${tasks.length} mốc lộ trình, ${HUNT.length} bài săn bug, ${LAB.length} bài Unity`);
 process.exitCode = err.length ? 1 : 0;

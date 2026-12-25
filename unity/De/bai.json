@@ -1,0 +1,107 @@
+{
+ "list": [
+  {
+   "id": "bai01",
+   "file": "Bai01_TuiDo",
+   "name": "Túi đồ và kệ hàng",
+   "see": [
+    "Nhặt thêm món đã có trong túi nhưng số lượng không tăng.",
+    "Bấm hoàn tác thì túi đồ trống trơn.",
+    "Bấm nút nào trên kệ hàng cũng báo lỗi."
+   ]
+  },
+  {
+   "id": "bai02",
+   "file": "Bai02_ThanhMau",
+   "name": "Thanh máu",
+   "see": [
+    "Thanh máu luôn chậm một nhịp: mất máu rồi mà vẫn hiện số cũ.",
+    "Vừa bật lên thì thanh máu hiện 0, dù nhân vật còn máu.",
+    "Mở và đóng menu vài lần thì mỗi cú đánh làm thanh máu cập nhật nhiều lần."
+   ]
+  },
+  {
+   "id": "bai03",
+   "file": "Bai03_PopupMua",
+   "name": "Popup mua vàng",
+   "see": [
+    "Bấm nút Mua hai lần thật nhanh thì mua hai lần.",
+    "Mất mạng một lần là nút Mua bị khoá luôn, không báo gì cho người chơi.",
+    "Đóng popup lúc đang chờ server thì Console hiện MissingReferenceException."
+   ]
+  },
+  {
+   "id": "bai04",
+   "file": "Bai04_LuuGame",
+   "name": "Dữ liệu quái và file save",
+   "see": [
+    "Đánh một con quái thì mọi con cùng loại đều mất máu.",
+    "Người chơi cũ cập nhật game xong thì mất sạch vàng.",
+    "File save bị hỏng thì game lỗi ngay lúc mở, không vào được nữa."
+   ]
+  },
+  {
+   "id": "bai05",
+   "file": "Bai05_DonRac",
+   "name": "Dọn rác bộ nhớ",
+   "see": [
+    "Bảng điểm tạo rác ở mỗi khung hình dù điểm không đổi.",
+    "Hàm đếm quân còn sống cũng tạo rác mỗi lần gọi.",
+    "Đạn lấy lại từ pool vẫn gọi hàm của lần bắn trước."
+   ]
+  },
+  {
+   "id": "bai06",
+   "file": "Bai06_BaiBan",
+   "name": "Bãi bắn",
+   "see": [
+    "Đạn bay nhanh thì xuyên qua tường mỏng.",
+    "Quái ở sau lưng vẫn bị coi là ở phía trước.",
+    "Đi chéo nhanh hơn đi thẳng."
+   ]
+  },
+  {
+   "id": "bai07",
+   "file": "Bai07_ToMau",
+   "name": "Tô màu cả vùng",
+   "see": [
+    "Lưới không vuông thì đọc nhầm ô.",
+    "Tô tới mép lưới thì báo lỗi vượt chỉ số.",
+    "Số ô đã tô bị đếm nhiều hơn thực tế.",
+    "Tô bằng đúng màu đang có thì vòng lặp chạy mãi."
+   ]
+  },
+  {
+   "id": "bai08",
+   "file": "Bai08_LenDienThoai",
+   "name": "Lên điện thoại thật",
+   "see": [
+    "Trên điện thoại dài, giao diện bị đẩy ra ngoài màn hình.",
+    "Máy để ngôn ngữ tiếng Việt thì quái chạy nhanh gấp mười lần.",
+    "Vuốt tắt app trên điện thoại thì mất tiến độ."
+   ]
+  },
+  {
+   "id": "bai09",
+   "file": "Bai09_NhiemVu",
+   "name": "Buff và nhiệm vụ",
+   "see": [
+    "Cộng buff rồi gỡ buff thì chỉ số bị hụt đi.",
+    "Lên cấp trong lúc có buff thì chỉ số không tăng.",
+    "Tắt game lúc rương đang mở thì mất thưởng.",
+    "Bấm nhận hai lần thì được thưởng hai lần, và nhiệm vụ chưa xong cũng nhận được."
+   ]
+  },
+  {
+   "id": "bai10",
+   "file": "Bai10_QuaHangNgay",
+   "name": "Review code AI: quà hằng ngày",
+   "see": [
+    "Tối qua nhận quà lúc 20 giờ, sáng nay vào thì chưa nhận được.",
+    "Nghỉ một tuần mà chuỗi ngày vẫn tăng tiếp.",
+    "Ngày đầu tiên nhận 20 vàng thay vì 10.",
+    "Đồng hồ đếm ngược hiện 9:5:3."
+   ]
+  }
+ ]
+}

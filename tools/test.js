@@ -59,7 +59,8 @@ test('XP: thưởng lớn chỉ lần đầu, không giảm khi trả lời sai,
   eq(C.xp(s), 70);
   s.rpg.a = { d: '2026-12-24', k: 'p1', ok: 1, t: 1 }; s.rpg.b = { d: '2026-12-24', k: 'p1', ok: 1, t: 2 }; s.rpg.c = { d: '2026-12-24', k: 'p2', ok: 0, t: 3 };
   s.rpg['hunt-x'] = { d: '2026-12-24', k: 'hunt', ok: 3, t: 4 };
-  eq(C.xp(s), 220); eq(C.xp(C.merge(s, C.clean(JSON.parse(JSON.stringify(s))))), 220);
+  s.rpg['lab-bai01'] = { d: '2026-12-24', k: 'lab', ok: 1, t: 5 };
+  eq(C.xp(s), 280); eq(C.xp(C.merge(s, C.clean(JSON.parse(JSON.stringify(s))))), 280);
   eq([0, 99, 100, 300].map(x => C.level(x).lv), [1, 1, 2, 3]);
 });
 test('bản đồ: đi tới được mọi cổng trùm và mọi con bug', () => {
@@ -72,7 +73,7 @@ test('bản đồ: đi tới được mọi cổng trùm và mọi con bug', () 
 });
 test('hình pixel: đủ cột và đủ màu', () => {
   require('../js/sprites.js');
-  for (const id of ['hero', 'hero-up1', 'hero-side1', 'sage', 'libr', 'exam', ...Object.keys(Sprites.ART), ...Object.keys(Sprites.THINGS)]) {
+  for (const id of ['hero', 'hero-up1', 'hero-side1', 'sage', 'smith', 'libr', 'exam', ...Object.keys(Sprites.ART), ...Object.keys(Sprites.THINGS)]) {
     const rows = Sprites.rowsOf(id), col = Sprites.colors(id);
     eq([id, new Set(rows.map(r => r.length)).size, [...new Set(rows.join(''))].filter(c => c !== '.' && !col[c])], [id, 1, []]);
   }
@@ -92,4 +93,9 @@ test('di chuyển: đổi hướng ngay giữa ô, không xuyên vật cản dù
   }
   const f = World.front(0), g = World.walk({ x: f.x + .45, y: f.y + 1 }, 0, -1, 1.5); // hơi lệch vẫn vào được lối lên cổng
   eq(World.free(g.x, g.y) && g.y < f.y + .5, true);
+});
+test('bài Unity: mã trên web trùng với mã Unity hiện ra', () => {
+  require('../data/lab.js');
+  eq([labCode('bai01'), labCode('bai04'), labCode('bai10')], ['1C9ZC4I', '0S51CF1', '146X6QW']); // chép từ kết quả chấm trong Unity
+  eq(new Set(LAB.map(l => labCode(l.id))).size, LAB.length);
 });

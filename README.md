@@ -1,10 +1,19 @@
 # Ôn tập C# và Unity
 
-Trang web học C# và Unity: hơn 230 câu hỏi có giải thích, lý thuyết kèm ví dụ code, lịch ôn lặp lại ngắt quãng, lộ trình 10 tuần kèm bài thực hành, lịch học, bài kiểm tra tính giờ, chế độ phiêu lưu RPG (đấu trùm, săn bug), ghi chú và sổ tay. Không cần cài đặt hay build.
+Trang web học C# và Unity: hơn 230 câu hỏi có giải thích, lý thuyết kèm ví dụ code, lịch ôn lặp lại ngắt quãng, lộ trình 10 tuần kèm bài thực hành, lịch học, 10 bài sửa bug trong Unity 6 có chấm tự động, bài kiểm tra tính giờ, chế độ phiêu lưu RPG (đấu trùm, săn bug), ghi chú và sổ tay. Không cần cài đặt hay build.
 
 ## Dùng thử
 
 Mở `index.html` bằng Chrome, Edge, Firefox hoặc Safari bản mới.
+
+## Bài thực hành trong Unity
+
+Mở thư mục `unity/` bằng Unity Hub (**Add**), dùng Unity 6 bản 6000.3.27f2. Bảng bài tập tự hiện ra, hoặc mở ở menu **Phòng tập**. Với mỗi bài: **Chơi thử** để thấy lỗi, **Mở code** để sửa, **Chấm bài** để kiểm tra. Đạt hết thì nhập mã hoàn thành vào mục **Unity** trên web.
+
+- Bài bạn đang làm nằm ở `unity/Assets/BaiTap/Bai/`. Git bỏ qua thư mục này, nên `git pull` không ghi đè bài của bạn.
+- `unity/De/` là đề gốc và bài chấm, `unity/DapAn/` là code đã sửa.
+- Tên bài, triệu chứng, gợi ý nằm ở `data/lab.js`. Sửa xong thì chạy `node tools/lab.js`.
+- Chấm cả 10 bài bằng dòng lệnh, kết quả ở `unity/Logs/ket-qua.txt`: `Unity.exe -batchmode -projectPath unity -executeMethod PhongTap.Lab.BatchGrade`
 
 ## Đưa lên web bằng GitHub Pages
 
@@ -41,6 +50,7 @@ Trước khi push (cần Node.js), cập nhật mã phiên bản rồi kiểm tr
 
 ```
 node tools/format.js   # xuống dòng code C# trong dữ liệu
+node tools/lab.js      # chép tên bài Unity sang project
 node tools/stamp.js
 node tools/check.js
 node --test tools/test.js
@@ -51,6 +61,7 @@ node --test tools/test.js
 | Đường dẫn | Nội dung |
 |---|---|
 | `data/` | Lý thuyết, câu hỏi, lộ trình |
+| `unity/` | Project Unity 6 cho bài thực hành |
 | `js/core.js` | Lịch ôn, gộp dữ liệu |
 | `js/sync.js` | Đồng bộ qua Gist |
 | `js/app.js` | Giao diện |

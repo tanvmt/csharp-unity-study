@@ -54,7 +54,7 @@ function status() {
 }
 
 // ---- Điều hướng ----
-const MENU = [['nhan-vat', 'Nhân vật', 'hero'], ['hom-nay', 'Hôm nay', 'i-sun'], ['lich', 'Lịch', 'i-cal'], ['chu-de', 'Chủ đề', 'i-book'], ['lo-trinh', 'Lộ trình', 'i-map'], ['kiem-tra', 'Kiểm tra', 'i-sword'], ['so-tay', 'Sổ tay', 'i-note'], ['dong-bo', 'Đồng bộ', 'i-disk']];
+const MENU = [['nhan-vat', 'Hồ sơ', 'hero'], ['hom-nay', 'Hôm nay', 'i-sun'], ['lich', 'Lịch', 'i-cal'], ['chu-de', 'Chủ đề', 'i-book'], ['lo-trinh', 'Lộ trình', 'i-map'], ['thuc-hanh', 'Unity', 'i-lab'], ['kiem-tra', 'Kiểm tra', 'i-sword'], ['so-tay', 'Sổ tay', 'i-note'], ['dong-bo', 'Đồng bộ', 'i-disk']];
 // Cảnh đang hiện: title, world (bản đồ), battle, panel (cửa sổ đè lên bản đồ).
 const scene = () => document.body.dataset.scene;
 function setScene(s, title = '') {
@@ -65,7 +65,7 @@ function setScene(s, title = '') {
 }
 const closePanel = () => { if (route() === 'phieu-luu') rpg.toMap(); else location.hash = 'phieu-luu'; $('world').focus({ preventScroll: true }); };
 const route = () => location.hash.slice(1) || 'phieu-luu';
-const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam, 'phieu-luu': () => rpg.view(), 'nhan-vat': () => rpg.viewHero() };
+const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam, 'thuc-hanh': viewLab, 'phieu-luu': () => rpg.view(), 'nhan-vat': () => rpg.viewHero() };
 function render() {
   const r = route(), t = r.startsWith('chu-de-') && topicOf(r.slice(7));
   const here = r === 'lam-bai' ? run.from : t ? 'chu-de' : r;
@@ -115,13 +115,15 @@ function viewTopic(t) {
   ${(t.ex || []).map(x => `<h3>${esc(x.n)}</h3>${x.bad ? `<p class="meta">Dễ sai</p><pre tabindex="0">${paint(x.bad)}</pre>` : ''}<p class="meta">Nên viết</p><pre tabindex="0">${paint(x.good)}</pre><p>${rich(x.e)}</p>`).join('')}`;
 }
 
+const labDone = l => S.rpg['lab-' + l.id]?.ok;
+const labOf = w => LAB.filter(l => PLAN[l.w - 1] === w);
 const ticked = id => !!S.tasks[id]?.on;
 const weekQs = w => QS.filter(q => w.topics.includes(q.t));
 // Bước tiếp theo của một tuần, null nếu tuần đã xong.
 function nextStep(w) {
   const c = count(weekQs(w));
   if (c.seen < c.n) return `đọc lý thuyết và làm câu hỏi, còn ${c.n - c.seen} câu mới`;
-  if (!ticked(w.doing.id)) return 'làm bài thực hành';
+  if (!ticked(w.doing.id) && !labOf(w).some(labDone)) return 'làm bài thực hành';
   if (!ticked(w.ask.id)) return 'tự giải thích lại';
   if (!passed(w)) return 'hạ trùm hoặc đạt bài kiểm tra tuần';
   return null;
@@ -134,7 +136,7 @@ function viewPlan() {
   <p>Mỗi tuần khoảng 30 phút mỗi ngày. "Tuần" chỉ là gợi ý: xong đủ 5 bước thì đi tiếp, chưa xong thì học thêm vài ngày.</p>
   <details class="how"><summary>Cách học một tuần</summary><ul class="rhythm">
   <li><b>Ngày 1 tới 3</b>Mở trang Hôm nay, ôn câu tới hạn trước, đọc lý thuyết rồi làm câu mới.</li>
-  <li><b>Ngày 4 và 5</b>Làm bài thực hành trong một project Unity trống. Bài nhỏ, không cần đẹp.</li>
+  <li><b>Ngày 4 và 5</b>Làm bài Unity của tuần (có chấm tự động), hoặc tự làm bài gợi ý trong một project trống.</li>
   <li><b>Ngày 6</b>Đóng hết tài liệu, tự trả lời các câu ở bước 4 bằng lời của mình, rồi đấu trùm hoặc làm bài kiểm tra tuần.</li>
   <li><b>Ngày 7</b>Nghỉ, chỉ ôn câu tới hạn.</li></ul>
   <p>Học xong một tuần, bạn sẽ tự nhận ra chủ đề đó khi đọc code hằng ngày hoặc khi làm game riêng. Không cần đặt thành bài tập riêng.</p></details>`
@@ -144,10 +146,41 @@ function viewPlan() {
     <p><strong>Mục tiêu:</strong> ${esc(w.goal)}</p>
     <ol class="steps"><li><h3>Đọc lý thuyết</h3><p>${w.topics.map(id => `<a href="#chu-de-${id}">${esc(topicOf(id).n)}</a>`).join(', ')}. Với mỗi ví dụ "Dễ sai", tự tìm lỗi trước khi xem "Nên viết".</p></li>
     <li><h3>Làm câu hỏi</h3><p>Đã học ${c.seen}/${c.n} câu, nhớ chắc ${c.solid}.</p><div class="row"><button data-run="week" data-i="${i}">${c.seen < c.n ? `Làm ${Math.min(10, c.n - c.seen)} câu mới` : 'Làm lại các câu của tuần'}</button></div></li>
-    <li><h3>Thực hành: ${esc(w.doing.x)}</h3><ul>${w.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(w.doing.c) + '</small>')}</li>
+    <li><h3>Thực hành</h3>${labOf(w).map(l => `<p>${labDone(l) ? 'Đã xong bài' : 'Bài'} sửa lỗi trong Unity 6, có chấm tự động: <a href="#thuc-hanh">${esc(l.name)}</a></p>`).join('')}<p>${labOf(w).length ? 'Hoặc tự làm từ đầu: ' : ''}<strong>${esc(w.doing.x)}</strong></p><ul>${w.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(w.doing.c) + '</small>')}</li>
     <li><h3>Tự giải thích, không nhìn tài liệu</h3><ul>${w.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.ask.id, 'Tôi giải thích được cả ' + w.ask.list.length + ' câu<small>Câu nào ấp úng thì đọc lại lý thuyết, mai thử lại.</small>')}</li>
     <li><h3>Thử thách cuối tuần</h3><p>${passed(w) ? 'Đã vượt qua.' : 'Chọn một: hạ trùm của vùng, hoặc đạt 80% bài kiểm tra tính giờ.'}</p><div class="row"><button data-boss="${weekKey(w)}">Đấu trùm</button><button data-exam="${weekKey(w)}">Làm bài kiểm tra tuần ${i + 1}</button></div></li></ol></details>`;
   }).join('');
+}
+
+// ---- Thực hành trong Unity ----
+const REPO = 'https://github.com/tanvmt/csharp-unity-study';
+function viewLab() {
+  const n = LAB.filter(labDone).length, next = LAB.find(l => !labDone(l));
+  $('view').innerHTML = `<h2>Thực hành trong Unity 6</h2>
+  <p>10 bài, mỗi bài là một đoạn code game đang có bug. Bạn sửa trong Unity, Unity tự chấm. Đã xong ${n}/${LAB.length} bài.</p>
+  <details class="how" ${n ? '' : 'open'}><summary>Làm ở đâu, chấm thế nào</summary><ol>
+  <li><a href="${REPO}/archive/refs/heads/main.zip">Tải project về</a> rồi giải nén. Nếu bạn dùng git thì clone <a href="${REPO}" target="_blank" rel="noopener">repo này</a>.</li>
+  <li>Mở Unity Hub, chọn <b>Add</b>, trỏ vào thư mục <code>unity</code> bên trong. Mở bằng Unity 6 (project dùng bản 6000.3.27f2).</li>
+  <li>Bảng bài tập tự hiện ra. Nếu lỡ đóng, mở lại ở menu <b>Phòng tập</b>.</li>
+  <li>Bấm <b>Chơi thử</b> để thấy lỗi, <b>Mở code</b> để sửa, rồi <b>Chấm bài</b>.</li>
+  <li>Đạt hết thì Unity hiện một mã 7 ký tự. Nhập mã vào ô bên dưới để nhận 60 XP.</li></ol>
+  <p>Chấm theo kết quả chạy, nên sửa cách nào cũng được, miễn là đúng.</p></details>
+  <div class="ask"><input id="lab-code" aria-label="Mã hoàn thành" placeholder="Mã hoàn thành từ Unity" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="main" id="lab-send">Nhận XP</button></div>
+  <div id="lab-msg" role="status"></div>
+  ${LAB.map((l, i) => `<details class="week" id="lab-${l.id}" ${l === next ? 'open' : ''}><summary><b>Bài ${i + 1}: ${esc(l.name)}</b><small>${labDone(l) ? 'Đã xong' : `Tuần ${l.w}, ${esc(PLAN[l.w - 1].n)}`}</small></summary>
+    <p><strong>Người chơi báo:</strong></p><ul>${l.see.map(x => `<li>${rich(x)}</li>`).join('')}</ul>
+    <p>File cần sửa: <code>Assets/BaiTap/Bai/${l.file}.cs</code></p>
+    ${l.hints.map((h, j) => `<details class="how"><summary>Gợi ý ${j + 1}</summary><p>${rich(h)}</p></details>`).join('')}
+    <details class="how"><summary>Giải thích và đáp án, xem sau khi đã tự thử</summary><ul>${l.why.map(x => `<li>${rich(x)}</li>`).join('')}</ul><p><a href="${REPO}/blob/main/unity/DapAn/${l.file}.cs" target="_blank" rel="noopener">Xem code đã sửa</a></p></details></details>`).join('')}`;
+}
+function sendLab() {
+  const v = $('lab-code').value.trim().toUpperCase(), l = LAB.find(x => labCode(x.id) === v), say = x => { $('lab-msg').innerHTML = x; };
+  if (!v) return $('lab-code').focus();
+  if (!l) { Sfx.play('wrong'); return say('<p><strong>Mã này không khớp bài nào.</strong> Hãy chép lại đúng 7 ký tự trong bảng bài tập của Unity.</p>'); }
+  if (labDone(l)) return say(`<p>Bài "${esc(l.name)}" đã được tính trước đó rồi.</p>`);
+  const g = rpg.earn(() => { S.rpg['lab-' + l.id] = { d: today(), k: 'lab', ok: 1, t: Date.now() }; });
+  viewLab(); Sfx.play(g.up ? 'level' : 'win');
+  say(`<div class="res"><strong class="y">Xong bài: ${esc(l.name)}</strong>${rpg.gained(g)}</div>`);
 }
 
 // ---- Lịch ----
@@ -345,7 +378,7 @@ const RUNS = {
 };
 const CLICKS = {
   close: closePanel, play: () => startGame(), 'play-sound': () => { const on = !audioOn(); Sfx.set('music', on); Sfx.set('sfx', on); startGame(); },
-  check, idk: () => grade(false),
+  'lab-send': sendLab, check, idk: () => grade(false),
   next: () => { run.pos++; viewQuiz(); }, prev: () => { run.pos--; viewQuiz(); },
   add: () => {
     const x = $('entry').value.trim();
@@ -439,8 +472,9 @@ $('view').addEventListener('change', async e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'exam-ans' && !e.isComposing && !e.repeat) { e.preventDefault(); if (exam.pos < exam.list.length - 1) { exam.pos++; keepExam(); viewExam(); $('exam-ans')?.focus({ preventScroll: true }); } return; }
+  if (e.key === 'Enter' && e.target.id === 'lab-code' && !e.isComposing && !e.repeat) { e.preventDefault(); sendLab(); return; }
   if (e.key === 'Escape' && scene() === 'panel' && !e.isComposing) { if (/INPUT|TEXTAREA/.test(e.target.tagName)) e.target.blur(); else closePanel(); return; }
-  if (scene() === 'world' && /^[1-8]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') { location.hash = MENU[e.key - 1][0]; return; }
+  if (scene() === 'world' && /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') { location.hash = MENU[e.key - 1][0]; return; }
   if (!['lam-bai', 'phieu-luu'].includes(route()) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (route() === 'phieu-luu' && rpg.key(e)) return;
   if (e.key === 'Enter' && e.target.id === 'bt-ans') { e.preventDefault(); if (!e.repeat) rpg.enter(); }

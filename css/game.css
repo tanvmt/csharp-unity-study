@@ -74,3 +74,6 @@ body:not([data-scene=world]) :is(#hud,#place,#side,#prompt){display:none}
 @media(max-height:560px){#side,#place{display:none}#window{top:4px;bottom:4px}[data-scene=panel] :is(#menu,#corner){display:none}#hud{zoom:.7}#menu{bottom:4px;padding:4px}#menu a{height:46px;padding:3px 2px;font-size:14px}#menu a .sprite{width:24px;height:24px}#prompt{bottom:66px;width:min(640px,100% - 250px);grid-template-columns:56px minmax(0,1fr);padding:10px 14px;font-size:18px;max-height:calc(100% - 134px);overflow:auto}#prompt>.sprite{width:56px;height:56px;padding:3px}}
 @media(prefers-reduced-motion:reduce){#game *,#game{animation:none!important}#iris{display:none}}
 .btn.main{background:#ffcf4a;color:#2b1a05;box-shadow:0 -3px 0 #ffeaa6,0 3px 0 #9a6412,-3px 0 0 #ffdf7d,3px 0 0 #c98b2b}.btn.main:hover{background:#ffdc78}
+/* Thanh ô đồ có 9 ô: màn hẹp thì co ô lại, điện thoại thì nhãn xuống hai dòng */
+@media(max-width:830px){#menu{left:4px;right:4px;transform:none}#menu a{flex:1;width:auto;min-width:0}}
+@media(max-width:480px){#menu a{white-space:normal;text-align:center;line-height:.95;padding:3px 3px 2px}#menu a .sprite{width:26px;height:26px}}

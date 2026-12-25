@@ -69,6 +69,7 @@ globalThis.Core = (() => {
     const seen = new Set();
     for (const r of Object.values(s.rpg)) {
       if (r.k === 'hunt') x += r.ok * 10;
+      else if (r.k === 'lab') x += r.ok ? 60 : 0;
       else if (r.ok) { x += seen.has(r.k) ? 20 : 100; seen.add(r.k); }
     }
     return x + 50 * new Set(Object.values(s.tests).filter(r => r.ok >= r.n * PASS).map(r => r.k)).size;

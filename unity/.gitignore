@@ -1,0 +1,16 @@
+/Library/
+/Temp/
+/Logs/
+/obj/
+/UserSettings/
+/Build*/
+*.csproj
+*.sln
+*.slnx
+.vs/
+.vscode/
+# Bài của bạn: Unity tự chép từ De/ ra, không đưa lên git
+/Assets/BaiTap/
+/Assets/BaiTap.meta
+# Cảnh tạm của bộ chấm bài
+/Assets/InitTestScene*

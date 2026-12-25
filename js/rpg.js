@@ -25,7 +25,7 @@ globalThis.Rpg = app => {
   const topicQs = ids => QS.filter(q => ids.includes(q.t));
   // Mức nhớ 0-100 của một nhóm câu, đủ 3 mức là tối đa.
   const recall = qs => Math.round(qs.reduce((a, q) => a + Math.min(app.S.q[q.id]?.b || 0, Core.SOLID), 0) / (qs.length * Core.SOLID) * 100);
-  const wins = () => new Set(Object.values(app.S.rpg).filter(x => x.k !== 'hunt' && x.ok).map(x => x.k));
+  const wins = () => new Set(Object.values(app.S.rpg).filter(x => BOSS[x.k] && x.ok).map(x => x.k));
   const hunted = id => app.S.rpg['hunt-' + id];
   const huntsOf = w => HUNT.filter(h => w.topics.includes(h.t));
   const level = () => Core.level(Core.xp(app.S));
@@ -57,8 +57,9 @@ globalThis.Rpg = app => {
   function prompt(n) {
     if (!n) return '<p>Bấm vào bản đồ để đi, hoặc dùng phím mũi tên, WASD. Enter để chọn.</p>';
     if (n.type === 'npc') {
-      const left = Core.session(app.S, QS, app.today()).length, [who, say, btn] = {
+      const left = Core.session(app.S, QS, app.today()).length, lab = LAB.find(l => !app.S.rpg['lab-' + l.id]), [who, say, btn] = {
         sage: ['Sư phụ Null', left ? `Hôm nay có ${left} câu chờ con. Mỗi lượt trả lời được 5 XP, đủ 10 lượt thưởng thêm 20.` : 'Hôm nay con đã ôn xong. Đi săn bug hoặc đấu trùm đi!', left ? '<button class="main" data-run="today">Bắt đầu học</button>' : '<button data-run="mix">20 câu ngẫu nhiên</button>'],
+        smith: ['Thợ rèn Prefab', lab ? `Đọc nhiều rồi, giờ cầm búa lên! Lò rèn của ta đặt trong Unity 6. Bài tiếp theo: ${lab.name}. Rèn xong được 60 XP.` : 'Cả 10 món đều đã rèn xong. Tay nghề khá lắm!', '<a class="btn main" href="#thuc-hanh">Vào lò rèn</a>'],
         libr: ['Thủ thư Heap', 'Suỵt! Đọc lý thuyết và ví dụ trước rồi hãy làm câu hỏi. Cần tìm chủ đề nào?', '<a class="btn main" href="#chu-de">Mở kho sách</a><a class="btn" href="#lo-trinh">Xem lộ trình</a>'],
         exam: ['Giám khảo Assert', 'Đúng 80% trở lên thì qua. Có tính giờ, không có gợi ý. Dám thử không?', '<a class="btn main" href="#kiem-tra">Vào phòng thi</a>']
       }[n.id];
@@ -260,5 +261,5 @@ globalThis.Rpg = app => {
     else return false;
     return true;
   }
-  return { view, viewHero, mount, refresh, toMap, click, key, keyup, hud, enter: () => CLICKS['bt-hit'](), level, title, bossName: k => BOSS[k]?.n, huntCount: () => HUNT.filter(h => hunted(h.id)).length };
+  return { earn, gained, view, viewHero, mount, refresh, toMap, click, key, keyup, hud, enter: () => CLICKS['bt-hit'](), level, title, bossName: k => BOSS[k]?.n, huntCount: () => HUNT.filter(h => hunted(h.id)).length };
 };
