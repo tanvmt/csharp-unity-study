@@ -81,3 +81,15 @@ test('nhạc: đủ nốt theo số ô nhịp, hợp âm và nốt đều hợp 
   require('../js/audio.js');
   for (const [k, t] of Object.entries(Sfx.TRACKS)) eq([k, t.notes.length, t.chords.filter(c => !Sfx.CHORDS[c]), t.notes.filter(n => !/^[-.]$/.test(n) && !(Sfx.noteHz(n) > 200 && Sfx.noteHz(n) < 1100))], [k, t.chords.length * 8, [], []]);
 });
+test('di chuyển: đổi hướng ngay giữa ô, không xuyên vật cản dù máy khựng, lọt được khe một ô', () => {
+  const p = World.walk({ x: 8.4, y: 10 }, 0, 1, .2);
+  eq([p.x, Math.round(p.y * 10) / 10], [8.4, 10.2]);
+  const d = World.walk({ x: 10, y: 10 }, 1, 1, .5);
+  eq(Math.abs(Math.hypot(d.x - 10, d.y - 10) - .5) < 1e-6, true); // đi chéo không nhanh hơn
+  for (let i = 0; i < 4000; i++) {
+    const a = i * 2.4, s = World.SITES[i % 10], q = World.walk({ x: s.x, y: s.y + 2 }, Math.round(Math.cos(a)), Math.round(Math.sin(a)), 1 + i % 9);
+    if (!World.free(q.x, q.y)) throw new Error('kẹt trong vật cản ' + JSON.stringify(q));
+  }
+  const f = World.front(0), g = World.walk({ x: f.x + .45, y: f.y + 1 }, 0, -1, 1.5); // hơi lệch vẫn vào được lối lên cổng
+  eq(World.free(g.x, g.y) && g.y < f.y + .5, true);
+});

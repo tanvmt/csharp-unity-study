@@ -126,33 +126,58 @@ globalThis.World = (() => {
     NPCS.forEach(n => dot('#8ff3ff', n.x * 2, n.y * 2, 2, 2));
     dot('#0a0f1e', pos.x * 2 - 1, pos.y * 2 - 1, 4, 4); dot('#fff', pos.x * 2, pos.y * 2, 2, 2);
   }
+  // Di chuyển tự do, tính bằng ô. Thân nhân vật là hình hộp nhỏ quanh chân, trượt theo tường thay vì dính lại.
+  const BODY = .3;
+  const free = (x, y) => [-BODY, BODY].every(a => [-BODY, BODY].every(b => !solid(Math.round(x + a), Math.round(y + b))));
+  function walk(p, dx, dy, dist) {
+    const len = Math.hypot(dx, dy), out = { x: p.x, y: p.y };
+    if (!len) return out;
+    for (let left = dist; left > 1e-6; left -= .1) { // chia bước nhỏ để máy khựng cũng không xuyên tường
+      const d = Math.min(.1, left), u = dx / len * d, v = dy / len * d;
+      const goX = u && free(out.x + u, out.y), goY = v && free(goX ? out.x + u : out.x, out.y + v);
+      if (goX) out.x += u;
+      if (goY) out.y += v;
+      if (goX || goY) continue;
+      // Kẹt ở mép ô: nhích dần vào giữa ô để lọt qua khe một ô.
+      const c = dx ? 'y' : 'x', to = Math.round(out[c]), off = to - out[c], next = { ...out, [c]: Math.abs(off) < d ? to : out[c] + Math.sign(off) * d };
+      if (!off || (dx && dy) || solid(Math.round(out.x) + Math.sign(dx), Math.round(out.y) + Math.sign(dy)) || !free(next.x, next.y)) break;
+      Object.assign(out, next);
+    }
+    return out;
+  }
   // opt: start, gate(i) -> 'locked' | 'open' | 'won', bug(i, j) -> số sao hoặc null, onNear(near), onStep(pos), onEnter(near)
   function mount(cv, opt) {
-    let pos = solid(opt.start.x, opt.start.y) ? front(0) : { ...opt.start }, from = pos, moved = 1, way = [], face = 'down', left = false, want = null, held = null, last = performance.now(), cur, pad = null; // pad: phần bản đồ bị hộp thoại che
-    const STEP = 150;
+    // pos: ô đang đứng (số nguyên), at: vị trí thật. pad: phần bản đồ bị hộp thoại che.
+    let pos = solid(opt.start.x, opt.start.y) ? front(0) : { ...opt.start }, at = { ...pos }, way = [], face = 'down', left = false, want = null, held = null, last = performance.now(), cur, pad = null;
+    const SPEED = 6.7 / 1000; // ô mỗi mili giây
     const tell = () => { const n = near(pos), k = JSON.stringify(n); if (k !== cur) { cur = k; opt.onNear(n); } opt.onStep(pos); };
-    function begin(p) {
-      const dx = p.x - pos.x, dy = p.y - pos.y;
-      if (dx) { face = 'side'; left = dx < 0; } else face = dy < 0 ? 'up' : 'down';
-      if (solid(p.x, p.y)) return false;
-      from = pos; pos = p; moved = 0; if ((p.x + p.y) % 2) Sfx.play('step'); return true;
+    const look = (dx, dy) => { if (Math.abs(dx) > .01 && Math.abs(dx) >= Math.abs(dy)) { face = 'side'; left = dx < 0; } else if (Math.abs(dy) > .01) face = dy < 0 ? 'up' : 'down'; };
+    // Đi trong một khung hình. Trả về true nếu nhân vật có nhích.
+    function move(dt) {
+      const x = at.x, y = at.y;
+      let dist = SPEED * dt;
+      if (held) { way = []; want = null; look(...held); at = walk(at, ...held, dist); }
+      else while (way.length && dist > 0) {
+        const t = way[0], dx = t.x - at.x, dy = t.y - at.y, d = Math.hypot(dx, dy);
+        look(dx, dy);
+        if (d <= dist) { at = { ...t }; way.shift(); dist -= d; } else { at = { x: at.x + dx / d * dist, y: at.y + dy / d * dist }; dist = 0; }
+      }
+      const p = { x: Math.round(at.x), y: Math.round(at.y) };
+      if (p.x !== pos.x || p.y !== pos.y) { pos = p; if ((p.x + p.y) % 2) Sfx.play('step'); tell(); }
+      if (!held && !way.length && want) { const n = near(pos); want = null; if (n) opt.onEnter(n); }
+      return at.x !== x || at.y !== y;
     }
     function frame(now) {
       if (!cv.isConnected) return;
       const dt = Math.min(100, now - last), scene = opt.scene(); last = now;
       if (scene === 'battle') return requestAnimationFrame(frame);
-      if (moved < 1) { moved = Math.min(1, moved + dt / STEP); if (moved === 1) tell(); }
-      if (moved === 1 && scene === 'world') {
-        if (held) { way = []; want = null; begin({ x: pos.x + held[0], y: pos.y + held[1] }); }
-        else if (way.length) begin(way.shift());
-        else if (want) { const n = near(pos); want = null; if (n) opt.onEnter(n); }
-      }
+      const walking = scene === 'world' && move(dt);
       const px = big(cv), cover = scene === 'title' ? 0 : opt.cover() / px;
       pad = pad === null || calm() ? cover : pad + (cover - pad) * .15;
-      const g = fit(cv, px), hx = (from.x + (pos.x - from.x) * moved) * T, hy = (from.y + (pos.y - from.y) * moved) * T;
+      const g = fit(cv, px), hx = Math.round(at.x * T), hy = Math.round(at.y * T);
       const tour = scene === 'title' && !calm() ? Math.sin(now / 14000) * W * T * .3 : 0; // màn hình tiêu đề: máy quay lướt qua thế giới
       const cx = Math.round(Math.max(0, Math.min(W * T - cv.width, tour ? W * T / 2 + tour - cv.width / 2 : hx + 8 - cv.width / 2))), cy = Math.round(Math.max(0, Math.min(H * T - cv.height + pad, hy + 8 - (cv.height - pad) / 2)));
-      cv.cam = { x: cx, y: cy };
+      cv.cam = { x: cx, y: cy, hero: at };
       g.setTransform(1, 0, 0, 1, -cx, -cy);
       g.drawImage(drawGround(), 0, 0);
       const list = [], bob = (s, h) => calm() ? 0 : Math.round(Math.sin(now / 260 + s) * h);
@@ -178,7 +203,7 @@ globalThis.World = (() => {
         put(Sprites.canvas(n.id), n.x * T, n.y * T, 1, bob(i * 2, .6));
         if (opt.mark(n.id) && Math.abs(pos.x - n.x) + Math.abs(pos.y - n.y) > 1) list.push([n.y * T + 1, () => { const u = n.x * T + 5, v = n.y * T - 13 + bob(0, 1.5); g.fillStyle = '#17131f'; g.fillRect(u - 1, v - 1, 7, 12); g.fillStyle = '#ffcf4a'; g.fillRect(u + 1, v + 1, 3, 5); g.fillRect(u + 1, v + 7, 3, 2); }]);
       });
-      const walking = moved < 1, f = walking ? 1 + Math.floor(now / 130) % 2 : 0;
+      const f = walking ? 1 + Math.floor(now / 130) % 2 : 0;
       put(Sprites.canvas(`hero-${face}${f}`), hx, hy, 1, 0, face === 'side' && left);
       list.sort((a, b) => a[0] - b[0]).forEach(x => x[1]());
       if (way.length) { const e = way[way.length - 1]; g.strokeStyle = '#fff'; g.strokeRect(e.x * T + 2.5, e.y * T + 2.5, 11, 11); }
@@ -235,5 +260,5 @@ globalThis.World = (() => {
       requestAnimationFrame(frame);
     })(t0);
   }
-  return { W, H, SITES, BUGS, NPCS, BIOMES, mini, solid, thing, region, path, near, front, mount, arena };
+  return { W, H, SITES, BUGS, NPCS, BIOMES, mini, solid, thing, region, path, walk, free, near, front, mount, arena };
 })();

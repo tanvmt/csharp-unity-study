@@ -104,16 +104,22 @@ globalThis.Rpg = app => {
     refresh();
   }
   const DIRS = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
-  let heldKey = null;
+  let down = []; // các phím hướng đang giữ, phím bấm sau cùng nằm cuối
+  // Mỗi trục nghe theo phím bấm sau cùng, thả phím đó thì quay về phím còn đang giữ.
+  const steer = () => { const axis = i => down.map(k => DIRS[k][i]).filter(Boolean).pop() || 0, v = [axis(0), axis(1)]; ctl.hold(v[0] || v[1] ? v : null); };
   // Trả về true nếu phím đã được dùng để đi lại trong thế giới.
   function key(e) {
     if (document.body.dataset.scene !== 'world' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return false;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, d = DIRS[k];
-    if (d) { e.preventDefault(); heldKey = k; ctl.hold(d); return true; }
+    if (d) { e.preventDefault(); if (!down.includes(k)) { down.push(k); steer(); } return true; }
     if (e.key === 'Enter' && !e.repeat && !e.target.closest('button,a,summary')) { const b = $('prompt').querySelector('.main'); if (b) { e.preventDefault(); b.click(); } return true; }
     return false;
   }
-  function keyup(e) { if (ctl && (!e || (e.key.length === 1 ? e.key.toLowerCase() : e.key) === heldKey)) { heldKey = null; ctl.hold(null); } }
+  function keyup(e) {
+    if (!ctl || !down.length) return;
+    const k = e && (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    down = e ? down.filter(x => x !== k) : []; steer();
+  }
   const hud = () => { const l = level(); return `${Sprites.draw('hero', '')}<div><b>Cấp ${l.lv}</b> ${title(l.lv)}${meter(l.into, l.need, 'xp')}<span>${l.into}/${l.need} XP</span><span>Chuỗi ${Core.streak(app.S, app.today())} ngày</span></div>`; };
 
   function daily() {
