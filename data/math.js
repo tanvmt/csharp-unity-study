@@ -38,7 +38,12 @@ float d = Vector3.Dot(transform.forward, toTarget);`,a:['Phía sau','Phía trư�
 {id:'m9',q:'Xác suất rơi: Vàng 70, Bạc 20, Kim cương 10. Random ra 85 (từ 0 tới dưới 100) thì được gì?',c:R`int roll = 85;
 int[] weights = { 70, 20, 10 };
 int i = 0;
-while (roll >= weights[i]) { roll -= weights[i]; i++; }
+while (roll >= weights[i])
+{
+    roll -= weights[i];
+    i++;
+}
+
 Console.WriteLine(i); // 0 Vàng, 1 Bạc, 2 Kim cương`,a:['Bạc','Vàng','Kim cương','Lỗi vượt mảng'],e:'85 - 70 = 15, và 15 nhỏ hơn 20 nên dừng ở vị trí 1. Đây là cách random theo trọng số hay dùng cho gacha và loot.'},
 {id:'m10',q:'Đoạn này in ra gì?',c:R`float t = Mathf.InverseLerp(0f, 200f, 50f);
 Debug.Log(t * 100);`,o:'25',e:'50 nằm ở một phần tư đoạn từ 0 tới 200, nên `t` bằng 0.25.'},

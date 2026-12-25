@@ -40,6 +40,7 @@ Mỗi chủ đề là một file trong `data/`. Thêm một mục vào `qs`:
 Trước khi push (cần Node.js), cập nhật mã phiên bản rồi kiểm tra:
 
 ```
+node tools/format.js   # xuống dòng code C# trong dữ liệu
 node tools/stamp.js
 node tools/check.js
 node --test tools/test.js
@@ -53,5 +54,7 @@ node --test tools/test.js
 | `js/core.js` | Lịch ôn, gộp dữ liệu |
 | `js/sync.js` | Đồng bộ qua Gist |
 | `js/app.js` | Giao diện |
-| `js/rpg.js`, `js/sprites.js` | Chế độ phiêu lưu và hình pixel |
+| `js/rpg.js` | Nhân vật, đấu trùm, săn bug |
+| `js/world.js`, `js/sprites.js` | Bản đồ, sân đấu, âm thanh, hình pixel (đều vẽ bằng code) |
+| `fonts/` | Font VT323, giấy phép SIL OFL |
 | `tools/` | Kiểm tra dữ liệu và test |

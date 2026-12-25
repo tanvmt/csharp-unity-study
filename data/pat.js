@@ -8,7 +8,14 @@ TOPIC({id:'pat', n:'Pattern nâng cao', th:[
  'Dấu hiệu lạm dụng: phải mở 5 file mới hiểu một nút bấm, interface chỉ có đúng một class cài và không để test.'],
 ex:[
 {n:'Adapter cho SDK quảng cáo', bad:R`// gọi thẳng SDK ở 30 chỗ trong game
-SomeAdSdk.ShowRewarded("level_end", ok => { if (ok) GiveCoins(); });`, good:R`public interface IAds { void ShowRewarded(string place, Action<bool> done); }
+SomeAdSdk.ShowRewarded("level_end", ok =>
+{
+    if (ok)
+        GiveCoins();
+});`, good:R`public interface IAds
+{
+    void ShowRewarded(string place, Action<bool> done);
+}
 
 public class SomeSdkAds : IAds
 {
@@ -20,14 +27,20 @@ public class FakeAds : IAds // dùng trong Editor và khi test
 {
     public void ShowRewarded(string place, Action<bool> done) => done(true);
 }`, e:'`SomeAdSdk` là tên ví dụ. Ngoài việc dễ đổi SDK, bạn còn test được luồng nhận thưởng mà không cần xem quảng cáo.'},
-{n:'State machine gọn', good:R`public interface IState { void Enter(); void Tick(); void Exit(); }
+{n:'State machine gọn', good:R`public interface IState
+{
+    void Enter();
+    void Tick();
+    void Exit();
+}
 
 public class StateMachine
 {
     IState _current;
     public void Change(IState next)
     {
-        if (next == _current) return;
+        if (next == _current)
+            return;
         _current?.Exit();
         _current = next;
         _current?.Enter();
@@ -37,16 +50,34 @@ public class StateMachine
 ],
 qs:[
 {id:'t1',q:'Khác biệt chính giữa State và Strategy là gì?',a:['State tự chuyển qua lại, Strategy do bên ngoài chọn','State dùng interface, Strategy phải dùng kế thừa','State chỉ dùng cho quái, Strategy chỉ dùng cho UI','State chạy trong Update, Strategy chạy trong Start'],e:'Quái tự chuyển từ đuổi sang đánh là State. Người chơi chọn kiểu bắn là Strategy. Code nhìn giống nhau, ý định khác nhau.'},
-{id:'t2',q:'Bọc kiếm bằng lửa rồi nhân đôi. Sát thương là bao nhiêu?',c:R`interface IWeapon { int Damage(); }
-class Sword : IWeapon { public int Damage() => 10; }
+{id:'t2',q:'Bọc kiếm bằng lửa rồi nhân đôi. Sát thương là bao nhiêu?',c:R`interface IWeapon
+{
+    int Damage();
+}
+
+class Sword : IWeapon
+{
+    public int Damage() => 10;
+}
+
 class Fire : IWeapon
 {
-    readonly IWeapon _w; public Fire(IWeapon w) { _w = w; }
+    readonly IWeapon _w;
+    public Fire(IWeapon w)
+    {
+        _w = w;
+    }
+
     public int Damage() => _w.Damage() + 5;
 }
 class Double : IWeapon
 {
-    readonly IWeapon _w; public Double(IWeapon w) { _w = w; }
+    readonly IWeapon _w;
+    public Double(IWeapon w)
+    {
+        _w = w;
+    }
+
     public int Damage() => _w.Damage() * 2;
 }
 
@@ -57,8 +88,10 @@ Console.WriteLine(weapon.Damage());`,o:'30',e:'Tính từ trong ra: 10 + 5 = 15,
     string _cur;
     public void Change(string next)
     {
-        if (next == _cur) return;
-        if (_cur != null) Console.WriteLine("-" + _cur);
+        if (next == _cur)
+            return;
+        if (_cur != null)
+            Console.WriteLine("-" + _cur);
         _cur = next;
         Console.WriteLine("+" + _cur);
     }

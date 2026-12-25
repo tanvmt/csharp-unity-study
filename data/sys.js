@@ -15,19 +15,28 @@ ex:[
     save.Write();
 }`, good:R`async Task Claim(Reward r)
 {
-    if (!state.Claimed.Add(r.Id)) return; // đã nhận rồi
+    if (!state.Claimed.Add(r.Id))
+        return; // đã nhận rồi
     wallet.Add(r.Coins);
     save.Write();
     await PlayChestAnimation(); // chỉ để nhìn
 }`, e:'Số tiền trên màn hình có thể chạy từ từ theo animation, nhưng dữ liệu thật đã xong từ trước.'},
-{n:'Buff cộng dồn', bad:R`void AddBuff(float k)    { attack *= k; }
-void RemoveBuff(float k) { attack /= k; } // lệch dần, sai khi lên cấp giữa chừng`, good:R`readonly List<float> _buffs = new List<float>();
+{n:'Buff cộng dồn', bad:R`void AddBuff(float k)
+{
+    attack *= k;
+}
+
+void RemoveBuff(float k)
+{
+    attack /= k; // lệch dần, sai khi lên cấp giữa chừng
+}`, good:R`readonly List<float> _buffs = new List<float>();
 public float Attack
 {
     get
     {
         float v = baseAttack;
-        foreach (var k in _buffs) v *= k;
+        foreach (var k in _buffs)
+            v *= k;
         return v;
     }
 }`, e:'Gỡ buff chỉ là bỏ khỏi danh sách. Chỉ số gốc đổi lúc nào cũng cho kết quả đúng.'}
@@ -40,11 +49,20 @@ var percent = new List<int> { 30, 20 };
 int atk = (baseAtk + flat.Sum()) * (100 + percent.Sum()) / 100;
 Console.WriteLine(atk);`,o:'180',e:'(100 + 20) × 150 / 100. Phải chốt với designer: cộng trước hay nhân trước, các phần trăm cộng dồn hay nhân dồn. Mỗi cách ra một số khác nhau.'},
 {id:'s2',q:'Bật buff hai lần rồi tắt hai lần. Công còn bao nhiêu?',c:R`int atk = 10;
-void Buff()   { atk = atk * 3 / 2; }
-void Unbuff() { atk = atk * 2 / 3; }
+void Buff()
+{
+    atk = atk * 3 / 2;
+}
 
-Buff(); Buff();
-Unbuff(); Unbuff();
+void Unbuff()
+{
+    atk = atk * 2 / 3;
+}
+
+Buff();
+Buff();
+Unbuff();
+Unbuff();
 Console.WriteLine(atk);`,o:'9',e:'10, 15, 22, 14, 9. Sai số làm tròn khiến chỉ số không về như cũ. Giữ chỉ số gốc và tính lại thì không bị.'},
 {id:'s3',q:'Nhiệm vụ "hạ 10 quái", "thắng 3 ván", "tiêu 500 vàng". Cách theo dõi nào dễ mở rộng nhất?',a:['Gameplay phát event, hệ thống nhiệm vụ lắng nghe','Quái, ván đấu và shop tự cộng vào từng nhiệm vụ','Nhiệm vụ kiểm tra lại toàn bộ dữ liệu mỗi frame','Mỗi nhiệm vụ là một scene riêng được load chồng lên'],e:'Quái không cần biết có hệ thống nhiệm vụ. Thêm nhiệm vụ mới chủ yếu là thêm config: loại event, số lượng, quà.'},
 {id:'s4',q:'Người chơi mở rương, đang xem animation thì điện thoại hết pin. Thiết kế nào đúng?',a:['Cộng quà và lưu trước, sau đó mới chạy animation','Chạy animation xong mới cộng quà rồi lưu lại','Cộng quà ở giữa animation cho khớp hình ảnh','Lưu quà vào biến tạm, lần sau mở game mới hỏi'],e:'Animation chỉ để nhìn. Dữ liệu phải đúng ở mọi thời điểm app có thể bị tắt.'},

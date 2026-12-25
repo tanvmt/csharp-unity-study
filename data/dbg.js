@@ -6,8 +6,14 @@ TOPIC({id:'dbg', n:'Debug và đọc lỗi', th:[
  'Bản trước còn chạy, bản này hỏng: `git bisect` tìm ra commit gây lỗi bằng cách chia đôi dần.',
  'Lỗi chỉ có trên máy thật: bật Development Build, xem log Android bằng `adb logcat -s Unity`.'],
 ex:[
-{n:'Đừng che lỗi', bad:R`try { LoadLevel(id); }
-catch { } // lỗi biến mất, game kẹt không rõ vì sao`, good:R`try { LoadLevel(id); }
+{n:'Đừng che lỗi', bad:R`try
+{
+    LoadLevel(id);
+}
+catch { } // lỗi biến mất, game kẹt không rõ vì sao`, good:R`try
+{
+    LoadLevel(id);
+}
 catch (Exception e)
 {
     Debug.LogException(e, this);

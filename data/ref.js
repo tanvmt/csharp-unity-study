@@ -11,125 +11,130 @@ ex:[
 {n:'Sửa struct nằm trong List', bad:R`var cell = cells[3];
 cell.IsOpen = true; // chỉ sửa bản sao`, good:R`var cell = cells[3];
 cell.IsOpen = true;
-cells[3] = cell;    // gán lại vào list`, e:'Đúng khi `Cell` là struct. Nếu `Cell` là class thì đoạn đầu đã đủ.'}
+cells[3] = cell; // gán lại vào list`, e:'Đúng khi `Cell` là struct. Nếu `Cell` là class thì đoạn đầu đã đủ.'}
 ],
 qs:[
-{id:'r1',q:'Đoạn này in ra gì?',c:R`struct Enemy { public int Hp; }
-
-var list = new List<Enemy> { new Enemy { Hp = 10 } };
-var e = list[0];
-e.Hp = 5;
-Console.WriteLine(list[0].Hp);`,o:'10',e:'`Enemy` là struct nên `e` là bản sao. Muốn sửa phần tử trong list phải gán lại `list[0] = e;`.'},
-{id:'r2',q:'Đoạn này in ra gì?',c:R`class Enemy { public int Hp; }
-
-void Hit(Enemy e)   { e.Hp = 5; }
-void Reset(Enemy e) { e = new Enemy { Hp = 100 }; }
-
-var a = new Enemy { Hp = 10 };
-Hit(a);
-Reset(a);
-Console.WriteLine(a.Hp);`,o:'5',e:'`Hit` sửa object chung nên `a.Hp` thành 5. `Reset` chỉ cho biến `e` trỏ sang object mới, `a` không đổi.'},
-{id:'r3',q:'Giống câu trên nhưng Enemy là struct. In ra gì?',c:R`struct Enemy { public int Hp; }
-
-void Hit(Enemy e)   { e.Hp = 5; }
-void Reset(Enemy e) { e = new Enemy { Hp = 100 }; }
-
-var a = new Enemy { Hp = 10 };
-Hit(a);
-Reset(a);
-Console.WriteLine(a.Hp);`,o:'10',e:'Struct truyền vào hàm là chép toàn bộ. Cả hai hàm chỉ sửa bản sao của mình.'},
-{id:'r4',q:'Đoạn này in ra gì?',c:R`void Change(List<int> list)
+{id:'rf1',q:'Class chứa một struct. In ra gì?',c:R`struct Stats
 {
-    list.Add(4);
-    list.Add(5);
-    list = new List<int>();
-    list.Add(99);
+    public int Hp;
 }
 
-var nums = new List<int> { 1, 2, 3 };
-Change(nums);
-Console.WriteLine(nums.Count);`,o:'5',e:'Hai lần `Add` đầu sửa list gốc, từ 3 lên 5 phần tử. Sau đó `list` trỏ sang list mới, còn `nums` vẫn trỏ list cũ.'},
-{id:'r5',q:'Sau khi gọi Shoot(), target thế nào?',c:R`class Enemy { public int Hp = 10; }
-Enemy target = new Enemy();
-
-void Shoot() { Kill(target); }
-
-void Kill(Enemy e)
+class Unit
 {
-    e.Hp = 0;
-    e = null;
-}`,a:['Vẫn trỏ tới con quái cũ, Hp = 0','Bằng null','Vẫn trỏ tới con quái cũ, Hp = 10','Gây NullReferenceException'],e:'`e.Hp = 0` có dấu chấm nên sửa object chung. `e = null` chỉ làm biến `e` không trỏ vào đâu nữa, không xoá object và không đụng `target`.'},
-{id:'r6',q:'In ra 3 dòng gì? (gõ cách nhau bằng dấu cách)',c:R`void Change(Enemy a, Enemy b, ref Enemy c) // Enemy là class
-{
-    a.Hp = 0;
-    b = null;
-    c = null;
+    public Stats S;
 }
 
-var x = new Enemy { Hp = 10 };
-var y = new Enemy { Hp = 20 };
-var z = new Enemy { Hp = 30 };
-Change(x, y, ref z);
-Console.WriteLine(x.Hp);
-Console.WriteLine(y == null);
-Console.WriteLine(z == null);`,o:'0 False True',e:'`a.Hp = 0` sửa object chung. `b` là biến riêng của hàm nên `y` không đổi. `c` có `ref` nên chính là `z`, gán null là `z` thành null.'},
-{id:'r7',q:'Đoạn này in ra gì?',c:R`void AddOne(int n)       { n++; }
-void AddTen(ref int n)   { n += 10; }
-
-int score = 1;
-AddOne(score);
-AddTen(ref score);
-Console.WriteLine(score);`,o:'11',e:'`AddOne` tăng bản sao. `AddTen` có `ref` nên sửa thẳng `score`: 1 + 10 = 11.'},
-{id:'r8',q:'Vì sao dòng này không biên dịch được?',c:R`transform.position.x = 5;`,a:['position trả về bản sao, sửa x trên đó là vô nghĩa','x của Vector3 là hằng số, không gán lại được','position chỉ được phép sửa trong FixedUpdate','transform là private nên không truy cập được'],e:'Dòng này chỉ gọi `get` của `position`, không gọi `set`. Hãy lấy ra `var pos`, sửa `pos.x`, rồi gán `transform.position = pos`.'},
-{id:'r9',q:'Lần này là mảng, không phải List. In ra gì?',c:R`struct Enemy { public int Hp; }
-
-var arr = new Enemy[1];
-arr[0].Hp = 7;
-Console.WriteLine(arr[0].Hp);`,o:'7',e:'`arr[0]` của mảng truy cập thẳng vào phần tử, nên sửa được. `list[0]` của `List` thì trả về bản sao, viết `list[0].Hp = 7` với struct sẽ báo lỗi biên dịch.'},
-{id:'r10',q:'string là class. Vậy đoạn này in ra gì?',c:R`void Add(string s) { s += "b"; }
-
-string text = "a";
-Add(text);
-Console.WriteLine(text);`,o:'a',strict:true,e:'`s += "b"` là `s = s + "b"`: tạo chuỗi mới rồi cho `s` trỏ sang đó. Dấu gán ngay sau tên biến nên `text` không đổi.'},
-{id:'r11',q:'Struct chứa một List. In ra gì?',c:R`struct Team { public List<int> Ids; }
-
-var a = new Team { Ids = new List<int> { 1 } };
+var a = new Unit();
+a.S.Hp = 5;
+var s = a.S;
+s.Hp = 9;
 var b = a;
-b.Ids.Add(2);
-Console.WriteLine(a.Ids.Count);`,o:'2',e:'Chép struct là chép từng field. Field `Ids` chứa địa chỉ, nên `a.Ids` và `b.Ids` cùng trỏ một list.'},
-{id:'r12',q:'Đoạn này in ra gì?',c:R`class Enemy { public int Hp; }
-
-var a = new Enemy { Hp = 1 };
-var b = new Enemy { Hp = 1 };
-Console.WriteLine(a == b);`,o:'False',e:'Với class, `==` mặc định so xem có phải **cùng một object** không, không so nội dung.'},
-{id:'r13',q:'out khác ref ở điểm nào?',a:['out bắt buộc hàm phải gán giá trị cho tham số','out chỉ dùng được với class, ref thì với struct','out truyền một bản sao, ref truyền biến gốc','out chỉ dùng được một lần trong mỗi hàm'],e:'Biến truyền qua `ref` phải có giá trị sẵn. Biến truyền qua `out` thì không cần, như `Physics.Raycast(ray, out hit)` hay `dict.TryGetValue(key, out var v)`.'},
-{id:'r14',q:'Enemy là class. In ra gì?',c:R`class Enemy { public int Hp = 10; }
-
-var list = new List<Enemy> { new Enemy(), new Enemy() };
-foreach (var e in list)
-    e.Hp = 0;
-Console.WriteLine(list[0].Hp);`,o:'0',e:'`e` chứa địa chỉ của phần tử thật nên sửa `e.Hp` là sửa object trong list. Nếu `Enemy` là struct thì dòng này không biên dịch được.'},
-{id:'r15',q:'In ra 2 số nào? (cách nhau bằng dấu cách)',c:R`void Swap(int x, int y)
+b.S.Hp += 2;
+Console.WriteLine(a.S.Hp);`,o:'7',e:'`s` là bản sao nên số 9 không ảnh hưởng ai. `b` và `a` cùng chỉ một object, nên 5 + 2 = 7.'},
+{id:'rf2',q:'Gán mảng struct sang biến khác. In ra gì?',c:R`struct Slot
 {
-    int t = x;
-    x = y;
-    y = t;
+    public int Count;
 }
 
-int a = 1, b = 2;
-Swap(a, b);
-Console.WriteLine(a);
-Console.WriteLine(b);`,o:'1 2',e:'Hàm chỉ đổi chỗ hai bản sao. Dùng `ref`, hoặc viết gọn `(a, b) = (b, a);`.'},
-{id:'r16',q:'Enemy là class. In ra gì?',c:R`class Enemy { public int Hp = 10; }
+var bag = new Slot[2];
+var view = bag;
+view[0].Count = 3;
+Console.WriteLine(bag[0].Count);`,o:'3',e:'Phần tử là struct nhưng bản thân mảng là reference type. `view` và `bag` là cùng một mảng.'},
+{id:'rf3',q:'Cất một số int vào biến object. In ra gì?',c:R`int gold = 1;
+object box = gold;
+gold = 2;
+Console.WriteLine(box);`,o:'1',e:'Đây là boxing: C# chép giá trị 1 vào một object mới trên heap. Sửa `gold` sau đó không đụng tới bản chép.'},
+{id:'rf4',q:'Slot là struct. Vì sao đoạn này không biên dịch được?',c:R`foreach (var slot in slots)
+    slot.Count = 0;`,a:['slot là bản sao chỉ đọc, sửa nó là vô nghĩa','foreach chỉ dùng được với list chứa class','Phải gọi slots.ToList() trước khi duyệt','Count phải là property thì mới gán được'],e:'Dùng vòng `for`, lấy phần tử ra, sửa rồi gán lại vào `slots[i]`.'},
+{id:'rf5',q:'Dictionary có value là struct Slot. Muốn tăng Count của "gem" thì làm thế nào?',a:['Lấy ra biến, tăng Count, rồi gán lại bag["gem"]','Viết thẳng bag["gem"].Count++ là đủ','Gọi bag.TryGetValue rồi tăng Count của biến out','Đổi key từ string sang enum rồi tăng Count'],e:'`bag["gem"]` trả về bản sao. `TryGetValue` cũng đưa ra bản sao, nên không gán lại thì mất.'},
+{id:'rf6',q:'ref var lấy chính phần tử trong mảng. In ra gì?',c:R`struct Slot
+{
+    public int Count;
+}
 
-var arr = new Enemy[3];
-Console.WriteLine(arr[0] == null);`,o:'True',e:'`new Enemy[3]` tạo 3 ô trống, chưa tạo con quái nào. Phải gán `arr[0] = new Enemy();` trước khi dùng.'},
-{id:'r17',q:'In ra 2 số nào? (cách nhau bằng dấu cách)',c:R`class Enemy { public int Hp = 10; }
+void Test()
+{
+    var bag = new Slot[2];
+    ref var a = ref bag[0];
+    var b = bag[1];
+    a.Count = 4;
+    b.Count = 6;
+    Console.WriteLine(bag[0].Count + bag[1].Count);
+}
 
-var a = new List<Enemy> { new Enemy() };
-var b = new List<Enemy>(a);
-b[0].Hp = 0;
-b.Clear();
-Console.WriteLine(a.Count);
-Console.WriteLine(a[0].Hp);`,o:'1 0',e:'`b` là list riêng nên `Clear` không ảnh hưởng `a`. Nhưng hai list chứa cùng một con quái, nên máu của nó đổi ở cả hai nơi.'}
+Test();`,o:'4',e:'`a` là tên khác của `bag[0]` nên sửa được mảng. `b` là bản sao nên `bag[1]` vẫn là 0.'},
+{id:'rf7',q:'Save chưa có key "gold". In ra gì?',c:R`var save = new Dictionary<string, int>();
+int gold = 50; // tiền mặc định
+save.TryGetValue("gold", out gold);
+Console.WriteLine(gold);`,o:'0',e:'`out` luôn bị gán, kể cả khi không tìm thấy: lúc đó là giá trị mặc định 0. Viết `if (!save.TryGetValue("gold", out gold)) gold = 50;`.'},
+{id:'rf8',q:'Lưu lại bàn cờ để undo. In ra gì?',c:R`var board = new List<int> { 1, 2, 3 };
+var backup = board;
+board.Clear();
+Console.WriteLine(backup.Count);`,o:'0',e:'`backup` không phải bản lưu, nó chỉ là tên thứ hai của cùng một list. Cần `new List<int>(board)`.'},
+{id:'rf9',q:'Clone một mảng chứa mảng. In ra 2 số nào? (cách nhau bằng dấu cách)',c:R`int[][] grid = { new[] { 1 }, new[] { 2 } };
+var copy = (int[][])grid.Clone();
+copy[0][0] = 9;
+copy[1] = new[] { 7 };
+Console.WriteLine(grid[0][0]);
+Console.WriteLine(grid[1][0]);`,o:'9 2',e:'`Clone` chép nông: hai mảng ngoài khác nhau, nhưng hàng 0 vẫn dùng chung. Thay cả hàng 1 thì chỉ đổi bản copy.'},
+{id:'rf10',q:'Struct được gọi qua interface. In ra gì?',c:R`interface IHit
+{
+    void Hit();
+}
+
+struct Crate : IHit
+{
+    public int Hp;
+    public void Hit() => Hp--;
+}
+
+var crate = new Crate { Hp = 3 };
+IHit target = crate;
+target.Hit();
+target.Hit();
+Console.WriteLine(crate.Hp);`,o:'3',e:'Gán struct vào biến interface là boxing, tức là tạo bản sao trên heap. Hai cú đánh trúng bản sao đó.'},
+{id:'rf11',q:'So sánh hai struct tự viết bằng a == b thì sao?',a:['Lỗi biên dịch, trừ khi struct tự viết toán tử ==','Luôn ra true nếu mọi field bằng nhau','Luôn ra false vì đó là hai bản sao khác nhau','So địa chỉ trong bộ nhớ giống như với class'],e:'Có thể gọi `a.Equals(b)`, nhưng mặc định nó gây boxing. Struct hay so sánh thì nên viết `IEquatable<T>`.'},
+{id:'rf12',q:'enemy đang đứng ở x = 0. Sau đoạn này, hai giá trị là gì?',c:R`Transform t = enemy.transform;
+Vector3 p = t.position;
+enemy.transform.position = new Vector3(5f, 0f, 0f);
+// p.x = ?   t.position.x = ?`,a:['p.x là 0, t.position.x là 5','p.x là 5, t.position.x là 5','p.x là 0, t.position.x là 0','p.x là 5, t.position.x là 0'],e:'`Transform` là class nên `t` luôn thấy vị trí mới. `Vector3` là struct nên `p` là vị trí lúc chép.'},
+{id:'rf13',q:'Unit là class. In ra gì?',c:R`class Unit
+{
+    public int Hp;
+}
+
+var team = new List<Unit> { new Unit { Hp = 10 }, new Unit { Hp = 20 } };
+var first = team[0];
+team[0] = team[1];
+first.Hp = 1;
+Console.WriteLine(team[0].Hp);`,o:'20',e:'`team[0] = team[1]` chỉ đổi ô 0 sang con thứ hai. `first` vẫn chỉ con cũ, giờ không còn trong list.'},
+{id:'rf14',q:'Boss là class. Dòng cuối cho kết quả gì?',c:R`void Prepare(Boss b)
+{
+    if (b == null)
+        b = new Boss { Hp = 100 };
+}
+
+Boss boss = null;
+Prepare(boss);
+Debug.Log(boss.Hp);`,a:['NullReferenceException, vì boss vẫn là null','In ra 100, vì Boss là class nên được dùng chung','In ra 0, vì Hp chưa được gán bên ngoài hàm','Lỗi biên dịch, vì không được truyền null vào hàm'],e:'Hàm chỉ gán object mới cho biến riêng `b`. Nên trả object về bằng `return`, hoặc dùng `ref`.'},
+{id:'rf15',q:'Hai con quái nhận cùng một danh sách đồ rơi. In ra gì?',c:R`class Enemy
+{
+    public List<string> Drops;
+}
+
+var common = new List<string> { "gold" };
+var slime = new Enemy { Drops = common };
+var boss = new Enemy { Drops = common };
+boss.Drops.Add("gem");
+Console.WriteLine(slime.Drops.Count);`,o:'2',e:'Cả hai cùng giữ một list, nên slime cũng rơi gem. Mỗi con cần `new List<string>(common)`.'},
+{id:'rf16',q:'Thứ nào hợp để viết thành struct nhất?',a:['Toạ độ hàng và cột của một ô','Con boss có máu và trạng thái','Kho đồ đang mở của người chơi','Popup nhận thưởng cuối màn'],e:'Toạ độ nhỏ, ít đổi và chỉ mang nghĩa một giá trị. Ba thứ còn lại có danh tính riêng và được nhiều nơi dùng chung.'},
+{id:'rf17',q:'Gọi hàm của struct nằm trong List. In ra gì?',c:R`struct Tile
+{
+    public int Hp;
+    public void Damage(int n) => Hp -= n;
+}
+
+var tiles = new List<Tile> { new Tile { Hp = 10 } };
+tiles[0].Damage(3);
+Console.WriteLine(tiles[0].Hp);`,o:'10',e:'Code biên dịch bình thường nhưng `tiles[0]` trả về bản sao, nên trừ máu xong là mất. Lỗi này khó thấy vì không có cảnh báo.'}
 ]});

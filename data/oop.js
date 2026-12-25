@@ -24,25 +24,56 @@ ex:[
 }`, e:'Máu không thể âm, và UI luôn được báo, vì mọi thay đổi đều đi qua một hàm.'}
 ],
 qs:[
-{id:'o1',q:'Đoạn này in ra gì?',c:R`class Enemy { public virtual string Name() => "Enemy"; }
-class Boss : Enemy { public override string Name() => "Boss"; }
+{id:'o1',q:'Đoạn này in ra gì?',c:R`class Enemy
+{
+    public virtual string Name() => "Enemy";
+}
+
+class Boss : Enemy
+{
+    public override string Name() => "Boss";
+}
 
 Enemy e = new Boss();
 Console.WriteLine(e.Name());`,o:'Boss',e:'`override` chọn hàm theo kiểu thật của object (Boss), không theo kiểu của biến.'},
-{id:'o2',q:'Đổi override thành new. In ra gì?',c:R`class Enemy { public string Name() => "Enemy"; }
-class Boss : Enemy { public new string Name() => "Boss"; }
+{id:'o2',q:'Đổi override thành new. In ra gì?',c:R`class Enemy
+{
+    public string Name() => "Enemy";
+}
+
+class Boss : Enemy
+{
+    public new string Name() => "Boss";
+}
 
 Enemy e = new Boss();
 Console.WriteLine(e.Name());`,o:'Enemy',e:'`new` chỉ che hàm của lớp cha. Hàm được chọn theo kiểu của biến, ở đây là `Enemy`.'},
-{id:'o3',q:'Tạo new Boss() thì in ra gì? (cách nhau bằng dấu cách)',c:R`class Enemy { public Enemy() { Console.WriteLine("Enemy"); } }
-class Boss : Enemy { public Boss() { Console.WriteLine("Boss"); } }
+{id:'o3',q:'Tạo new Boss() thì in ra gì? (cách nhau bằng dấu cách)',c:R`class Enemy
+{
+    public Enemy()
+    {
+        Console.WriteLine("Enemy");
+    }
+}
+
+class Boss : Enemy
+{
+    public Boss()
+    {
+        Console.WriteLine("Boss");
+    }
+}
 
 new Boss();`,o:'Enemy Boss',e:'Constructor của lớp cha chạy trước. Lưu ý: với `MonoBehaviour` thì không dùng constructor, hãy dùng `Awake`.'},
 {id:'o4',q:'Đoạn này in ra gì?',c:R`class Coin
 {
     public static int Total;
     public int Mine;
-    public Coin() { Total++; Mine++; }
+    public Coin()
+    {
+        Total++;
+        Mine++;
+    }
 }
 
 new Coin();
@@ -59,8 +90,8 @@ Console.WriteLine((int)State.Die);`,o:'6',e:'Giá trị không ghi rõ bằng gi
     readonly List<int> items = new List<int>();
     void Test()
     {
-        items.Add(1);             // A
-        items = new List<int>();  // B
+        items.Add(1); // A
+        items = new List<int>(); // B
     }
 }`,a:['Chỉ A','Chỉ B','Cả A và B','Không dòng nào'],e:'`readonly` cấm đổi biến trỏ sang object khác, không cấm sửa object. Lại là phân biệt giữa dấu chấm và dấu gán.'},
 {id:'o9',q:'where T : Component có tác dụng gì?',c:R`T Spawn<T>(T prefab) where T : Component
@@ -69,12 +100,22 @@ Console.WriteLine((int)State.Die);`,o:'6',e:'Giá trị không ghi rõ bằng gi
     x.gameObject.SetActive(true);
     return x;
 }`,a:['Cho phép dùng gameObject trên x','Tự thêm component T vào prefab','Bắt T phải là struct','Giúp hàm chạy bất đồng bộ'],e:'Không có ràng buộc thì compiler không biết `T` có `gameObject`. Nhờ generic, nơi gọi nhận đúng kiểu mà không cần ép.'},
-{id:'o10',q:'Đoạn này in ra gì?',c:R`class Weapon { public virtual int Damage() => 10; }
-class Crit : Weapon { public override int Damage() => base.Damage() * 2 + 1; }
+{id:'o10',q:'Đoạn này in ra gì?',c:R`class Weapon
+{
+    public virtual int Damage() => 10;
+}
+
+class Crit : Weapon
+{
+    public override int Damage() => base.Damage() * 2 + 1;
+}
 
 Weapon w = new Crit();
 Console.WriteLine(w.Damage());`,o:'21',e:'`override` được gọi theo kiểu thật, và `base.Damage()` gọi bản của lớp cha: 10 × 2 + 1.'},
-{id:'o11',q:'Đoạn này in ra gì?',c:R`class Pool<T> { public static int Count; }
+{id:'o11',q:'Đoạn này in ra gì?',c:R`class Pool<T>
+{
+    public static int Count;
+}
 
 Pool<int>.Count = 5;
 Pool<string>.Count++;

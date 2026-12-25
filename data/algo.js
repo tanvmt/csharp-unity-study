@@ -27,8 +27,10 @@ list = list.OrderBy(x => Random.Range(0, 10)).ToList();`, good:R`for (int i = li
         foreach (var (dy, dx) in new[] { (0, 1), (0, -1), (1, 0), (-1, 0) })
         {
             int ny = y + dy, nx = x + dx;
-            if (ny < 0 || nx < 0 || ny >= rows || nx >= cols) continue;
-            if (seen[ny, nx] || grid[ny, nx] != color) continue;
+            if (ny < 0 || nx < 0 || ny >= rows || nx >= cols)
+                continue;
+            if (seen[ny, nx] || grid[ny, nx] != color)
+                continue;
             seen[ny, nx] = true; // đánh dấu lúc cho vào hàng đợi
             queue.Enqueue((ny, nx));
         }
@@ -51,8 +53,10 @@ Console.WriteLine(index % width);`,o:'2 4',e:'14 chia 5 được 2, dư 4. Hàng
 var seen = new HashSet<(int, int)>();
 int Fill(int r, int c)
 {
-    if (r < 0 || c < 0 || r > 2 || c > 2) return 0;
-    if (g[r][c] == '0' || !seen.Add((r, c))) return 0;
+    if (r < 0 || c < 0 || r > 2 || c > 2)
+        return 0;
+    if (g[r][c] == '0' || !seen.Add((r, c)))
+        return 0;
     return 1 + Fill(r + 1, c) + Fill(r - 1, c) + Fill(r, c + 1) + Fill(r, c - 1);
 }
 Console.WriteLine(Fill(0, 0));`,o:'3',e:'Ô ở góc dưới bên phải chỉ chạm theo đường chéo nên không tính. `seen.Add` trả về `false` nếu ô đã thăm, nhờ vậy không lặp vô hạn.'},

@@ -11,52 +11,118 @@ ex:[
 {n:'Đăng ký và gỡ theo cặp', bad:R`void Start()
 {
     player.OnDied += () => ShowPopup();
-}`, good:R`void OnEnable()  { player.OnDied += ShowPopup; }
-void OnDisable() { player.OnDied -= ShowPopup; }`, e:'Dùng tên hàm thì `-=` mới tìm thấy. `OnDisable` chạy cả khi tắt lẫn khi destroy.'}
+}`, good:R`void OnEnable()
+{
+    player.OnDied += ShowPopup;
+}
+
+void OnDisable()
+{
+    player.OnDied -= ShowPopup;
+}`, e:'Dùng tên hàm thì `-=` mới tìm thấy. `OnDisable` chạy cả khi tắt lẫn khi destroy.'}
 ],
 qs:[
-{id:'e1',q:'In ra gì? (gõ cách nhau bằng dấu cách)',c:R`Action act = null;
-act += () => Console.WriteLine("A");
-act += () => Console.WriteLine("B");
-act();`,o:'A B',e:'`+=` trên delegate null vẫn hợp lệ. Các hàm được gọi theo thứ tự đăng ký.'},
-{id:'e2',q:'Chưa ai đăng ký OnDied mà gọi Die() thì sao?',c:R`public event Action OnDied;
-void Die() { OnDied(); }`,a:['NullReferenceException vì OnDied đang null','Không có gì xảy ra, event rỗng tự được bỏ qua','Lỗi biên dịch vì event chưa có người đăng ký','Lời gọi được giữ lại tới khi có người đăng ký'],e:'Delegate chưa có hàm nào là `null`. `?.Invoke()` chỉ gọi khi khác null. Delegate là class C# thường nên dùng `?.` an toàn.'},
-{id:'e3',q:'Popup được bật, tắt, rồi bật lại. Player chết một lần thì Show chạy mấy lần?',c:R`void OnEnable() { player.OnDied += Show; }
-// không có OnDisable`,o:'2',e:'`OnEnable` chạy hai lần nên `Show` được đăng ký hai lần. Tắt popup không tự gỡ đăng ký.'},
-{id:'e4',q:'Object bị tắt rồi bật lại thì còn nhận event không?',c:R`void Start()     { player.OnDied += Show; }
-void OnDisable() { player.OnDied -= Show; }`,a:['Không, vì Start chỉ chạy một lần duy nhất','Có, vì Start chạy lại mỗi khi object được bật','Có, vì OnDisable không gỡ được hàm đã đăng ký','Có, nhưng Show sẽ bị gọi hai lần mỗi event'],e:'Tắt object thì `OnDisable` gỡ đăng ký. Bật lại chỉ có `OnEnable` chạy. Hãy đăng ký ở `OnEnable` cho cân cặp.'},
-{id:'e5',q:'Code này có gỡ đăng ký được không?',c:R`void OnEnable()  { player.OnDied += () => ShowPopup(); }
-void OnDisable() { player.OnDied -= () => ShowPopup(); }`,a:['Không, hai lambda là hai hàm khác nhau','Có, vì hai lambda có nội dung giống hệt nhau','Không, và Unity sẽ báo lỗi ở dòng có dấu -=','Có, nhưng chỉ gỡ được ở lần tắt đầu tiên'],e:'`-=` không tìm thấy hàm khớp thì bỏ qua, không báo lỗi. Dùng thẳng tên hàm: `player.OnDied += ShowPopup;` và `-= ShowPopup;`.'},
-{id:'e6',q:'Từ khoá event thêm giới hạn gì so với public Action?',a:['Bên ngoài class chỉ được += và -=','Chỉ cho đăng ký một hàm','Tự gỡ đăng ký khi object bị destroy','Hàm được gọi trên thread khác'],e:'Nhờ vậy bên ngoài không thể tự gọi event hoặc gán `= null` làm mất các subscriber khác.'},
-{id:'e7',q:'Hàm A ném exception thì B có chạy không?',c:R`OnDied += A; // A ném exception
-OnDied += B;
-OnDied?.Invoke();`,a:['Không, exception ngắt cả chuỗi gọi','Có, mỗi hàm được gọi độc lập với nhau','Có, nhưng B phải chờ tới frame kế tiếp','Có, vì B luôn được gọi trước hàm A'],e:'Các hàm được gọi lần lượt trong cùng một lời gọi. Một subscriber lỗi có thể làm các subscriber sau không nhận được event.'},
-{id:'e8',q:'Func chứa hai hàm thì trả về gì?',c:R`Func<int> f = () => 1;
-f += () => 2;
-Console.WriteLine(f());`,o:'2',e:'Cả hai hàm đều chạy, nhưng chỉ nhận được kết quả của hàm cuối cùng.'},
-{id:'e9',q:'Đoạn này in ra gì?',c:R`int n = 0;
-void Hit() { n++; }
+{id:'ev1',q:'Gỡ một hàm đã đăng ký hai lần. In ra gì? (cách nhau bằng dấu cách)',c:R`void A() => Console.WriteLine("A");
+void B() => Console.WriteLine("B");
 
-Action act = null;
-act += Hit;
-act += Hit;
-act += Hit;
-act -= Hit;
-act();
-Console.WriteLine(n);`,o:'2',e:'Mỗi `-=` chỉ gỡ **một** lần đăng ký. Đăng ký thừa thì gỡ một lần không sạch, nên phải giữ `+=` và `-=` theo cặp.'},
-{id:'e10',q:'Script đăng ký vào static event rồi chuyển scene mà không gỡ. Chuyện gì xảy ra?',a:['Event vẫn giữ script cũ và gọi vào object đã destroy','Unity tự xoá các đăng ký cũ ngay khi đổi scene','Event tự trở về null khi scene mới được load xong','Script cũ được chuyển nguyên sang scene mới'],e:'Biến static sống theo chương trình, không theo scene. Đây là nguồn rò rỉ bộ nhớ và `MissingReferenceException` rất hay gặp.'},
-{id:'e11',q:'Đoạn này in ra gì?',c:R`Action a = () => Console.WriteLine("X");
-Action b = a;
-b += () => Console.WriteLine("Y");
-a();`,o:'X',e:'Delegate không sửa được. `b += ...` tạo delegate mới và gán cho `b`, còn `a` vẫn chỉ có X.'},
-{id:'e12',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`Action act = null;
-void A() { Console.WriteLine("A"); act -= B; }
-void B() { Console.WriteLine("B"); }
+Action act = A;
+act += B;
+act += A;
+act -= A;
+act();`,o:'A B',e:'`-=` chỉ gỡ một lần, tính từ cuối danh sách. A đăng ký đầu tiên vẫn còn.'},
+{id:'ev2',q:'Có một dòng viết nhầm = thay vì +=. In ra gì? (cách nhau bằng dấu cách)',c:R`void Sound() => Console.WriteLine("sound");
+void Score() => Console.WriteLine("score");
+void Shake() => Console.WriteLine("shake");
+
+Action onWin = null;
+onWin += Sound;
+onWin = Score;
+onWin += Shake;
+onWin();`,o:'score shake',e:'Dấu `=` xoá hết hàm đã đăng ký trước đó. Từ khoá `event` ngăn code bên ngoài class mắc lỗi này.'},
+{id:'ev3',q:'Hai hàm cùng nhận sát thương. In ra gì?',c:R`int total = 0;
+Action<int> onHit = null;
+onHit += dmg => total += dmg;
+onHit += dmg => total += dmg * 2;
+onHit(5);
+Console.WriteLine(total);`,o:'15',e:'Mỗi hàm đều nhận 5: hàm đầu cộng 5, hàm sau cộng 10.'},
+{id:'ev4',q:'Thanh máu nghe OnHpChanged để cập nhật. Sẽ thấy lỗi gì?',c:R`public void TakeDamage(int dmg)
+{
+    OnHpChanged?.Invoke(_hp);
+    _hp -= dmg;
+}`,a:['Thanh máu luôn chậm hơn một đòn đánh','Thanh máu bị trừ hai lần mỗi đòn','Thanh máu không bao giờ thay đổi','Game báo lỗi vì _hp là private'],e:'Event phát đi giá trị cũ. Quy tắc: đổi xong trạng thái rồi mới phát event.'},
+{id:'ev5',q:'Boss kế thừa Enemy. Vì sao dòng Invoke báo lỗi?',c:R`class Enemy
+{
+    public event Action OnDied;
+}
+
+class Boss : Enemy
+{
+    void Explode()
+    {
+        OnDied?.Invoke();
+    }
+}`,a:['Chỉ class khai báo event mới được gọi nó','Lớp con không đăng ký được event của cha','Event public thì không dùng được dấu ?.','OnDied phải là static thì Boss mới thấy'],e:'Lớp con cũng bị coi là bên ngoài. Trong `Enemy` viết thêm `protected void RaiseDied() => OnDied?.Invoke();` để lớp con gọi.'},
+{id:'ev6',q:'Đăng ký thêm trong lúc event đang chạy. In ra gì? (cách nhau bằng dấu cách)',c:R`Action act = null;
+void A()
+{
+    Console.WriteLine("A");
+    act += B;
+}
+
+void B()
+{
+    Console.WriteLine("B");
+}
 
 act += A;
-act += B;
 act();
-act();`,o:'A B A',e:'Lượt đầu đã chốt danh sách A, B nên B vẫn chạy dù vừa bị gỡ. Lượt sau chỉ còn A. Vì vậy hàm nhận event nên chịu được việc bị gọi thêm một lần.'},
-{id:'e13',q:'GameManager.Instance được gán trong Awake. Vì sao dòng này đôi khi bị null?',c:R`void OnEnable() { GameManager.Instance.OnWin += Show; }`,a:['OnEnable của object này có thể chạy trước Awake của GameManager','Unity không cho đăng ký event bên trong hàm OnEnable','Instance là static nên bị xoá mỗi khi một object được bật','OnEnable chạy ở thread khác với hàm Awake của GameManager'],e:'Mỗi object chạy `Awake` rồi `OnEnable` liền nhau, nên object khởi tạo trước có thể đăng ký khi object kia chưa `Awake`. Cách sửa: khởi tạo manager ở scene trước, hoặc đặt Script Execution Order.'},
-{id:'e14',q:'Khi nào nên chọn UnityEvent thay cho event Action?',a:['Khi designer cần tự gắn phản ứng trong Inspector','Khi event được gọi hàng nghìn lần trong mỗi frame','Khi cần gọi hàm từ một thread khác main thread','Khi muốn các hàm tự gỡ đăng ký lúc bị tắt'],e:'Đổi lại, liên kết trong Inspector khó tìm bằng IDE và có thể mất khi đổi tên hàm.'}
+act();`,o:'A A B',e:'Lượt đầu danh sách đã chốt, chỉ có A. B được thêm vào nên tới lượt hai mới chạy.'},
+{id:'ev7',q:'Muốn biết event đang có bao nhiêu hàm để dò lỗi quên gỡ. In ra gì?',c:R`void Refresh()
+{
+}
+
+Action onBuy = null;
+onBuy += Refresh;
+onBuy += Refresh;
+onBuy += Refresh;
+onBuy -= Refresh;
+Console.WriteLine(onBuy.GetInvocationList().Length);`,o:'2',e:'C# không tự bỏ hàm trùng. In `GetInvocationList().Length` ra log: mở popup nhiều lần mà số này tăng dần là đang quên gỡ.'},
+{id:'ev8',q:'Ví phát OnCoinChanged trong Awake lúc load save. UI đăng ký trong OnEnable nên bị lỡ, hiện 0. Sửa thế nào?',a:['Đăng ký xong, UI tự đọc số tiền hiện tại','Cho ví phát lại event ở mỗi khung hình','Đổi event thành static để không bị lỡ','Đổi Action thành UnityEvent để được lưu lại'],e:'Event chỉ tới tay ai đã đăng ký vào lúc nó phát. Mẫu nên nhớ: đăng ký, rồi gọi `Refresh(wallet.Coins)` ngay.'},
+{id:'ev9',q:'Người chơi nhặt một đồng xu. Chuyện gì xảy ra?',c:R`void OnEnable()
+{
+    wallet.OnCoinChanged += GiveBonus;
+}
+
+void GiveBonus(int coins)
+{
+    wallet.Add(1); // Add cộng tiền rồi phát OnCoinChanged
+}`,a:['Hai hàm gọi nhau mãi tới khi tràn stack','Người chơi nhận đúng 1 xu thưởng','Unity tự chặn vì event đang được phát','Tiền thưởng được cộng ở khung hình sau'],e:'Nghe event rồi lại sửa đúng thứ phát ra event đó là vòng lặp. Tách riêng: event cho việc nhặt xu, event khác cho việc số tiền đổi.'},
+{id:'ev10',q:'Cộng thưởng từ mọi nơi đăng ký. In ra gì?',c:R`Func<int> bonus = null;
+bonus += () => 10;
+bonus += () => 20;
+
+int sum = 0;
+foreach (Func<int> f in bonus.GetInvocationList())
+    sum += f();
+Console.WriteLine(sum);`,o:'30',e:'Gọi thẳng `bonus()` chỉ nhận được 20 của hàm cuối. Muốn đủ kết quả thì duyệt từng hàm.'},
+{id:'ev11',q:'Gỡ hàm duy nhất ra khỏi delegate. In ra gì?',c:R`void Show()
+{
+}
+
+Action act = Show;
+act -= Show;
+Console.WriteLine(act == null);`,o:'True',e:'Hết hàm thì delegate trở lại `null`, không phải danh sách rỗng. Vì vậy luôn gọi bằng `?.Invoke()`.'},
+{id:'ev12',q:'Project tắt Domain Reload khi vào Play Mode. Bấm Play lần hai thì event static ra sao?',a:['Còn giữ các hàm đăng ký từ lần Play trước','Luôn về null giống như khi mở lại Unity','Bị khoá, không đăng ký thêm được nữa','Tự chuyển thành event thường của scene'],e:'Tắt Domain Reload thì biến static không được đặt lại. Đặt `OnWin = null` trong hàm có `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`.'},
+{id:'ev13',q:'Màn chơi sinh ra 30 con quái. UI cần biết mỗi khi có con chết. Cách nào gọn nhất?',a:['Nơi sinh quái nghe từng con rồi phát một event chung','UI gọi FindObjectsOfType mỗi khung hình để đếm','Mỗi con quái tự tìm UI bằng GameObject.Find','Kéo sẵn 30 con quái vào Inspector của UI'],e:'Nơi sinh quái đã có sẵn từng con trong tay. UI chỉ cần đăng ký một chỗ và không phải biết có bao nhiêu quái.'},
+{id:'ev14',q:'Con quái này được pool dùng lại lần thứ ba rồi chết. AddScore chạy mấy lần? (gõ số)',c:R`void Spawn()
+{
+    var enemy = _pool.Get();
+    enemy.OnDied += AddScore;
+}
+
+void AddScore(Enemy enemy)
+{
+    _score += 10;
+    _pool.Release(enemy);
+}`,o:'3',e:'Object từ pool vẫn giữ các hàm đã đăng ký lần trước. Gỡ `enemy.OnDied -= AddScore;` ngay trong `AddScore`.'}
 ]});

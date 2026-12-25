@@ -15,7 +15,8 @@ ex:[
 void Update()
 {
     int s = Mathf.CeilToInt(_left);
-    if (s == _shown) return;
+    if (s == _shown)
+        return;
     _shown = s;
     timeText.text = "Time: " + s;
 }`, e:'Từ 60 lần tạo chuỗi và dựng lại UI mỗi giây xuống còn 1 lần.'}
@@ -44,7 +45,12 @@ for (int i = 0; i < nums.Count; i++)
 Console.WriteLine(string.Join(" ", nums));`,o:'4 5',e:'Xoá số 2 ở vị trí 0 thì số 4 dồn về 0, nhưng `i` đã lên 1 nên số 4 bị bỏ sót. Duyệt ngược từ cuối thì không bị.'},
 {id:'g10',q:'In ra 2 số nào? (cách nhau bằng dấu cách)',c:R`var stack = new Stack<int>();
 var queue = new Queue<int>();
-for (int i = 1; i <= 3; i++) { stack.Push(i); queue.Enqueue(i); }
+for (int i = 1; i <= 3; i++)
+{
+    stack.Push(i);
+    queue.Enqueue(i);
+}
+
 Console.WriteLine(stack.Pop());
 Console.WriteLine(queue.Dequeue());`,o:'3 1',e:'`Stack` lấy cái vào sau cùng (hợp cho undo, chồng popup). `Queue` lấy cái vào đầu tiên (hợp cho hàng đợi thông báo).'},
 {id:'g11',q:'Gọi list.Clear() rồi dùng lại list cho frame sau có lợi gì?',a:['Giữ nguyên mảng bên trong nên ít cấp phát lại','Trả ngay phần bộ nhớ của list về cho hệ điều hành','Khiến GC chạy ngay nên frame sau không bị khựng','Đưa Capacity về 0 nên list chiếm ít bộ nhớ hơn'],e:'`Clear()` đưa `Count` về 0 nhưng giữ `Capacity`. Vì vậy tạo sẵn một list và dùng lại tốt hơn `new List` mỗi frame.'},

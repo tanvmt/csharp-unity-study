@@ -16,6 +16,8 @@ for (const q of QS) if (q.a) {
   if (q.a[0].length > max * 1.25 && q.a[0].length - max > 5) err.push(`${q.id}: đáp án đúng dài hơn hẳn các đáp án khác, dễ đoán mò`);
 }
 if (html !== require('./stamp.js').stamp(html)) err.push('index.html: mã phiên bản đã cũ, hãy chạy node tools/stamp.js');
+const { format } = require('./format.js');
+for (const x of [...QS, ...HUNT, ...TOPICS.flatMap(t => t.ex || [])]) for (const k of ['c', 'bad', 'good', 'fix']) if (x[k] && format(x[k]) !== x[k]) err.push(`${x.id || x.n}: code dồn nhiều lệnh trên một dòng, hãy chạy node tools/format.js`);
 for (const h of HUNT) {
   if (!h.q || !h.fix || !h.e || !TOPICS.some(t => t.id === h.t)) err.push(`${h.id}: bài săn bug thiếu q, fix, e hoặc sai chủ đề`);
   if (!/\/\/!$/m.test(h.c)) err.push(`${h.id}: chưa đánh dấu dòng lỗi bằng //!`);

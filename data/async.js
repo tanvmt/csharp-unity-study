@@ -13,15 +13,23 @@ ex:[
     ShowReward();
 }`, good:R`async void OnClickBuy()
 {
-    if (_busy) return;
+    if (_busy)
+        return;
     _busy = true;
     try
     {
         await shop.BuyAsync();
-        if (this != null) ShowReward();
+        if (this != null)
+            ShowReward();
     }
-    catch (Exception e) { Debug.LogException(e); }
-    finally { _busy = false; }
+    catch (Exception e)
+    {
+        Debug.LogException(e);
+    }
+    finally
+    {
+        _busy = false;
+    }
 }`, e:'Khoá trước `await`, mở trong `finally` để lỗi mạng không làm nút kẹt vĩnh viễn. `this != null` kiểm tra popup còn tồn tại không.'}
 ],
 qs:[

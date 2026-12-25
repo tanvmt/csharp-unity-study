@@ -15,23 +15,42 @@ ex:[
         var icon = await LoadIconAsync();
         GetComponent<Image>().sprite = icon;
     }
-    void Refresh(int c) { coinText.text = "Coins: " + c; }
+
+    void Refresh(int c)
+    {
+        coinText.text = "Coins: " + c;
+    }
 }`, good:R`public class RewardPopup : MonoBehaviour
 {
-    void OnEnable()  { GameEvents.OnCoin += Refresh; }
-    void OnDisable() { GameEvents.OnCoin -= Refresh; }
+    void OnEnable()
+    {
+        GameEvents.OnCoin += Refresh;
+    }
+
+    void OnDisable()
+    {
+        GameEvents.OnCoin -= Refresh;
+    }
 
     async void Start()
     {
         try
         {
             var icon = await LoadIconAsync();
-            if (this == null) return; // popup đã đóng
+            if (this == null)
+                return; // popup đã đóng
             image.sprite = icon;
         }
-        catch (Exception e) { Debug.LogException(e, this); }
+        catch (Exception e)
+        {
+            Debug.LogException(e, this);
+        }
     }
-    void Refresh(int c) { coinText.text = "Coins: " + c; }
+
+    void Refresh(int c)
+    {
+        coinText.text = "Coins: " + c;
+    }
 }`, e:'Ba lỗi: không gỡ event, không kiểm tra popup còn tồn tại sau `await`, và lỗi tải ảnh không được xử lý.'}
 ],
 qs:[
@@ -78,8 +97,15 @@ IEnumerator Tick()
         return new SaveData();
     }
 }`,a:['Lỗi đọc tạm thời thành save trắng, rồi bị lưu đè lên','JsonUtility không đọc được file nằm ngoài thư mục Assets','File.ReadAllText chỉ đọc được dòng đầu tiên của file','new SaveData() không biên dịch được bên trong catch'],e:'Người chơi mất hết tiến độ mà không có dòng log nào. Nên ghi log, giữ lại file hỏng, và có bản sao lưu để khôi phục.'},
-{id:'z6',q:'Script này có gỡ event đàng hoàng. Lỗi còn lại là gì?',c:R`void OnEnable()  { Shop.OnBuy += Refresh; }
-void OnDestroy() { Shop.OnBuy -= Refresh; }`,a:['Tắt bật nhiều lần thì Refresh bị đăng ký nhiều lần','OnDestroy không được phép truy cập class Shop','Refresh không bao giờ chạy vì đăng ký quá sớm','Event bị gỡ ngay sau khi vừa được đăng ký xong'],e:'`OnEnable` đi cặp với `OnDisable`, `Awake` đi cặp với `OnDestroy`. Lệch cặp thì mỗi lần bật lại thêm một lần đăng ký.'},
+{id:'z6',q:'Script này có gỡ event đàng hoàng. Lỗi còn lại là gì?',c:R`void OnEnable()
+{
+    Shop.OnBuy += Refresh;
+}
+
+void OnDestroy()
+{
+    Shop.OnBuy -= Refresh;
+}`,a:['Tắt bật nhiều lần thì Refresh bị đăng ký nhiều lần','OnDestroy không được phép truy cập class Shop','Refresh không bao giờ chạy vì đăng ký quá sớm','Event bị gỡ ngay sau khi vừa được đăng ký xong'],e:'`OnEnable` đi cặp với `OnDisable`, `Awake` đi cặp với `OnDestroy`. Lệch cặp thì mỗi lần bật lại thêm một lần đăng ký.'},
 {id:'z7',q:'Hàm này chạy đúng. Vì sao vẫn nên yêu cầu sửa?',c:R`void Update()
 {
     _target = _enemies
@@ -89,7 +115,8 @@ void OnDestroy() { Shop.OnBuy -= Refresh; }`,a:['Tắt bật nhiều lần thì 
 }`,a:['Sinh rác và sắp xếp cả danh sách mỗi frame','sqrMagnitude cho sai con quái gần nhất','Where không lọc được quái đã bị destroy','FirstOrDefault ném lỗi khi hết quái'],e:'Chỉ cần tìm nhỏ nhất nên một vòng `for` là đủ, không cần sắp xếp. Cũng có thể tìm lại vài lần mỗi giây thay vì mỗi frame.'},
 {id:'z8',q:'Đoạn tính điểm trung bình in ra gì?',c:R`int[] scores = { 1, 2 };
 int sum = 0;
-foreach (var s in scores) sum += s;
+foreach (var s in scores)
+    sum += s;
 float avg = sum / scores.Length;
 Console.WriteLine(avg);`,o:'1',e:'`3 / 2` là phép chia số nguyên, ra 1 rồi mới đổi sang `float`. Khai báo `float avg` khiến người đọc lướt tưởng là đúng.'},
 {id:'z9',q:'AI muốn làm việc gì đó mỗi giây một lần. Code này hoạt động thế nào?',c:R`void Update()
@@ -100,7 +127,10 @@ Console.WriteLine(avg);`,o:'1',e:'`3 / 2` là phép chia số nguyên, ra 1 rồ
 {id:'z10',q:'Bấm chơi lại (load lại scene) thì điểm không về 0. Vì sao?',c:R`public class Score : MonoBehaviour
 {
     public static int Value;
-    public void Add(int n) { Value += n; }
+    public void Add(int n)
+    {
+        Value += n;
+    }
 }`,a:['Biến static không bị xoá khi load lại scene','Unity tự lưu biến public vào PlayerPrefs','Hàm Add được gọi lại khi scene vừa load','MonoBehaviour không reset được kiểu int'],e:'Đặt lại `Value = 0` khi bắt đầu ván, hoặc tốt hơn là không dùng static. Nếu tắt Domain Reload trong Editor, biến static còn giữ giá trị qua cả lần bấm Play sau.'},
 {id:'z11',q:'AI dùng một hàm Unity bạn chưa từng thấy và IDE báo đỏ. Việc nên làm trước?',a:['Tra tài liệu đúng phiên bản Unity của project','Cài thêm package cho tới khi hết báo đỏ','Nâng cấp cả project lên bản Unity mới nhất','Bảo AI viết lại cho tới khi hết báo đỏ'],e:'Hàm có thể không tồn tại, đã đổi tên, hoặc thuộc phiên bản khác. Tra một lần còn giúp bạn hiểu nó làm gì thật sự.'},
 {id:'z12',q:'AI đưa ra một thay đổi 900 dòng, chạy thử thấy ổn. Cách xử lý tốt nhất trước khi merge?',a:['Chia nhỏ, đọc hiểu từng phần rồi thử các ca biên','Merge luôn vì đã chạy thử và không thấy lỗi nào','Chỉ đọc các dòng có comment do AI viết giải thích','Nhờ chính AI đó xác nhận là code không có lỗi'],e:'"Chạy thử thấy ổn" thường chỉ là đường đi thuận lợi. Nhờ một AI khác soi lỗi cũng có ích, nhưng không thay được việc bạn hiểu code.'}

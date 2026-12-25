@@ -1,7 +1,11 @@
 // Nhiệm vụ săn bug. t = chủ đề, q = triệu chứng, c = code, dòng lỗi được đánh dấu bằng //! ở cuối dòng.
 // Đừng đổi id của bài đã có, vì tiến độ lưu theo id.
 globalThis.HUNT = [
-{id:'tui-do', t:'ref', q:'Nhặt đồ nhưng số lượng trong túi không bao giờ tăng.', c:R`struct Slot { public int Count; }
+{id:'tui-do', t:'ref', q:'Nhặt đồ nhưng số lượng trong túi không bao giờ tăng.', c:R`struct Slot
+{
+    public int Count;
+}
+
 readonly List<Slot> _slots = new List<Slot>();
 
 void AddItem(int index)
@@ -35,25 +39,39 @@ void OnDisable()
 {id:'muc-tieu-chet', t:'life', q:'Tháp bắn báo MissingReferenceException ngay sau khi quái bị tiêu diệt.', c:R`void Update()
 {
     _cooldown -= Time.deltaTime;
-    if (_cooldown > 0f) return;
+    if (_cooldown > 0f)
+        return;
 
     var pos = _target?.transform.position; //!
-    if (pos == null) return;
+    if (pos == null)
+        return;
 
     Shoot(pos.Value);
     _cooldown = fireRate;
-}`, fix:R`if (_target == null) return;
+}`, fix:R`if (_target == null)
+    return;
 Shoot(_target.transform.position);`, e:'`?.` không nhận ra object Unity đã bị destroy, nên vẫn đọc `transform` và lỗi.'},
 {id:'nut-ket', t:'async', q:'Mất mạng đúng một lần lúc mua, từ đó nút Mua không bấm được nữa.', c:R`async void OnClickBuy()
 {
-    if (_busy) return;
+    if (_busy)
+        return;
     _busy = true;
     await shop.BuyAsync(); //!
     ShowReward();
     _busy = false; //!
-}`, fix:R`try { await shop.BuyAsync(); ShowReward(); }
-catch (Exception e) { Debug.LogException(e); }
-finally { _busy = false; }`, e:'`BuyAsync` ném exception thì dòng mở khoá không bao giờ chạy.'},
+}`, fix:R`try
+{
+    await shop.BuyAsync();
+    ShowReward();
+}
+catch (Exception e)
+{
+    Debug.LogException(e);
+}
+finally
+{
+    _busy = false;
+}`, e:'`BuyAsync` ném exception thì dòng mở khoá không bao giờ chạy.'},
 {id:'nhap-nhay', t:'async', q:'Hết choáng rồi mà nhân vật vẫn nhấp nháy mãi.', c:R`Coroutine _blink;
 
 void StartStun()
@@ -65,7 +83,8 @@ void EndStun()
 {
     StopCoroutine(Blink()); //!
     sprite.enabled = true;
-}`, fix:R`if (_blink != null) StopCoroutine(_blink);`, e:'`Blink()` tạo một enumerator mới, không phải cái đang chạy. Biến `_blink` đã lưu sẵn mà quên dùng.'},
+}`, fix:R`if (_blink != null)
+    StopCoroutine(_blink);`, e:'`Blink()` tạo một enumerator mới, không phải cái đang chạy. Biến `_blink` đã lưu sẵn mà quên dùng.'},
 {id:'mau-dung-chung', t:'data', q:'Đánh một con slime thì cả bầy cùng mất máu.', c:R`public class Slime : MonoBehaviour
 {
     [SerializeField] EnemyData data; // ScriptableObject
@@ -77,7 +96,11 @@ void EndStun()
             Destroy(gameObject);
     }
 }`, fix:R`int _hp;
-void Awake() { _hp = data.hp; }
+void Awake()
+{
+    _hp = data.hp;
+}
+
 // trong TakeDamage:
 _hp -= dmg;`, e:'ScriptableObject là asset dùng chung cho cả bầy.'},
 {id:'thang-ngay', t:'lin', q:'Vừa vào màn đã hiện "Chiến thắng", các ô còn chưa kịp xuất hiện.', c:R`readonly List<Tile> _tiles = new List<Tile>();
@@ -89,7 +112,8 @@ void Start()
 
 void Update()
 {
-    if (_won) return;
+    if (_won)
+        return;
     if (_tiles.All(t => t.Matched)) //!
     {
         _won = true;
@@ -101,7 +125,8 @@ void Update()
     for (int i = 0; i < _bullets.Count; i++) //!
     {
         var b = _bullets[i];
-        if (!b.Expired) continue;
+        if (!b.Expired)
+            continue;
         _pool.Release(b);
         _bullets.RemoveAt(i); //!
     }
@@ -132,8 +157,10 @@ readonly Cell[] _cells;
 
 Cell Get(int row, int col)
 {
-    if (row < 0 || row >= _height) return null;
-    if (col < 0 || col >= _width) return null;
+    if (row < 0 || row >= _height)
+        return null;
+    if (col < 0 || col >= _width)
+        return null;
     int index = row * _height + col; //!
     return _cells[index];
 }`, fix:R`int index = row * _width + col;`, e:'Mỗi hàng có `_width` ô. Lưới vuông che mất lỗi vì hai số bằng nhau, nên hãy luôn test với lưới không vuông.'},
@@ -144,17 +171,22 @@ Cell Get(int row, int col)
     for (int dx = -1; dx <= 1; dx++)
     {
         int nx = x + dx, ny = y + dy;
-        if (nx < 0 || ny < 0) continue;
-        if (nx > width || ny > height) continue; //!
-        if (mines[nx, ny]) count++;
+        if (nx < 0 || ny < 0)
+            continue;
+        if (nx > width || ny > height) //!
+            continue; //!
+        if (mines[nx, ny])
+            count++;
     }
     return count;
-}`, fix:R`if (nx >= width || ny >= height) continue;`, e:'Chỉ số hợp lệ cao nhất là `width - 1`. Exception nằm ở dòng đọc `mines`, nhưng nguyên nhân là dòng kiểm tra ngay phía trên.'},
+}`, fix:R`if (nx >= width || ny >= height)
+    continue;`, e:'Chỉ số hợp lệ cao nhất là `width - 1`. Exception nằm ở dòng đọc `mines`, nhưng nguyên nhân là dòng kiểm tra ngay phía trên.'},
 {id:'toc-do-la', t:'mob', q:'Trên một số máy dùng tiếng Việt, quái chạy nhanh gấp 10 lần.', c:R`float LoadSpeed(string line)
 {
     // line có dạng "slime;2.5"
     var parts = line.Split(';');
-    if (parts.Length < 2) return 1f;
+    if (parts.Length < 2)
+        return 1f;
     var text = parts[1].Trim();
     return float.Parse(text); //!
 }`, fix:R`return float.Parse(text, CultureInfo.InvariantCulture);`, e:'Tiếng Việt dùng dấu chấm để ngăn hàng nghìn, nên "2.5" bị đọc thành 25.'},
@@ -168,7 +200,8 @@ Cell Get(int row, int col)
 }`, fix:R`if (paused)`, e:'Điều kiện bị ngược: game chỉ lưu lúc quay lại, không lưu lúc rời đi.'},
 {id:'mat-qua', t:'sys', q:'Tắt game đúng lúc rương đang mở thì phần thưởng biến mất.', c:R`async Task Claim(Quest quest)
 {
-    if (quest.Claimed) return;
+    if (quest.Claimed)
+        return;
     quest.Claimed = true;
     save.Write();
     await PlayChestAnimation(); //!
@@ -180,7 +213,8 @@ save.Write();
 await PlayChestAnimation();`, e:'Đã ghi là nhận rồi nhưng tiền chưa cộng. Hai thay đổi này phải nằm trong cùng một lần lưu.'},
 {id:'khong-thoat', t:'pat', q:'Chuyển từ Chạy sang Đứng, hiệu ứng bụi khi chạy vẫn còn.', c:R`public void Change(IState next)
 {
-    if (next == _current) return;
+    if (next == _current)
+        return;
     _current = next; //!
     _current?.Exit(); //!
     _current?.Enter();

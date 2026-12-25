@@ -37,7 +37,11 @@ Console.WriteLine(a + b);`,o:'4',e:'`i++` trả giá trị cũ rồi mới tăng
 }
 Test();`,o:'A B',e:'`finally` vẫn chạy dù đã `return`. Hợp để mở khoá input hoặc tắt màn hình loading trong mọi trường hợp.'},
 {id:'n6',q:'Đoạn này in ra gì?',c:R`int calls = 0;
-bool Check() { calls++; return true; }
+bool Check()
+{
+    calls++;
+    return true;
+}
 
 bool a = false && Check();
 bool b = true || Check();
@@ -53,7 +57,11 @@ var r = nums.OrderBy(n => n).Select(n => n * n);
 Console.WriteLine(string.Join(" ", r));`,o:'1 4 9',e:'`OrderBy` sắp thành 1, 2, 3, rồi `Select` biến đổi từng phần tử. Mảng `nums` gốc không bị đổi.'},
 {id:'n11',q:'Đoạn này in ra gì?',c:R`int calls = 0;
 var nums = new List<int> { 1, 2, 3 };
-var q = nums.Select(n => { calls++; return n * 2; });
+var q = nums.Select(n =>
+{
+    calls++;
+    return n * 2;
+});
 var a = q.ToList();
 var b = q.ToList();
 Console.WriteLine(calls);`,o:'6',e:'Mỗi lần lấy kết quả là LINQ chạy lại từ đầu: 3 + 3. Dùng nhiều lần thì gọi `ToList()` một lần rồi giữ lại.'},

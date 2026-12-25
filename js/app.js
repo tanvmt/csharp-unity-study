@@ -45,6 +45,7 @@ async function syncNow() {
   if (again) { again = false; syncSoon(); }
 }
 function status() {
+  $('hud').innerHTML = rpg.hud();
   $('sync-state').textContent = !storageOk ? 'Trình duyệt không cho lưu, tiến độ sẽ mất khi đóng trang'
     : !Sync.on ? 'Chỉ lưu trên máy này'
     : busy ? 'Đang đồng bộ...'
@@ -53,8 +54,8 @@ function status() {
 }
 
 // ---- Điều hướng ----
-const MENU = [['hom-nay', 'Hôm nay'], ['phieu-luu', 'Phiêu lưu'], ['lich', 'Lịch'], ['chu-de', 'Chủ đề'], ['lo-trinh', 'Lộ trình'], ['kiem-tra', 'Kiểm tra'], ['so-tay', 'Sổ tay'], ['dong-bo', 'Đồng bộ']];
-const route = () => location.hash.slice(1) || 'hom-nay';
+const MENU = [['phieu-luu', 'Thế giới'], ['hom-nay', 'Hôm nay'], ['lich', 'Lịch'], ['chu-de', 'Chủ đề'], ['lo-trinh', 'Lộ trình'], ['kiem-tra', 'Kiểm tra'], ['so-tay', 'Sổ tay'], ['dong-bo', 'Đồng bộ']];
+const route = () => location.hash.slice(1) || 'phieu-luu';
 const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam, 'phieu-luu': () => rpg.view() };
 function render() {
   const r = route(), t = r.startsWith('chu-de-') && topicOf(r.slice(7));
@@ -80,7 +81,7 @@ function viewToday() {
   <div><b>${Core.total(S.days[day])}</b><span>lượt trả lời hôm nay</span></div>
   <div><b>${c.seen}/${c.n}</b><span>câu đã học</span></div>
   <div><b>${c.solid}</b><span>câu nhớ chắc</span></div></div>
-  <h3>Bạn đang ở đâu</h3><p>${(l => `Nhân vật cấp ${l.lv}, ${rpg.title(l.lv)}, còn ${l.need - l.into} XP tới cấp sau. <a href="#phieu-luu">Vào phiêu lưu</a></p><p>`)(rpg.level())}${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} ${planText(day) ? `Theo lịch hôm nay: ${planText(day).short.toLowerCase()}.` : ''} <a href="#lo-trinh">Xem lộ trình</a>, <a href="#lich">xem lịch</a></p>
+  <h3>Bạn đang ở đâu</h3><p>${(l => `Nhân vật cấp ${l.lv}, ${rpg.title(l.lv)}, còn ${l.need - l.into} XP tới cấp sau. <a href="#phieu-luu">Ra thế giới</a></p><p>`)(rpg.level())}${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} ${planText(day) ? `Theo lịch hôm nay: ${planText(day).short.toLowerCase()}.` : ''} <a href="#lo-trinh">Xem lộ trình</a>, <a href="#lich">xem lịch</a></p>
   <h3>Lịch ôn hoạt động thế nào</h3>
   <p>Trả lời đúng thì câu đó quay lại sau 1, 3, 7, 14 rồi 30 ngày. Trả lời sai thì phải ôn lại ngay. Đúng ba lần theo lịch được tính là nhớ chắc.</p>`;
 }
@@ -426,14 +427,17 @@ $('view').addEventListener('change', async e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'exam-ans' && !e.isComposing && !e.repeat) { e.preventDefault(); if (exam.pos < exam.list.length - 1) { exam.pos++; keepExam(); viewExam(); $('exam-ans')?.focus({ preventScroll: true }); } return; }
   if (!['lam-bai', 'phieu-luu'].includes(route()) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (route() === 'phieu-luu' && rpg.key(e)) return;
   if (e.key === 'Enter' && e.target.id === 'bt-ans') { e.preventDefault(); if (!e.repeat) rpg.enter(); }
   else if (e.key === 'Enter' && e.target.id === 'ans') { e.preventDefault(); if (!e.repeat) check(); }
   else if (/^[1-4]$/.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) document.querySelectorAll('.opts button')[e.key - 1]?.click();
 });
+document.addEventListener('keyup', e => rpg.keyup(e));
+addEventListener('blur', () => rpg.keyup());
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 document.addEventListener('visibilitychange', () => { if (Sync.on && (document.hidden ? timer : Date.now() - (Sync.last || 0) > 60000)) syncNow(); });
 addEventListener('online', () => { if (Sync.on) syncNow(); });
 
-if (route() === 'lam-bai') history.replaceState(null, '', '#hom-nay');
+if (route() === 'lam-bai') history.replaceState(null, '', '#phieu-luu');
 status(); render(); syncNow();
 }

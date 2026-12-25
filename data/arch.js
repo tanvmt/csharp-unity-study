@@ -11,19 +11,38 @@ ex:[
 {n:'Undo bằng Command', bad:R`void Move(int from, int to)
 {
     board.Move(from, to); // không biết đường quay lại
-}`, good:R`interface ICommand { void Execute(); void Undo(); }
+}`, good:R`interface ICommand
+{
+    void Execute();
+    void Undo();
+}
 
 class MoveCommand : ICommand
 {
-    readonly Board _b; readonly int _from, _to;
+    readonly Board _b;
+    readonly int _from, _to;
     public MoveCommand(Board b, int from, int to)
-    { _b = b; _from = from; _to = to; }
+    {
+        _b = b;
+        _from = from;
+        _to = to;
+    }
+
     public void Execute() => _b.Move(_from, _to);
-    public void Undo()    => _b.Move(_to, _from);
+    public void Undo() => _b.Move(_to, _from);
 }
 
-void Do(ICommand c) { c.Execute(); _history.Push(c); }
-void UndoLast() { if (_history.Count > 0) _history.Pop().Undo(); }`, e:'Nếu nước đi còn ăn quân hoặc cộng điểm, command phải nhớ cả những thay đổi đó để hoàn tác.'}
+void Do(ICommand c)
+{
+    c.Execute();
+    _history.Push(c);
+}
+
+void UndoLast()
+{
+    if (_history.Count > 0)
+        _history.Pop().Undo();
+}`, e:'Nếu nước đi còn ăn quân hoặc cộng điểm, command phải nhớ cả những thay đổi đó để hoàn tác.'}
 ],
 qs:[
 {id:'k1',q:'Làm nút Undo cho game giải đố, pattern nào hợp nhất?',a:['Command','Singleton','Factory','Observer'],e:'Mỗi nước đi là một object có `Execute()` và `Undo()`, cất vào `Stack`. Bấm hoàn tác thì lấy ra và gọi `Undo()`.'},
@@ -34,7 +53,10 @@ qs:[
 {id:'k6',q:'Dependency Injection là gì?',c:R`class Shop
 {
     readonly IWallet _wallet;
-    public Shop(IWallet wallet) { _wallet = wallet; }
+    public Shop(IWallet wallet)
+    {
+        _wallet = wallet;
+    }
 }`,a:['Đưa phụ thuộc từ ngoài vào thay vì tự tạo bên trong','Tự động biến mọi class trong game thành singleton','Cho class con dùng lại toàn bộ code của class cha','Tìm object cần dùng trong scene bằng tên của nó'],e:'`Shop` không biết ví thật hay ví giả, nên test được bằng ví giả. Các thư viện như VContainer hay Zenject chỉ tự động hoá việc đưa vào này.'},
 {id:'k7',q:'Súng có nhiều kiểu bắn (đơn, chùm, laser), đổi được lúc chơi. Pattern nào?',a:['Strategy','Command','Singleton','Observer'],e:'Mỗi kiểu bắn là một class cài `IFireMode`. Súng chỉ gọi `_mode.Fire()`, thêm kiểu mới không cần sửa súng.'},
 {id:'k8',q:'Class Player dài 2000 dòng, lo cả input, máu, âm thanh, UI và lưu game. Vi phạm nguyên tắc nào rõ nhất?',a:['Single Responsibility','Liskov Substitution','Interface Segregation','Dependency Inversion'],e:'Mỗi class nên chỉ có một lý do để thay đổi. Trong Unity, tách thành `PlayerHealth`, `PlayerInput`, `PlayerAudio`.'},

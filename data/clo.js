@@ -15,70 +15,86 @@ ex:[
 }`, e:'Mỗi nút giữ một biến `index` riêng. Nếu danh sách nút được dựng lại, nhớ gọi `RemoveAllListeners()` trước khi gắn.'}
 ],
 qs:[
-{id:'c1',q:'In ra gì? (gõ các số cách nhau bằng dấu cách)',c:R`var actions = new List<Action>();
-for (int i = 0; i < 3; i++)
-    actions.Add(() => Console.WriteLine(i));
-foreach (var a in actions) a();`,o:'3 3 3',e:'Cả 3 lambda dùng chung một biến `i`. Lúc chúng chạy, vòng lặp đã xong và `i` bằng 3.'},
-{id:'c2',q:'copy nằm trong thân vòng lặp. In ra gì?',c:R`var actions = new List<Action>();
-for (int i = 0; i < 3; i++)
+{id:'cl1',q:'Hai lambda dùng chung một biến. In ra gì?',c:R`int n = 0;
+Action add = () => n += 5;
+Func<int> get = () => n;
+add();
+n *= 2;
+add();
+Console.WriteLine(get());`,o:'15',e:'Cả hai lambda và code bên ngoài đều dùng cùng một biến `n`: 5, rồi 10, rồi 15.'},
+{id:'cl2',q:'Đổi mục tiêu trước khi đạn trúng. In ra 2 số nào? (cách nhau bằng dấu cách)',c:R`class Enemy
 {
-    int copy = i;
-    actions.Add(() => Console.WriteLine(copy));
-}
-foreach (var a in actions) a();`,o:'0 1 2',e:'Mỗi vòng tạo một biến `copy` mới, nên mỗi lambda có biến riêng.'},
-{id:'c3',q:'copy nằm ngoài vòng lặp. In ra gì?',c:R`var actions = new List<Action>();
-int copy = 0;
-for (int i = 0; i < 3; i++)
-{
-    copy = i;
-    actions.Add(() => Console.WriteLine(copy));
-}
-foreach (var a in actions) a();`,o:'2 2 2',e:'Chỉ có một biến `copy`. Lần gán cuối là lúc `i = 2`; khi `i` lên 3 thì thân vòng lặp không chạy nữa.'},
-{id:'c4',q:'Đoạn này in ra gì?',c:R`int x = 1;
-Action act = () => x++;
-act();
-act();
-Console.WriteLine(x);`,o:'3',e:'Lambda giữ chính biến `x`, nên gọi hai lần là tăng `x` thật hai lần.'},
-{id:'c5',q:'Bấm nút đầu tiên (vị trí 0) thì chuyện gì xảy ra?',c:R`for (int i = 0; i < buttons.Length; i++)
-    buttons[i].onClick.AddListener(() => Select(i));`,a:['Gọi Select với i bằng buttons.Length','Gọi Select(0) đúng như vị trí của nút','Gọi Select lần lượt cho tất cả các nút','Không gọi gì vì lambda đã bị GC dọn'],e:'Khi người chơi bấm thì vòng lặp đã xong từ lâu, `i` là giá trị cuối cùng. Sửa bằng `int index = i;` trong thân vòng lặp.'},
-{id:'c6',q:'Dùng foreach thì in ra gì?',c:R`var actions = new List<Action>();
-foreach (var n in new[] { 5, 6, 7 })
-    actions.Add(() => Console.WriteLine(n));
-foreach (var a in actions) a();`,o:'5 6 7',e:'Từ C# 5, biến của `foreach` là biến mới ở mỗi vòng, nên mỗi lambda giữ một giá trị riêng.'},
-{id:'c7',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`Func<int> MakeCounter()
-{
-    int n = 0;
-    return () => ++n;
+    public int Hp;
 }
 
-var a = MakeCounter();
-var b = MakeCounter();
-Console.WriteLine(a());
-Console.WriteLine(a());
-Console.WriteLine(b());`,o:'1 2 1',e:'Mỗi lần gọi `MakeCounter` tạo một biến `n` mới. `a` và `b` giữ hai biến khác nhau, và `n` còn sống chừng nào lambda còn sống.'},
-{id:'c8',q:'Đoạn này in ra gì?',c:R`int sum = 0;
-Action act = null;
-for (int i = 0; i < 3; i++)
-    act += () => sum += i;
-act();
-Console.WriteLine(sum);`,o:'9',e:'Cả 3 lambda đọc cùng một `i`, lúc này bằng 3. Vậy là 3 + 3 + 3 = 9, không phải 0 + 1 + 2.'},
-{id:'c9',q:'Lambda nào không capture biến nào nên C# tạo một lần rồi dùng lại?',c:R`int min = 5;
-// A
-list.RemoveAll(x => x > min);
-// B
-list.RemoveAll(x => x > 5);`,a:['B','A','Cả hai','Không cái nào'],e:'A dùng biến cục bộ `min` nên mỗi lần chạy phải tạo object giữ biến và delegate mới. B không cần gì từ bên ngoài nên được cache.'},
-{id:'c10',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`string name = "A";
-Action first = () => Console.WriteLine(name);
-name = "B";
-Action second = () => Console.WriteLine(name);
-first();
-second();`,o:'B B',e:'Hai lambda cùng giữ một biến `name`. Lúc chạy, biến đó đã là B.'},
-{id:'c11',q:'Đoạn này in ra gì?',c:R`Func<int, int> addOne = x => x + 1;
-Func<int, int> twice = x => x * 2;
-Console.WriteLine(twice(addOne(3)));`,o:'8',e:'`addOne(3)` ra 4, rồi `twice(4)` ra 8. `Func<int, int>` nghĩa là nhận một `int`, trả về một `int`.'},
-{id:'c12',q:'Popup đã đóng nhưng vẫn nằm trong bộ nhớ. Vì sao?',c:R`class Popup : MonoBehaviour
+var target = new Enemy { Hp = 10 };
+var first = target;
+Action onHit = () => target.Hp -= 3;
+target = new Enemy { Hp = 20 };
+onHit();
+Console.WriteLine(first.Hp);
+Console.WriteLine(target.Hp);`,o:'10 17',e:'Lambda giữ biến `target`, không giữ con quái lúc bắn. Muốn trúng con cũ thì chép ra `var locked = target;` rồi dùng `locked`.'},
+{id:'cl3',q:'Hàm trả về lambda. In ra gì?',c:R`Func<int, int> Mul(int k)
 {
-    int _score;
-    void OnEnable() { Shop.OnBuy += () => _score++; } // OnBuy là static
-}`,a:['Lambda dùng _score nên giữ cả popup trong event static','Biến _score kiểu int không bao giờ được GC dọn khỏi heap','MonoBehaviour luôn nằm trong bộ nhớ cho tới khi tắt game','Event static tự tạo thêm một bản sao của popup mỗi lần gọi'],e:'Dùng `_score` nghĩa là dùng `this._score`. Event static giữ lambda, lambda giữ popup. Lambda viết trực tiếp lại không gỡ được, nên hãy dùng hàm có tên.'}
+    return x => x * k;
+}
+
+var twice = Mul(2);
+var triple = Mul(3);
+Console.WriteLine(twice(triple(4)));`,o:'24',e:'Mỗi lần gọi `Mul` tạo một biến `k` riêng. 4 × 3 = 12, rồi 12 × 2 = 24.'},
+{id:'cl4',q:'Tạo lưới nút 2 x 2. In ra gì? (gõ 4 số có 2 chữ số, cách nhau bằng dấu cách)',c:R`var clicks = new List<Action>();
+for (int y = 0; y < 2; y++)
+{
+    for (int x = 0; x < 2; x++)
+    {
+        int cx = x;
+        clicks.Add(() => Console.WriteLine($"{cx}{y}"));
+    }
+}
+foreach (var click in clicks)
+    click();`,o:'02 12 02 12',e:'`cx` được chép riêng cho từng nút, nhưng `y` vẫn dùng chung và đã lên 2. Phải chép cả hai biến.'},
+{id:'cl5',q:'Một biến được chép, một biến không. In ra gì? (cách nhau bằng dấu cách)',c:R`var actions = new List<Action>();
+int i = 0;
+while (i < 3)
+{
+    int k = i;
+    actions.Add(() => Console.WriteLine(k + i));
+    i++;
+}
+foreach (var a in actions)
+    a();`,o:'3 4 5',e:'`k` riêng cho từng vòng: 0, 1, 2. `i` dùng chung và lúc chạy đã là 3.'},
+{id:'cl6',q:'Người chơi đóng (destroy) popup sau 0,3 giây. Chuyện gì xảy ra lúc 1 giây?',c:R`// Timer nằm ở object khác và vẫn chạy
+Timer.After(1f, () => label.text = "Xong!");`,a:['MissingReferenceException, vì label đã bị huỷ','Không có gì, vì lambda bị huỷ theo popup','Popup tự mở lại để hiện chữ "Xong!"','Lambda chạy ngay lúc popup bị đóng'],e:'Lambda sống theo nơi giữ nó là `Timer`, không theo popup. Cần huỷ timer trong `OnDestroy`, hoặc kiểm tra `label != null`.'},
+{id:'cl7',q:'Đổi điều kiện sau khi viết Where. In ra gì?',c:R`var scores = new List<int> { 1, 5, 20 };
+int min = 10;
+var good = scores.Where(s => s > min);
+min = 2;
+Console.WriteLine(good.Count());`,o:'2',e:'`Where` chưa lọc gì cho tới khi `Count()` chạy. Lúc đó `min` là 2, nên 5 và 20 được tính.'},
+{id:'cl8',q:'Dòng này chạy mỗi khung hình và sinh rác. Cách sửa gọn nhất?',c:R`void Update()
+{
+    int id = _targetId;
+    var target = _enemies.Find(e => e.Id == id);
+}`,a:['Thay Find bằng một vòng for thường','Đổi kiểu của id từ int sang var','Thêm từ khoá async trước lambda','Đặt cả dòng đó trong khối try catch'],e:'Lambda dùng biến cục bộ `id` nên mỗi lần chạy phải tạo object giữ biến và một delegate mới. Vòng `for` không cần cả hai.'},
+{id:'cl9',q:'Vì sao dòng thứ hai báo lỗi? (C# 9 trở lên)',c:R`int bonus = 5;
+Func<int, int> calc = static x => x + bonus;`,a:['Lambda static không được giữ biến bên ngoài','Lambda static phải nằm trong class static','Biến bonus phải khai báo sau lambda','Func<int, int> không nhận lambda một tham số'],e:'Thêm `static` là cách nhờ trình biên dịch canh giúp: lỡ capture biến là báo lỗi ngay, không sinh rác âm thầm.'},
+{id:'cl10',q:'Có 5 ô quà. Bấm từng ô thì nhận được gì?',c:R`Reward current = null;
+foreach (var reward in rewards)
+{
+    current = reward;
+    var slot = Instantiate(slotPrefab, parent);
+    slot.OnClick += () => Claim(current);
+}`,a:['Ô nào cũng nhận món quà cuối cùng','Mỗi ô nhận đúng món quà của nó','Ô nào cũng nhận món quà đầu tiên','Ô nào cũng gọi Claim với null'],e:'`reward` là biến mới ở mỗi vòng, nhưng lambda lại giữ `current` nằm ngoài vòng lặp. Dùng thẳng `reward` là đúng.'},
+{id:'cl11',q:'Cất lambda vào biến rồi đăng ký và gỡ. In ra gì?',c:R`int count = 0;
+Action hit = () => count++;
+Action onHit = null;
+onHit += hit;
+onHit += hit;
+onHit -= hit;
+onHit();
+Console.WriteLine(count);`,o:'1',e:'Gỡ được vì cả ba lần đều dùng cùng biến `hit`. Đăng ký 2, gỡ 1, còn chạy 1 lần.'},
+{id:'cl12',q:'Popup được mở lần lượt cho món 1, 2, 3 (chỉ ẩn đi, không destroy). Bấm Mua một lần ở lần mở thứ ba thì sao?',c:R`public void Show(int itemId)
+{
+    gameObject.SetActive(true);
+    buyButton.onClick.AddListener(() => Buy(itemId));
+}`,a:['Mua cả ba món 1, 2, 3','Mua đúng một món 3','Mua món 3 tới ba lần','Mua đúng một món 1'],e:'Mỗi lần mở lại gắn thêm một lambda, mỗi lambda giữ `itemId` riêng. Gắn listener một lần trong `Awake` và đọc món hiện tại từ một field.'}
 ]});

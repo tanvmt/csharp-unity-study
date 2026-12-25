@@ -39,7 +39,7 @@ globalThis.Rpg = app => {
 
   let battle = null, hunt = null, end = null;
   const keep = () => { try { battle ? sessionStorage.setItem(B_KEY, JSON.stringify(battle)) : sessionStorage.removeItem(B_KEY); } catch {} };
-  try { const b = JSON.parse(sessionStorage.getItem(B_KEY)); if (b && BOSS[b.k] && QS.some(q => q.id === b.cur.id)) battle = b; } catch {}
+  try { const b = JSON.parse(sessionStorage.getItem(B_KEY)); if (b && BOSS[b.k] && [b.cur.id, ...b.deck, ...b.bad].every(id => QS.some(q => q.id === id))) battle = b; } catch {}
   const q = id => QS.find(x => x.id === id);
   // Ghi kết quả và báo nếu vừa lên cấp.
   function earn(change) {
@@ -50,24 +50,63 @@ globalThis.Rpg = app => {
   }
   const gained = g => `${g.xp ? `<p><strong>+${g.xp} XP</strong></p>` : ''}${g.up ? `<p class="levelup">Lên cấp ${g.up}: ${title(g.up)}</p>` : ''}`;
 
-  // ---- Bản đồ ----
+  // ---- Thế giới ----
+  const POS = 'csu-study-pos';
+  let ctl = null, nearNow = null;
+  const gateOf = i => { const w = PLAN[i], c = app.count(app.weekQs(w)); return wins().has(app.weekKey(w)) ? 'won' : c.seen >= c.n * NEED ? 'open' : 'locked'; };
+  function prompt(n) {
+    if (!n) return '<p>Bấm vào bản đồ để đi. Trên máy tính dùng phím mũi tên hoặc WASD, Enter để chọn.</p>';
+    const w = PLAN[n.i], k = app.weekKey(w), b = BOSS[k];
+    if (n.type === 'bug') {
+      const h = huntsOf(w)[n.j], old = hunted(h.id);
+      return `<h3>${old ? 'Bug đã bắt' : 'Một con bug!'} ${old ? stars(old.ok) : ''}</h3><p>"${esc(h.q)}"</p><div class="row"><button class="main" data-hunt="${h.id}">${old ? 'Săn lại' : 'Săn bug này'}</button></div>`;
+    }
+    const st = gateOf(n.i), c = app.count(app.weekQs(w));
+    return `<h3>${b.place}, tuần ${n.i + 1}</h3><p>${st === 'won' ? `Bạn đã hạ ${b.n} và nhận ${b.loot}.` : st === 'open' ? `${b.n}: "${esc(b.say)}"` : `Cổng còn khoá. Học thêm ${Math.ceil(c.n * NEED) - c.seen} câu của tuần này để gặp trùm.`}</p>
+      <div class="row">${st === 'locked' ? '' : `<button class="${st === 'open' ? 'main' : ''}" data-boss="${k}">${st === 'won' ? 'Đấu lại' : 'Đấu trùm'}</button>`}<button class="${st === 'locked' ? 'main' : ''}" data-run="week" data-i="${n.i}">Học ở đây</button>${w.topics.map(t => `<a class="btn" href="#chu-de-${t}">Đọc: ${esc(app.topicOf(t).n)}</a>`).join('')}</div>`;
+  }
+  function mountWorld() {
+    let start = null;
+    try { start = JSON.parse(sessionStorage.getItem(POS)); } catch {}
+    if (!start || !Number.isInteger(start.x) || !Number.isInteger(start.y)) { const i = PLAN.findIndex((w, i) => gateOf(i) !== 'won'); start = World.front(Math.max(0, i)); }
+    const gates = PLAN.map((w, i) => gateOf(i)), bugs = PLAN.map(w => huntsOf(w).slice(0, 2).map(h => hunted(h.id)?.ok ?? null));
+    ctl = World.mount($('world'), { start, cover: () => $('prompt').offsetHeight + 14, gate: i => gates[i], bug: (i, j) => bugs[i][j],
+      onNear: n => { nearNow = n; if ($('prompt')) $('prompt').innerHTML = prompt(n); if (n) Sfx.play('pick'); },
+      onStep: p => { try { sessionStorage.setItem(POS, JSON.stringify(p)); } catch {} if ($('place')) $('place').textContent = BOSS['p' + (World.region(p.x, p.y) + 1)].place; },
+      onEnter: () => $('prompt')?.querySelector('.main')?.focus({ preventScroll: true }) });
+  }
+  const DIRS = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
+  let heldKey = null;
+  // Trả về true nếu phím đã được dùng để đi lại trong thế giới.
+  function key(e) {
+    if (!$('world') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return false;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, d = DIRS[k];
+    if (d) { e.preventDefault(); heldKey = k; ctl.hold(d); return true; }
+    if (e.key === 'Enter' && !e.repeat && !e.target.closest('button,a,summary')) { const b = $('prompt').querySelector('.main'); if (b) { e.preventDefault(); b.click(); } return true; }
+    return false;
+  }
+  function keyup(e) { if (ctl && (!e || (e.key.length === 1 ? e.key.toLowerCase() : e.key) === heldKey)) { heldKey = null; ctl.hold(null); } }
+  const hud = () => { const l = level(); return `${Sprites.draw('hero', '')}<div><b>Cấp ${l.lv}</b>${meter(l.into, l.need, 'xp')}</div><span>Chuỗi ${Core.streak(app.S, app.today())} ngày</span>`; };
+
   function viewMap() {
     const h = hero(), lv = level(), won = wins(), day = app.today(), n = Core.total(app.S.days[day]);
     const dueLeft = Core.due(app.S, QS, day).length, bugToday = Object.values(app.S.rpg).some(x => x.k === 'hunt' && x.d === day);
     const daily = [[n >= 10, `Trả lời 10 lượt (${Math.min(n, 10)}/10), +20 XP`], [bugToday, 'Săn được 1 bug mới'], [!dueLeft && n > 0, dueLeft ? `Ôn hết câu tới hạn, còn ${dueLeft}` : 'Ôn hết câu tới hạn']];
-    $('view').innerHTML = `<section class="scene hero">${Sprites.draw('hero', 'Nhân vật của bạn')}<div class="who"><h2>Cấp ${lv.lv}: ${title(lv.lv)}</h2>
+    $('view').innerHTML = `<section class="world"><canvas id="world" tabindex="0" aria-label="Bản đồ thế giới. Danh sách vùng ở cuối trang có đầy đủ các nút."></canvas><span id="place"></span><button id="sound" aria-pressed="${Sfx.on}">Âm thanh: ${Sfx.on ? 'bật' : 'tắt'}</button><div id="prompt" class="dialog" aria-live="polite"></div></section>
+    <section class="hero">${Sprites.draw('hero', 'Nhân vật của bạn')}<div class="who"><h2>Cấp ${lv.lv}: ${title(lv.lv)}</h2>
       ${meter(lv.into, lv.need, 'xp')}<p>${lv.into}/${lv.need} XP tới cấp ${lv.lv + 1}</p><p>Máu ${h.max}, sát thương ${h.dmg}, lượt Soi ${h.scan}</p></div></section>
     <div class="stats">${STATS.map(s => `<div><b>${s.n} ${h.v[s.id]}</b>${meter(h.v[s.id], 100, 'xp')}<small>${s.from}, ${s.use}</small></div>`).join('')}</div>
     <h3>Nhiệm vụ hôm nay</h3><ul class="daily">${daily.map(([ok, x]) => `<li class="${ok ? 'ok' : ''}">${ok ? 'Xong: ' : ''}${x}</li>`).join('')}</ul>
     <div class="row"><button class="main" data-run="today">Đi học (+5 XP mỗi lượt trả lời)</button></div>
-    <h3>Bản đồ</h3><p>Học 60% câu của một vùng để mở cổng gặp trùm. Săn bug thì lúc nào cũng được. Đã hạ ${won.size}/${PLAN.length} trùm.</p>
-    <div class="map">${PLAN.map((w, i) => {
+    <p>Học 60% câu của một vùng để mở cổng gặp trùm. Săn bug thì lúc nào cũng được. Đã hạ ${won.size}/${PLAN.length} trùm.</p>
+    <details><summary>Danh sách 10 vùng</summary><div class="map">${PLAN.map((w, i) => {
       const k = app.weekKey(w), b = BOSS[k], c = app.count(app.weekQs(w)), open = c.seen >= c.n * NEED, hs = huntsOf(w), done = won.has(k);
-      return `<article class="${done ? 'won' : open ? '' : 'locked'}"><div class="scene">${Sprites.draw(k, open ? b.n : 'Trùm chưa lộ diện')}</div><div><h4>${b.place}</h4>
+      return `<article class="${done ? 'won' : open ? '' : 'locked'}"><div class="scene">${Sprites.draw(k, open ? b.n : 'Trùm chưa lộ diện', open ? '' : 'shadow')}</div><div><h4>${b.place}</h4>
         <p>${done ? `Đã hạ ${b.n}, nhận ${b.loot} (+5 máu)` : open ? `${b.n} đang chờ bạn` : `Cổng đóng, cần học thêm ${Math.ceil(c.n * NEED) - c.seen} câu của tuần ${i + 1}`}</p>
         <div class="row">${open ? `<button class="${done ? '' : 'main'}" data-boss="${k}">${done ? 'Đấu lại' : 'Đấu trùm'}</button>` : `<button data-run="week" data-i="${i}">Học để mở cổng</button>`}
         ${hs.map((x, j) => `<button data-hunt="${x.id}">Săn bug ${j + 1} ${hunted(x.id) ? stars(hunted(x.id).ok) : ''}</button>`).join('')}</div></div></article>`;
-    }).join('')}</div>`;
+    }).join('')}</div></details>`;
+    mountWorld();
   }
 
   // ---- Đấu trùm ----
@@ -88,11 +127,11 @@ globalThis.Rpg = app => {
     if (ok) {
       const big = ++b.combo % 3 === 0, d = b.dmg * (big ? 2 : 1);
       b.bhp = Math.max(0, b.bhp - d);
-      b.log = `${big ? `Chuỗi ${b.combo}, đòn chí mạng! ` : 'Trúng đòn! '}${BOSS[b.k].n} mất ${d} máu.`; b.fx = 'boss-hit';
+      b.log = `${big ? `Chuỗi ${b.combo}, đòn chí mạng! ` : 'Trúng đòn! '}${BOSS[b.k].n} mất ${d} máu.`; b.fx = 'boss-hit'; b.num = '-' + d; Sfx.play(big ? 'crit' : 'hit');
       b.deck.push(b.cur.id);
     } else {
       b.combo = 0; b.hp = Math.max(0, b.hp - b.hit);
-      b.log = `${BOSS[b.k].n} phản đòn, bạn mất ${b.hit} máu.`; b.fx = 'hero-hit';
+      b.log = `${BOSS[b.k].n} phản đòn, bạn mất ${b.hit} máu.`; b.fx = 'hero-hit'; b.num = '-' + b.hit; Sfx.play('hurt');
       b.deck.splice(Math.min(3, b.deck.length), 0, b.cur.id); // câu sai quay lại sớm
       if (!b.bad.includes(b.cur.id)) b.bad.push(b.cur.id);
     }
@@ -109,6 +148,7 @@ globalThis.Rpg = app => {
       // Tính cả XP kiếm được từ các câu trả lời trong trận.
       const before = Core.level(b.xp0).lv, lv = level().lv;
       end = { k: b.k, win, first, bad: b.bad, turn: b.turn, g: { xp: Core.xp(app.S) - b.xp0, up: lv > before ? lv : g.up } };
+      Sfx.play(end.g.up ? 'level' : win ? 'win' : 'lose');
       battle = null; keep(); view(); scrollTo(0, 0);
       return;
     }
@@ -117,18 +157,19 @@ globalThis.Rpg = app => {
   }
   function viewBattle() {
     const b = battle, x = q(b.cur.id), over = b.cur.ok !== null, B = BOSS[b.k];
-    $('view').innerHTML = `<section class="scene arena ${b.fx}"><div class="side">${Sprites.draw('hero', 'Bạn')}<strong>Bạn ${b.hp}/${b.max}</strong>${meter(b.hp, b.max, 'me')}</div>
-      <div class="side foe">${Sprites.draw(b.k, B.n)}<strong>${B.n} ${b.bhp}/${b.bmax}</strong>${meter(b.bhp, b.bmax)}</div><p class="say" role="status">${esc(b.log)}</p></section>
+    $('view').innerHTML = `<div class="duel"><div class="stage"><section class="arena"><canvas id="arena" aria-hidden="true"></canvas><div class="plate foe"><strong>${B.n}</strong>${meter(b.bhp, b.bmax)}<span>${b.bhp}/${b.bmax}</span></div>
+      <div class="plate me"><strong>Bạn${b.combo > 1 ? `, chuỗi ${b.combo}` : ''}</strong>${meter(b.hp, b.max, 'me')}<span>${b.hp}/${b.max}</span></div></section><p class="dialog say" role="status">${esc(b.log)}</p></div><div class="quiz">
     <p class="meta">${esc(app.topicOf(x.t).n)}</p><h2>${esc(x.q)}</h2>${x.c ? `<pre tabindex="0">${paint(x.c)}</pre>` : ''}`
     + (x.a ? `<div class="opts">${b.cur.order.filter(i => !b.cur.hide.includes(i)).map(i => `<button data-hit="${i}" ${over ? 'disabled' : ''} class="${over && i === 0 ? 'good' : over && i === b.cur.v ? 'wrong' : ''}">${esc(x.a[i])}</button>`).join('')}</div>`
            : `<div class="ask"><input id="bt-ans" aria-label="Câu trả lời" placeholder="Gõ câu trả lời" autocomplete="off" autocapitalize="off" spellcheck="false" ${over ? 'readonly' : ''} value="${esc(b.cur.v || '')}"><button class="main" id="bt-hit" ${over ? 'disabled' : ''}>Ra đòn</button></div><p id="hint" role="alert"></p>`)
     + (over ? `<div class="res" id="bt-res"><strong class="${b.cur.ok ? 'y' : 'n'}">${b.cur.ok ? 'Đúng' : 'Chưa đúng'}</strong>${x.o ? `, đáp án là <code>${esc(x.o)}</code>` : ''}<p>${rich(x.e)}</p></div>
         <div class="row"><button class="main" id="bt-next">${b.bhp <= 0 || b.hp <= 0 ? 'Xem kết quả' : 'Lượt tiếp'}</button></div>`
-      : `<div class="row">${x.a ? `<button id="bt-scan" ${b.scan && !b.cur.hide.length ? '' : 'disabled'}>Soi: bỏ 2 đáp án sai (${b.scan})</button>` : ''}<button id="bt-potion" ${b.potion && b.hp < b.max ? '' : 'disabled'}>Bình máu +40 (${b.potion})</button><button id="bt-pass">Không biết, chịu đòn</button><button id="bt-run">Rút lui</button></div>`);
+      : `<div class="row">${x.a ? `<button id="bt-scan" ${b.scan && !b.cur.hide.length ? '' : 'disabled'}>Soi: bỏ 2 đáp án sai (${b.scan})</button>` : ''}<button id="bt-potion" ${b.potion && b.hp < b.max ? '' : 'disabled'}>Bình máu +40 (${b.potion})</button><button id="bt-pass">Không biết, chịu đòn</button><button id="bt-run">Rút lui</button></div>`) + '</div></div>';
+    World.arena($('arena'), { i: PLAN.findIndex(w => app.weekKey(w) === b.k), fx: b.fx, text: b.fx ? b.num : '', dead: b.bhp <= 0 });
   }
   function viewEnd() {
     const e = end, B = BOSS[e.k];
-    $('view').innerHTML = `<section class="scene arena"><div class="side">${Sprites.draw(e.win ? 'hero' : e.k, e.win ? 'Bạn' : B.n)}</div><div class="who"><h2>${e.win ? `Đã hạ ${B.n}!` : `${B.n} đã thắng trận này`}</h2>
+    $('view').innerHTML = `<section class="hero ending">${Sprites.draw(e.win ? 'hero' : e.k, e.win ? 'Bạn' : B.n)}<div class="who"><h2>${e.win ? `Đã hạ ${B.n}!` : `${B.n} đã thắng trận này`}</h2>
       <p>${e.win ? (e.first ? `Nhận chiến lợi phẩm: ${B.loot}, tăng 5 máu tối đa.` : 'Trùm này bạn đã hạ trước đó, thưởng ít hơn.') : 'Bạn vẫn giữ XP từ các câu đã trả lời. Ôn các câu sai rồi quay lại.'}</p>${gained(e.g)}</div></section>
     ${e.bad.length ? `<h3>Câu bạn trả lời sai trong trận</h3><ul class="theory">${e.bad.map(id => `<li>${esc(q(id).q)} <br><small>${rich(q(id).e)}</small></li>`).join('')}</ul>` : '<p>Không sai câu nào.</p>'}
     <div class="row">${e.bad.length ? '<button class="main" id="bt-review">Ôn các câu này</button>' : ''}${e.win ? '' : `<button data-boss="${e.k}">Đấu lại</button>`}<button id="to-map">Về bản đồ</button></div>`;
@@ -152,21 +193,24 @@ globalThis.Rpg = app => {
     hunt.done = hunt.found = true;
     const old = hunted(h.id);
     if (!old || old.ok < hunt.left) hunt.g = earn(() => { app.S.rpg['hunt-' + h.id] = { d: old ? old.d : app.today(), k: 'hunt', ok: hunt.left, t: Date.now() }; });
+    Sfx.play(hunt.g?.up ? 'level' : 'win');
     viewHunt(); $('hunt-next').focus({ preventScroll: true });
   }
 
   function view() { battle ? viewBattle() : hunt ? viewHunt() : end ? viewEnd() : viewMap(); }
+  const viewFocus = () => document.querySelector('.opts button, #bt-ans')?.focus({ preventScroll: true });
   const toMap = () => { hunt = end = null; view(); scrollTo(0, 0); };
   const CLICKS = {
     'bt-hit': () => { const v = $('bt-ans').value; if (v.trim()) strike(v); else { $('hint').textContent = 'Bạn chưa gõ câu trả lời.'; $('bt-ans').focus(); } },
     'bt-pass': () => strike(null), 'bt-next': nextTurn,
     'bt-scan': () => { const b = battle; if (!b.scan || b.cur.hide.length || b.cur.ok !== null) return; b.scan--; b.cur.hide = shuffle([1, 2, 3]).slice(0, 2); b.log = 'Bạn soi ra hai đáp án sai.'; keep(); viewBattle(); },
-    'bt-potion': () => { const b = battle; if (!b.potion || b.hp >= b.max || b.cur.ok !== null) return; b.potion--; b.hp = Math.min(b.max, b.hp + 40); b.log = 'Bạn uống bình máu.'; keep(); viewBattle(); },
+    'bt-potion': () => { const b = battle; if (!b.potion || b.hp >= b.max || b.cur.ok !== null) return; b.potion--; b.hp = Math.min(b.max, b.hp + 40); b.log = 'Bạn uống bình máu.'; b.fx = 'heal'; b.num = '+40'; Sfx.play('heal'); viewBattle(); b.fx = ''; keep(); viewFocus(); },
     'bt-run': b => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Bấm lần nữa để rút lui'; return; } battle = null; keep(); toMap(); },
     'bt-review': () => { const qs = end.bad.map(q); end = null; app.startRun(qs, 'phieu-luu'); },
     'hunt-give': () => { hunt.done = true; viewHunt(); },
     'hunt-next': () => { const i = HUNT.findIndex(h => h.id === hunt.id), order = [...HUNT.slice(i + 1), ...HUNT.slice(0, i)]; startHunt((order.find(h => !hunted(h.id)) || order[0]).id); },
-    'to-map': toMap
+    'to-map': toMap,
+    sound: b => { Sfx.toggle(); b.textContent = `Âm thanh: ${Sfx.on ? 'bật' : 'tắt'}`; b.setAttribute('aria-pressed', Sfx.on); }
   };
   // Trả về true nếu nút thuộc phần phiêu lưu.
   function click(b) {
@@ -179,5 +223,5 @@ globalThis.Rpg = app => {
     else return false;
     return true;
   }
-  return { view, click, enter: () => CLICKS['bt-hit'](), level, title, bossName: k => BOSS[k]?.n, huntCount: () => HUNT.filter(h => hunted(h.id)).length };
+  return { view, click, key, keyup, hud, enter: () => CLICKS['bt-hit'](), level, title, bossName: k => BOSS[k]?.n, huntCount: () => HUNT.filter(h => hunted(h.id)).length };
 };

@@ -7,9 +7,13 @@ TOPIC({id:'mob', n:'Mobile và build', th:[
  'Đồng hồ trên máy do người chơi chỉnh được. Quà theo ngày có giá trị thì nên dùng giờ server.'],
 ex:[
 {n:'Đọc số từ file config', bad:R`float speed = float.Parse("1.5"); // máy tiếng Việt có thể ra 15 hoặc lỗi`, good:R`float speed = float.Parse("1.5", CultureInfo.InvariantCulture);`, e:'Lỗi này không lộ ra nếu cả team dùng máy tiếng Anh. Ghi số ra file cũng cần `InvariantCulture`.'},
-{n:'Lưu game đúng lúc trên mobile', bad:R`void OnApplicationQuit() { Save(); }`, good:R`void OnApplicationPause(bool paused)
+{n:'Lưu game đúng lúc trên mobile', bad:R`void OnApplicationQuit()
 {
-    if (paused) Save();
+    Save();
+}`, good:R`void OnApplicationPause(bool paused)
+{
+    if (paused)
+        Save();
 }`, e:'Người chơi thường vuốt app ra khỏi danh sách, lúc đó `OnApplicationQuit` có thể không chạy.'}
 ],
 qs:[
