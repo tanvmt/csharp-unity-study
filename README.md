@@ -32,12 +32,14 @@ Mỗi chủ đề là một file trong `data/`. Thêm một mục vào `qs`:
 
 - `id` không được trùng, và **không đổi `id` của câu đã có** vì tiến độ lưu theo `id`.
 - Ví dụ code trong lý thuyết nằm ở `ex`: `{n:'Tên', bad:R`...`, good:R`...`, e:'Giải thích'}`, `bad` có thể bỏ.
+- Viết các đáp án nhiễu dài tương đương đáp án đúng, `check.js` sẽ báo nếu lệch nhiều.
 - `strict:true` nếu đáp án phân biệt chữ hoa và chữ thường.
 - Chủ đề mới: tạo file trong `data/`, thêm thẻ `<script>` vào `index.html` và tên chủ đề vào `data/plan.js`.
 
-Kiểm tra trước khi push (cần Node.js):
+Trước khi push (cần Node.js), cập nhật mã phiên bản rồi kiểm tra:
 
 ```
+node tools/stamp.js
 node tools/check.js
 node --test tools/test.js
 ```

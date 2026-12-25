@@ -26,14 +26,14 @@ ex:[
 ],
 qs:[
 {id:'a1',q:'Coroutine đang chạy thì enabled = false. Chuyện gì xảy ra?',a:['Coroutine vẫn chạy tiếp','Dừng hẳn','Tạm dừng, bật lại thì chạy tiếp','Chạy lại từ đầu'],e:'`enabled = false` chỉ ngừng `Update` và các hàm tương tự của script đó.'},
-{id:'a2',q:'Coroutine đang chạy thì SetActive(false), sau đó SetActive(true). Chuyện gì xảy ra?',a:['Dừng hẳn, phải StartCoroutine lại','Chạy tiếp từ chỗ dừng','Vẫn chạy ngầm suốt lúc tắt','Tự chạy lại từ đầu'],e:'Lỗi hay gặp: popup bị tắt giữa animation, bật lại thì kẹt ở trạng thái dở dang. Nên reset trạng thái trong `OnEnable`.'},
+{id:'a2',q:'Coroutine đang chạy thì SetActive(false), sau đó SetActive(true). Chuyện gì xảy ra?',a:['Dừng hẳn, phải gọi StartCoroutine lại','Tạm dừng, bật lại thì chạy tiếp từ chỗ cũ','Vẫn chạy ngầm suốt lúc object bị tắt đi','Tự chạy lại từ đầu khi object được bật'],e:'Lỗi hay gặp: popup bị tắt giữa animation, bật lại thì kẹt ở trạng thái dở dang. Nên reset trạng thái trong `OnEnable`.'},
 {id:'a3',q:'Người chơi đóng popup (Destroy) trong lúc chờ. Chuyện gì xảy ra?',c:R`async Task ShowReward()
 {
     await Task.Delay(2000);
     transform.localScale = Vector3.one;
-}`,a:['Code vẫn chạy tiếp và gây MissingReferenceException','Tự dừng như coroutine','Popup được tạo lại','Game treo 2 giây'],e:'`Task` không biết gì về vòng đời object. Dùng `await Task.Delay(2000, destroyCancellationToken);` để huỷ khi object bị destroy.'},
-{id:'a4',q:'Game pause bằng Time.timeScale = 0. Dòng nào vẫn đếm giờ?',a:['WaitForSecondsRealtime(1)','WaitForSeconds(1)','Cả hai','Không dòng nào'],e:'`WaitForSeconds` tính theo thời gian game nên đứng yên khi `timeScale = 0`.'},
-{id:'a5',q:'Vì sao nên tránh async void?',a:['Nơi gọi không await và không bắt được exception','Chạy chậm hơn async Task nhiều lần','Không dùng được await bên trong','Không biên dịch được trên mobile'],e:'Trả về `Task` hoặc `UniTask` để nơi gọi chờ và xử lý lỗi. `async void` chỉ hợp cho hàm xử lý sự kiện.'},
+}`,a:['Code vẫn chạy tiếp và gây MissingReferenceException','Hàm tự dừng ở await, giống như một coroutine','Dòng cuối bị bỏ qua vì transform đã là null','Unity giữ popup lại cho tới khi hàm chạy xong'],e:'`Task` không biết gì về vòng đời object. Dùng `await Task.Delay(2000, destroyCancellationToken);` để huỷ khi object bị destroy.'},
+{id:'a4',q:'Game pause bằng Time.timeScale = 0. Dòng nào vẫn đếm giờ?',a:['WaitForSecondsRealtime(1)','WaitForSeconds(1)','new WaitForFixedUpdate()','Không dòng nào trong số này'],e:'`WaitForSeconds` tính theo thời gian game nên đứng yên khi `timeScale = 0`. `FixedUpdate` lúc đó cũng ngừng chạy.'},
+{id:'a5',q:'Vì sao nên tránh async void?',a:['Nơi gọi không await và không bắt được exception','Chạy chậm hơn nhiều so với async Task cùng nội dung','Không dùng được await ở bên trong thân hàm đó','Luôn chạy ở thread khác nên không chạm được UI'],e:'Trả về `Task` hoặc `UniTask` để nơi gọi chờ và xử lý lỗi. `async void` chỉ hợp cho hàm xử lý sự kiện.'},
 {id:'a6',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`IEnumerator<int> Run()
 {
     Console.WriteLine("A");
@@ -60,7 +60,7 @@ await t;`,o:'1 2 3',e:'Hàm async chạy bình thường cho tới `await` đầ
 {id:'a9',q:'Code này có vấn đề gì?',c:R`await Task.Run(() =>
 {
     transform.position = Vector3.zero;
-});`,a:['Gọi API Unity ngoài main thread sẽ báo lỗi','Task.Run không dùng được trong Unity','position không gán được trong lambda','Thiếu StartCoroutine'],e:'`Task.Run` chạy ở thread khác, còn hầu hết API của Unity chỉ dùng được ở main thread. Tính toán nặng để trong `Task.Run`, gán vào object thì làm sau `await`.'},
+});`,a:['Gọi API Unity ngoài main thread sẽ báo lỗi','Task.Run luôn chạy ngay trên main thread của Unity','position không gán được từ bên trong một lambda','Thiếu StartCoroutine nên lambda không bao giờ chạy'],e:'`Task.Run` chạy ở thread khác, còn hầu hết API của Unity chỉ dùng được ở main thread. Tính toán nặng để trong `Task.Run`, gán vào object thì làm sau `await`.'},
 {id:'a10',q:'yield return null nghĩa là gì?',a:['Chờ tới frame sau','Kết thúc coroutine','Chờ 1 giây','Chờ tới FixedUpdate kế tiếp'],e:'Kết thúc hẳn là `yield break`. Chờ bước physics là `WaitForFixedUpdate`.'},
 {id:'a11',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`async Task Run(string name, int ms)
 {

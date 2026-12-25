@@ -53,8 +53,13 @@ label{display:block}
 .card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;text-align:left;display:block;width:100%}
 .card small{display:block;color:var(--dim);font-size:14px}
 .bar i{background:var(--ok)}.bar em{background:light-dark(#8db8a3,#38705a)}
-.week{border-top:1px solid var(--line);padding:18px 0}
-.week h3{margin:0 0 8px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:16px 0;min-height:44px}
+.week summary b{font-size:18px}.week summary small{display:block;color:var(--dim);font-size:14px;padding-left:18px}
+.week[open]{padding-bottom:20px}.how{margin-top:20px}
+.rhythm{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.rhythm li{border-top:3px solid var(--link);padding-top:8px}.rhythm b{display:block}
+.steps{padding-left:24px}.steps>li{margin-bottom:20px}.steps h3{margin:0 0 4px;font-size:17px}.steps p{margin:0 0 8px}.steps ul{padding-left:20px;margin:0 0 6px;max-width:75ch}.steps .row{margin:0}
 .task{display:flex;gap:12px;align-items:start;padding:8px 0;cursor:pointer}
 .task input{flex:none;width:22px;height:22px;min-height:0;margin:2px 0 0}
 .task input:checked+span{color:var(--dim)}
@@ -66,3 +71,4 @@ label{display:block}
 #msg{min-height:1.6em;font-weight:600}
 [hidden]{display:none!important}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}}
+@media(max-width:800px){.rhythm{grid-template-columns:repeat(2,minmax(0,1fr))}}

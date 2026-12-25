@@ -80,7 +80,7 @@ int score = 1;
 AddOne(score);
 AddTen(ref score);
 Console.WriteLine(score);`,o:'11',e:'`AddOne` tăng bản sao. `AddTen` có `ref` nên sửa thẳng `score`: 1 + 10 = 11.'},
-{id:'r8',q:'Vì sao dòng này không biên dịch được?',c:R`transform.position.x = 5;`,a:['position trả về bản sao struct, sửa bản sao là vô nghĩa nên C# chặn','x của Vector3 là biến chỉ đọc','position chỉ được sửa trong FixedUpdate','transform là private'],e:'Dòng này chỉ gọi `get` của `position`, không gọi `set`. Hãy lấy ra `var pos`, sửa `pos.x`, rồi gán `transform.position = pos`.'},
+{id:'r8',q:'Vì sao dòng này không biên dịch được?',c:R`transform.position.x = 5;`,a:['position trả về bản sao, sửa x trên đó là vô nghĩa','x của Vector3 là hằng số, không gán lại được','position chỉ được phép sửa trong FixedUpdate','transform là private nên không truy cập được'],e:'Dòng này chỉ gọi `get` của `position`, không gọi `set`. Hãy lấy ra `var pos`, sửa `pos.x`, rồi gán `transform.position = pos`.'},
 {id:'r9',q:'Lần này là mảng, không phải List. In ra gì?',c:R`struct Enemy { public int Hp; }
 
 var arr = new Enemy[1];
@@ -102,7 +102,7 @@ Console.WriteLine(a.Ids.Count);`,o:'2',e:'Chép struct là chép từng field. F
 var a = new Enemy { Hp = 1 };
 var b = new Enemy { Hp = 1 };
 Console.WriteLine(a == b);`,o:'False',e:'Với class, `==` mặc định so xem có phải **cùng một object** không, không so nội dung.'},
-{id:'r13',q:'out khác ref ở điểm nào?',a:['out bắt buộc hàm phải gán giá trị trước khi kết thúc','out chỉ dùng được với class','out truyền bản sao còn ref truyền biến gốc','out chạy nhanh hơn ref'],e:'Biến truyền qua `ref` phải có giá trị sẵn. Biến truyền qua `out` thì không cần, như `Physics.Raycast(ray, out hit)` hay `dict.TryGetValue(key, out var v)`.'},
+{id:'r13',q:'out khác ref ở điểm nào?',a:['out bắt buộc hàm phải gán giá trị cho tham số','out chỉ dùng được với class, ref thì với struct','out truyền một bản sao, ref truyền biến gốc','out chỉ dùng được một lần trong mỗi hàm'],e:'Biến truyền qua `ref` phải có giá trị sẵn. Biến truyền qua `out` thì không cần, như `Physics.Raycast(ray, out hit)` hay `dict.TryGetValue(key, out var v)`.'},
 {id:'r14',q:'Enemy là class. In ra gì?',c:R`class Enemy { public int Hp = 10; }
 
 var list = new List<Enemy> { new Enemy(), new Enemy() };

@@ -71,7 +71,7 @@ const wrongs = () => QS.filter(q => S.q[q.id] && !S.q[q.id].ok);
 
 function viewToday() {
   const day = today(), c = count(QS), due = Core.due(S, QS, day), list = Core.session(S, QS, day);
-  const old = Math.min(due.length, 20), fresh = list.length - old, next = PLAN.flatMap(w => w.tasks).find(t => !S.tasks[t.id]?.on);
+  const old = Math.min(due.length, 20), fresh = list.length - old, wk = PLAN.findIndex(nextStep);
   $('view').innerHTML = `<h2>${list.length ? `Hôm nay có ${old} câu cần ôn và ${fresh} câu mới` : 'Hôm nay bạn đã ôn xong'}</h2>
   <div class="row">${list.length ? '<button class="main" data-run="today">Bắt đầu học</button>' : ''}
   ${wrongs().length ? `<button data-run="wrong">Ôn lại ${wrongs().length} câu sai</button>` : ''}
@@ -80,7 +80,7 @@ function viewToday() {
   <div><b>${Core.total(S.days[day])}</b><span>lượt trả lời hôm nay</span></div>
   <div><b>${c.seen}/${c.n}</b><span>câu đã học</span></div>
   <div><b>${c.solid}</b><span>câu nhớ chắc</span></div></div>
-  ${next ? `<h3>Việc thực hành tiếp theo</h3><p>${esc(next.k)}: ${esc(next.x)} <a href="#lo-trinh">Xem lộ trình</a></p>` : ''}
+  <h3>Bạn đang ở đâu</h3><p>${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} <a href="#lo-trinh">Xem lộ trình</a></p>
   <h3>Lịch ôn hoạt động thế nào</h3>
   <p>Trả lời đúng thì câu đó quay lại sau 1, 3, 7, 14 rồi 30 ngày. Trả lời sai thì phải ôn lại ngay. Đúng ba lần theo lịch được tính là nhớ chắc.</p>`;
 }
@@ -104,11 +104,36 @@ function viewTopic(t) {
   ${(t.ex || []).map(x => `<h3>${esc(x.n)}</h3>${x.bad ? `<p class="meta">Dễ sai</p><pre tabindex="0">${paint(x.bad)}</pre>` : ''}<p class="meta">Nên viết</p><pre tabindex="0">${paint(x.good)}</pre><p>${rich(x.e)}</p>`).join('')}`;
 }
 
+const ticked = id => !!S.tasks[id]?.on;
+const weekQs = w => QS.filter(q => w.topics.includes(q.t));
+// Bước tiếp theo của một tuần, null nếu tuần đã xong.
+function nextStep(w) {
+  const c = count(weekQs(w));
+  if (c.seen < c.n) return `đọc lý thuyết và làm câu hỏi, còn ${c.n - c.seen} câu mới`;
+  if (!ticked(w.doing.id)) return 'làm bài thực hành';
+  if (!ticked(w.ask.id)) return 'tự giải thích lại';
+  return null;
+}
+const weekState = w => nextStep(w) ? (count(weekQs(w)).seen || ticked(w.doing.id) ? 'Đang học, tiếp theo: ' : 'Tiếp theo: ') + nextStep(w) : 'Đã xong';
 function viewPlan() {
-  $('view').innerHTML = `<h2>Lộ trình ${PLAN.length} tuần</h2>` + PLAN.map((w, i) => {
-    const c = count(QS.filter(q => w.topics.includes(q.t)));
-    return `<section class="week"><h3>Tuần ${i + 1}: ${esc(w.n)}</h3><p>Ôn ${w.topics.map(id => `<a href="#chu-de-${id}">${esc(topicOf(id).n)}</a>`).join(', ')}. Đã học ${c.seen}/${c.n} câu.</p>`
-      + w.tasks.map(t => `<label class="task"><input type="checkbox" id="task-${t.id}" data-task="${t.id}" ${S.tasks[t.id]?.on ? 'checked' : ''}><span>${esc(t.k)}: ${esc(t.x)}${t.c ? `<small>${esc(t.c)}</small>` : ''}</span></label>`).join('') + '</section>';
+  const now = PLAN.findIndex(nextStep);
+  const box = (id, text) => `<label class="task"><input type="checkbox" id="task-${id}" data-task="${id}" ${ticked(id) ? 'checked' : ''}><span>${text}</span></label>`;
+  $('view').innerHTML = `<h2>Lộ trình ${PLAN.length} tuần</h2>
+  <p>Mỗi tuần khoảng 30 phút mỗi ngày. "Tuần" chỉ là gợi ý: xong đủ 4 bước thì đi tiếp, chưa xong thì học thêm vài ngày.</p>
+  <details class="how"><summary>Cách học một tuần</summary><ul class="rhythm">
+  <li><b>Ngày 1 tới 3</b>Mở trang Hôm nay, ôn câu tới hạn trước, đọc lý thuyết rồi làm câu mới.</li>
+  <li><b>Ngày 4 và 5</b>Làm bài thực hành trong một project Unity trống. Bài nhỏ, không cần đẹp.</li>
+  <li><b>Ngày 6</b>Đóng hết tài liệu, tự trả lời các câu ở bước 4 bằng lời của mình.</li>
+  <li><b>Ngày 7</b>Nghỉ, chỉ ôn câu tới hạn.</li></ul>
+  <p>Học xong một tuần, bạn sẽ tự nhận ra chủ đề đó khi đọc code hằng ngày hoặc khi làm game riêng. Không cần đặt thành bài tập riêng.</p></details>`
+  + PLAN.map((w, i) => {
+    const c = count(weekQs(w));
+    return `<details class="week" ${i === now ? 'open' : ''}><summary><b>Tuần ${i + 1}: ${esc(w.n)}</b><small id="wk-${i}">${weekState(w)}</small></summary>
+    <p><strong>Mục tiêu:</strong> ${esc(w.goal)}</p>
+    <ol class="steps"><li><h3>Đọc lý thuyết</h3><p>${w.topics.map(id => `<a href="#chu-de-${id}">${esc(topicOf(id).n)}</a>`).join(', ')}. Với mỗi ví dụ "Dễ sai", tự tìm lỗi trước khi xem "Nên viết".</p></li>
+    <li><h3>Làm câu hỏi</h3><p>Đã học ${c.seen}/${c.n} câu, nhớ chắc ${c.solid}.</p><div class="row"><button data-run="week" data-i="${i}">${c.seen < c.n ? `Làm ${Math.min(10, c.n - c.seen)} câu mới` : 'Làm lại các câu của tuần'}</button></div></li>
+    <li><h3>Thực hành: ${esc(w.doing.x)}</h3><ul>${w.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(w.doing.c) + '</small>')}</li>
+    <li><h3>Tự giải thích, không nhìn tài liệu</h3><ul>${w.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.ask.id, 'Tôi giải thích được cả ' + w.ask.list.length + ' câu<small>Câu nào ấp úng thì đọc lại lý thuyết, mai thử lại.</small>')}</li></ol></details>`;
   }).join('');
 }
 
@@ -187,6 +212,10 @@ const RUNS = {
   today: () => startRun(Core.session(S, QS, today()), 'hom-nay'),
   wrong: () => startRun(wrongs(), 'hom-nay'),
   mix: () => startRun(shuffle(QS).slice(0, 20), 'hom-nay'),
+  week: b => {
+    const qs = weekQs(PLAN[b.dataset.i]), fresh = qs.filter(q => !S.q[q.id]);
+    startRun(fresh.length ? fresh.slice(0, 10) : shuffle(qs), 'lo-trinh');
+  },
   topic: b => startRun([...topicOf(b.dataset.id).qs], 'chu-de')
 };
 const CLICKS = {
@@ -244,7 +273,7 @@ $('view').addEventListener('input', e => {
 });
 $('view').addEventListener('change', async e => {
   const x = e.target;
-  if (x.dataset.task) { S.tasks[x.dataset.task] = { on: x.checked ? 1 : 0, t: Date.now() }; save(); }
+  if (x.dataset.task) { S.tasks[x.dataset.task] = { on: x.checked ? 1 : 0, t: Date.now() }; save(); PLAN.forEach((w, i) => { $('wk-' + i).textContent = weekState(w); }); }
   else if (x.id === 'file' && x.files[0]) {
     let msg = 'Đã nhập và gộp xong.';
     try { S = Core.merge(S, Core.clean(JSON.parse(await x.files[0].text()))); save(); }

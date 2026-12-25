@@ -47,7 +47,7 @@ Console.WriteLine(calls);`,o:'1',e:'Chỉ dòng cuối cần xét vế phải. N
 {id:'n8',q:'Đoạn này in ra gì?',c:R`int index = -1;
 int count = 5;
 Console.WriteLine(index % count);`,o:'-1',e:'`%` giữ dấu của số bị chia. Làm carousel lùi trang thì dùng `(index + count) % count` để ra 4.'},
-{id:'n9',q:'Vì sao không nên so sánh hai float bằng ==?',a:['Sai số làm tròn khiến hai số gần bằng vẫn khác nhau','float không có toán tử ==','So sánh float sinh GC allocation','== với float chỉ so phần nguyên'],e:'Dùng `Mathf.Approximately(a, b)`, hoặc kiểm tra `Mathf.Abs(a - b) < 0.01f`.'},
+{id:'n9',q:'Vì sao không nên so sánh hai float bằng ==?',a:['Sai số làm tròn khiến hai số gần bằng vẫn khác nhau','Kiểu float không có sẵn toán tử == trong ngôn ngữ C#','So sánh float bằng == sinh GC allocation mỗi lần gọi','Toán tử == với float chỉ so sánh phần nguyên của số'],e:'Dùng `Mathf.Approximately(a, b)`, hoặc kiểm tra `Mathf.Abs(a - b) < 0.01f`.'},
 {id:'n10',q:'Đoạn này in ra gì?',c:R`var nums = new[] { 3, 1, 2 };
 var r = nums.OrderBy(n => n).Select(n => n * n);
 Console.WriteLine(string.Join(" ", r));`,o:'1 4 9',e:'`OrderBy` sắp thành 1, 2, 3, rồi `Select` biến đổi từng phần tử. Mảng `nums` gốc không bị đổi.'},

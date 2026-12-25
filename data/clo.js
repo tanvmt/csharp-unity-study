@@ -40,7 +40,7 @@ act();
 act();
 Console.WriteLine(x);`,o:'3',e:'Lambda giữ chính biến `x`, nên gọi hai lần là tăng `x` thật hai lần.'},
 {id:'c5',q:'Bấm nút đầu tiên (vị trí 0) thì chuyện gì xảy ra?',c:R`for (int i = 0; i < buttons.Length; i++)
-    buttons[i].onClick.AddListener(() => Select(i));`,a:['Gọi Select với i bằng buttons.Length','Gọi Select(0)','Gọi Select lần lượt cho mọi nút','Không gọi gì cả'],e:'Khi người chơi bấm thì vòng lặp đã xong từ lâu, `i` là giá trị cuối cùng. Sửa bằng `int index = i;` trong thân vòng lặp.'},
+    buttons[i].onClick.AddListener(() => Select(i));`,a:['Gọi Select với i bằng buttons.Length','Gọi Select(0) đúng như vị trí của nút','Gọi Select lần lượt cho tất cả các nút','Không gọi gì vì lambda đã bị GC dọn'],e:'Khi người chơi bấm thì vòng lặp đã xong từ lâu, `i` là giá trị cuối cùng. Sửa bằng `int index = i;` trong thân vòng lặp.'},
 {id:'c6',q:'Dùng foreach thì in ra gì?',c:R`var actions = new List<Action>();
 foreach (var n in new[] { 5, 6, 7 })
     actions.Add(() => Console.WriteLine(n));

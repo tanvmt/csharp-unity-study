@@ -27,7 +27,7 @@ qs:[
 {id:'m1',q:'Độ dài của vector này là bao nhiêu?',c:R`var v = new Vector3(3, 0, 4);
 Debug.Log(v.magnitude);`,o:'5',strict:true,e:'Căn bậc hai của 3² + 0² + 4², tức căn của 25.'},
 {id:'m2',q:'Nhân vật đi chéo nhanh hơn đi thẳng. Vì sao?',c:R`var dir = new Vector3(inputX, 0, inputY);
-transform.position += dir * speed * Time.deltaTime;`,a:['Vector (1, 0, 1) dài khoảng 1.41, chưa được giới hạn về 1','deltaTime lớn hơn khi đi chéo','speed bị cộng hai lần','Do FPS không ổn định'],e:'Dùng `dir = Vector3.ClampMagnitude(dir, 1f)`. Cách này giữ được mức đẩy nhẹ của joystick, còn `normalized` thì luôn đưa về 1.'},
+transform.position += dir * speed * Time.deltaTime;`,a:['Vector (1, 0, 1) dài hơn 1, khoảng 1.41','Time.deltaTime lớn hơn khi đi theo đường chéo','speed bị nhân hai lần, một cho mỗi trục','Physics cộng thêm lực đẩy khi đi chéo'],e:'Dùng `dir = Vector3.ClampMagnitude(dir, 1f)`. Cách này giữ được mức đẩy nhẹ của joystick, còn `normalized` thì luôn đưa về 1.'},
 {id:'m3',q:'Kết quả âm thì mục tiêu ở đâu?',c:R`var toTarget = target.position - transform.position;
 float d = Vector3.Dot(transform.forward, toTarget);`,a:['Phía sau','Phía trước','Bên trái','Phía trên'],e:'Dot dương là phía trước, 0 là ngang hông, âm là phía sau. Muốn biết trái hay phải thì dùng Dot với `transform.right`.'},
 {id:'m4',q:'Đoạn này in ra gì?',c:R`Debug.Log(Mathf.Lerp(0f, 10f, 1.5f));`,o:'10',e:'`Lerp` giới hạn `t` trong khoảng 0 tới 1. Muốn vượt quá thì dùng `LerpUnclamped`, ví dụ cho hiệu ứng nảy.'},

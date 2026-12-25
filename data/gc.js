@@ -25,7 +25,7 @@ qs:[
 {id:'g2',q:'Dòng nào gây boxing?',a:['object o = 5;','int a = 5;','var list = new List<int> { 5 };','float f = 5;'],e:'`int` là value type, gán vào `object` phải bọc vào một object trên heap.'},
 {id:'g3',q:'Đoạn này chạy thì sao? (list có vài con quái chết)',c:R`foreach (var e in enemies)
     if (e.Hp <= 0)
-        enemies.Remove(e);`,a:['InvalidOperationException khi duyệt tiếp sau lúc xoá','Xoá đúng mọi con quái chết','Lỗi biên dịch','Xoá hết cả list'],e:'Không được sửa `List` khi đang `foreach` nó. Dùng `for` chạy ngược với `RemoveAt(i)`, hoặc `enemies.RemoveAll(e => e.Hp <= 0)`.'},
+        enemies.Remove(e);`,a:['InvalidOperationException khi duyệt tiếp sau lúc xoá','Xoá đúng mọi con quái chết, không có vấn đề gì cả','Lỗi biên dịch vì không được gọi Remove trong foreach','Xoá hết mọi con quái trong list, kể cả con còn sống'],e:'Không được sửa `List` khi đang `foreach` nó. Dùng `for` chạy ngược với `RemoveAt(i)`, hoặc `enemies.RemoveAll(e => e.Hp <= 0)`.'},
 {id:'g4',q:'Cần tra config của item theo id rất nhiều lần, có 5000 item. Dùng gì?',a:['Dictionary<int, ItemConfig>','List<ItemConfig> và Find','Mảng và duyệt for','Queue<ItemConfig>'],e:'`Dictionary` tra theo khoá trung bình O(1). `List.Find` phải duyệt lần lượt, O(n).'},
 {id:'g5',q:'Đoạn này in ra gì?',c:R`string s = "abc";
 s.ToUpper();
@@ -47,13 +47,13 @@ var queue = new Queue<int>();
 for (int i = 1; i <= 3; i++) { stack.Push(i); queue.Enqueue(i); }
 Console.WriteLine(stack.Pop());
 Console.WriteLine(queue.Dequeue());`,o:'3 1',e:'`Stack` lấy cái vào sau cùng (hợp cho undo, chồng popup). `Queue` lấy cái vào đầu tiên (hợp cho hàng đợi thông báo).'},
-{id:'g11',q:'Gọi list.Clear() rồi dùng lại list cho frame sau có lợi gì?',a:['Giữ nguyên mảng bên trong nên ít cấp phát lại','Trả bộ nhớ về cho hệ điều hành ngay','Làm list tự sắp xếp','Không khác gì tạo list mới'],e:'`Clear()` đưa `Count` về 0 nhưng giữ `Capacity`. Vì vậy tạo sẵn một list và dùng lại tốt hơn `new List` mỗi frame.'},
-{id:'g12',q:'C# có GC, vậy vì sao vẫn rò rỉ bộ nhớ?',a:['Vẫn còn tham chiếu tới object không dùng nữa','GC chỉ dọn struct','GC chỉ chạy khi tắt game','GC không dọn được mảng'],e:'GC chỉ dọn thứ không ai trỏ tới. Hay gặp: event chưa gỡ, list hoặc biến static giữ object cũ, texture đã load mà không release.'},
+{id:'g11',q:'Gọi list.Clear() rồi dùng lại list cho frame sau có lợi gì?',a:['Giữ nguyên mảng bên trong nên ít cấp phát lại','Trả ngay phần bộ nhớ của list về cho hệ điều hành','Khiến GC chạy ngay nên frame sau không bị khựng','Đưa Capacity về 0 nên list chiếm ít bộ nhớ hơn'],e:'`Clear()` đưa `Count` về 0 nhưng giữ `Capacity`. Vì vậy tạo sẵn một list và dùng lại tốt hơn `new List` mỗi frame.'},
+{id:'g12',q:'C# có GC, vậy vì sao vẫn rò rỉ bộ nhớ?',a:['Vẫn còn tham chiếu tới object không dùng nữa','GC chỉ dọn struct, còn class phải tự giải phóng','GC chỉ chạy một lần duy nhất khi người chơi tắt game','GC không dọn được mảng và chuỗi có kích thước lớn'],e:'GC chỉ dọn thứ không ai trỏ tới. Hay gặp: event chưa gỡ, list hoặc biến static giữ object cũ, texture đã load mà không release.'},
 {id:'g13',q:'Vì sao lời gọi Process này sinh GC allocation?',c:R`interface IHit { }
 struct Arrow : IHit { }
 
 void Process(IHit hit) { }
-Process(new Arrow());`,a:['Struct bị boxing khi đổi sang interface','Struct không được cài interface','Hàm chép struct hai lần','Interface luôn tạo thread mới'],e:'Biến kiểu interface chứa địa chỉ, nên struct phải được bọc lên heap. Dùng generic để tránh: `void Process<T>(T hit) where T : IHit`.'},
+Process(new Arrow());`,a:['Struct bị boxing khi đổi sang interface','Struct không được phép cài một interface','Hàm luôn chép struct thêm hai lần lên heap','Tham số kiểu interface luôn tạo thread mới'],e:'Biến kiểu interface chứa địa chỉ, nên struct phải được bọc lên heap. Dùng generic để tránh: `void Process<T>(T hit) where T : IHit`.'},
 {id:'g14',q:'Đoạn này in ra gì?',c:R`var list = new List<int>(10);
 Console.WriteLine(list.Count);`,o:'0',e:'Số 10 là sức chứa (`Capacity`), không phải số phần tử. Truy cập `list[0]` lúc này sẽ lỗi.'},
 {id:'g15',q:'Đoạn này in ra gì?',c:R`var dict = new Dictionary<string, int>();

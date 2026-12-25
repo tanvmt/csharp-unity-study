@@ -1,33 +1,34 @@
-// Lộ trình theo tuần. Đừng đổi id của việc đã có, vì tiến độ lưu theo id.
+// Lộ trình. Mỗi tuần: đọc lý thuyết, làm câu hỏi, một bài thực hành nhỏ (doing), tự giải thích (ask).
+// Đừng đổi id đã có, vì tiến độ lưu theo id.
 globalThis.PLAN = [
-{n:'Dữ liệu và hàm', topics:['ref','clo'], tasks:[
- {id:'w1-work', k:'Ở công ty', x:'Tìm các chỗ AddListener(() => ...) trong vòng lặp và giải thích vì sao đúng hoặc sai.'},
- {id:'w1-game', k:'Trong game của bạn', x:'Viết luật chơi bằng class C# thường, chưa cần Unity.', c:'Xong khi: tạo được bàn chơi, đi một nước, kiểm tra thắng, và chạy được không cần mở scene.'}]},
-{n:'Event và vòng đời', topics:['evt','life'], tasks:[
- {id:'w2-work', k:'Ở công ty', x:'Chọn 3 script có += và kiểm tra có -= tương ứng không.'},
- {id:'w2-game', k:'Trong game của bạn', x:'Nút Undo bằng Command và Stack.', c:'Xong khi: hoàn tác được liên tiếp tới đầu ván, và bấm lúc không còn nước đi thì không lỗi.'}]},
-{n:'Async và thiết kế class', topics:['async','oop'], tasks:[
- {id:'w3-work', k:'Ở công ty', x:'Mở một popup rồi đóng giữa animation, xem Console có lỗi không.'},
- {id:'w3-game', k:'Trong game của bạn', x:'Hệ thống popup có hàng đợi.', c:'Xong khi: gọi 3 popup cùng lúc thì hiện lần lượt, đóng giữa chừng không lỗi, mở lại không kẹt.'}]},
-{n:'Dữ liệu lưu trữ và cú pháp', topics:['data','lin'], tasks:[
- {id:'w4-work', k:'Ở công ty', x:'Tìm hiểu project load và release asset ở đâu.'},
- {id:'w4-game', k:'Trong game của bạn', x:'File save có số version.', c:'Xong khi: đọc được save của version cũ, và file save hỏng thì game vẫn mở được.'}]},
-{n:'Hiệu năng', topics:['gc','perf'], tasks:[
- {id:'w5-work', k:'Ở công ty', x:'Dùng Profiler xem GC Alloc của một màn hình thật.'},
- {id:'w5-game', k:'Trong game của bạn', x:'Object pool cho hiệu ứng, đo trước và sau.', c:'Xong khi: ghi lại được GC Alloc mỗi frame ở hai bản, đo trên cùng một thao tác.'}]},
-{n:'Physics, kiến trúc, toán', topics:['phys','arch','math'], tasks:[
- {id:'w6-work', k:'Ở công ty', x:'Đọc một hệ thống chưa từng đụng tới và vẽ lại sơ đồ các class chính.'},
- {id:'w6-game', k:'Trong game của bạn', x:'Hoàn thiện 10 màn và build ra máy thật.', c:'Xong khi: một người khác chơi được từ đầu tới cuối mà bạn không phải giải thích.'}]},
-{n:'Thuật toán và debug', topics:['algo','dbg'], tasks:[
- {id:'w7-work', k:'Ở công ty', x:'Với bug tiếp theo, viết ra 3 giả thuyết và cách kiểm từng cái trước khi sửa.'},
- {id:'w7-game', k:'Trong game của bạn', x:'Thêm nút gợi ý nước đi.', c:'Xong khi: gợi ý luôn là nước đi hợp lệ, và báo rõ khi không còn nước nào.'}]},
-{n:'Mobile và phát hành', topics:['mob'], tasks:[
- {id:'w8-work', k:'Ở công ty', x:'Xem log của game trên máy Android thật bằng adb logcat.'},
- {id:'w8-game', k:'Trong game của bạn', x:'Hoàn thiện bản mobile.', c:'Xong khi: nút không bị tai thỏ che, vuốt tắt app giữa ván rồi mở lại vẫn còn tiến độ.'}]},
-{n:'Thiết kế hệ thống', topics:['sys','pat'], tasks:[
- {id:'w9-work', k:'Ở công ty', x:'Chọn một hệ thống đang có, chỉ ra đâu là Config, State, Logic và View của nó.'},
- {id:'w9-game', k:'Trong game của bạn', x:'Hệ thống nhiệm vụ hằng ngày.', c:'Xong khi: thêm nhiệm vụ mới chỉ cần sửa config, tắt app lúc đang nhận quà không mất quà và không nhận được hai lần.'}]},
-{n:'Làm việc với AI', topics:['rev'], tasks:[
- {id:'w10-work', k:'Ở công ty', x:'Hỏi rõ quy định dùng AI với code của công ty, rồi tự lập danh sách kiểm khi review.'},
- {id:'w10-game', k:'Trong game của bạn', x:'Nhờ AI viết một tính năng nhỏ, rồi tự review.', c:'Xong khi: giải thích được từng dòng, và tìm được ít nhất một trường hợp AI chưa xử lý hoặc chứng minh là đã đủ.'}]}
+{n:'Dữ liệu và hàm', topics:['ref','clo'], goal:'Đoán đúng kết quả của một phép gán hoặc một lambda trước khi chạy.',
+ doing:{id:'p1-do', x:'Phòng thí nghiệm copy và closure', how:['Tạo một script, viết 3 hàm nhận vào struct, class và List. Mỗi hàm sửa nội dung rồi gán sang object mới.','Ghi dự đoán ra giấy, sau đó mới bấm Play để đối chiếu.','Tạo 5 nút bằng vòng lặp, mỗi nút in ra số của nó. Làm bản sai trước, rồi sửa.'], c:'Dự đoán đúng hết, và nói được vì sao bản sai luôn in ra 5.'},
+ ask:{id:'p1-ask', list:['Vì sao sửa e.Hp thì bên ngoài thấy, còn e = null thì không?','Lambda giữ biến hay giữ giá trị?','Khi nào cần dùng ref?']}},
+{n:'Event và vòng đời', topics:['evt','life'], goal:'Đăng ký và gỡ event không bao giờ bị trùng hoặc bị sót.',
+ doing:{id:'p2-do', x:'Thanh máu nghe event', how:['Viết class Health phát OnChanged, và một thanh máu lắng nghe nó.','In log trong Awake, OnEnable, Start, OnDisable, OnDestroy rồi bật tắt object để xem thứ tự.','Bật tắt thanh máu 3 lần rồi trừ máu, đếm số lần được gọi.'], c:'Mỗi lần trừ máu chỉ cập nhật một lần, dù đã bật tắt bao nhiêu lần.'},
+ ask:{id:'p2-ask', list:['Vì sao đăng ký ở OnEnable và gỡ ở OnDisable?','Vì sao -= với lambda không gỡ được?','Vì sao ?. nguy hiểm với object của Unity?']}},
+{n:'Async và thiết kế class', topics:['async','oop'], goal:'Viết code chờ đợi mà không lỗi khi người chơi thoát giữa chừng.',
+ doing:{id:'p3-do', x:'Popup tải dữ liệu giả', how:['Popup chờ 2 giây rồi mới hiện nội dung.','Thử: đóng khi đang chờ, mở lại ngay, bấm nút hai lần thật nhanh.','Sửa tới khi Console sạch. Dùng cờ khoá nút và huỷ khi object bị destroy.'], c:'Cả ba cách phá ở trên đều không gây lỗi và không làm nút bị kẹt.'},
+ ask:{id:'p3-ask', list:['SetActive(false) ảnh hưởng coroutine và async khác nhau thế nào?','Vì sao mở khoá nút phải đặt trong finally?','Khi nào chọn interface, khi nào chọn abstract class?']}},
+{n:'Dữ liệu và cú pháp', topics:['data','lin'], goal:'Phân biệt dữ liệu gốc với dữ liệu lúc chơi, và lưu chúng an toàn.',
+ doing:{id:'p4-do', x:'Quái từ ScriptableObject và file save', how:['Tạo config quái bằng ScriptableObject, sinh 3 con dùng chung config đó. Đánh một con, hai con kia phải còn đầy máu.','Lưu vàng ra JSON kèm số version.','Thêm field gem, tăng version, rồi đọc lại file cũ.'], c:'File cũ vẫn đọc được, file bị sửa hỏng không làm game dừng và không bị ghi đè mất.'},
+ ask:{id:'p4-ask', list:['Vì sao đổi giá trị mặc định trong code mà prefab không đổi?','LINQ chạy lúc nào, và vì sao nên gọi ToList một lần?','Save cũ gặp field mới thì chuyện gì xảy ra?']}},
+{n:'Hiệu năng', topics:['gc','perf'], goal:'Đo trước, sửa sau, và chứng minh được là đã nhanh hơn.',
+ doing:{id:'p5-do', x:'Tự gây rác rồi dọn', how:['Viết một Update cố tình tệ: ghép chuỗi, LINQ trên 500 phần tử, đổi text mỗi frame.','Mở Profiler, ghi lại GC Alloc và thời gian mỗi frame.','Sửa từng thứ một, mỗi lần sửa đều đo lại.'], c:'Có bảng số trước và sau, GC Alloc của Update về 0 ở những frame không có gì thay đổi.'},
+ ask:{id:'p5-ask', list:['Ba nguồn sinh rác hay gặp trong Update là gì?','Vì sao đổi một dòng chữ có thể làm cả Canvas tính lại?','Lấy object từ pool ra cần làm gì trước khi dùng?']}},
+{n:'Physics, toán, pattern', topics:['phys','arch','math'], goal:'Ghép được chuyển động, va chạm và thiết kế class trong một cảnh nhỏ.',
+ doing:{id:'p6-do', x:'Bãi tập bắn', how:['Súng có 2 kiểu bắn đổi được lúc chơi, dùng Strategy.','Đạn lấy từ pool, bay nhanh mà không xuyên tường.','Bia in ra "trước" hoặc "sau" theo vị trí người bắn, dùng Dot.'], c:'Thêm kiểu bắn thứ ba mà không phải sửa class súng.'},
+ ask:{id:'p6-ask', list:['Vì sao đạn nhanh lại xuyên tường?','Vì sao phải nhân với deltaTime?','Command, Strategy và State khác nhau ở mục đích nào?']}},
+{n:'Thuật toán và debug', topics:['algo','dbg'], goal:'Tìm lỗi bằng bằng chứng, không bằng đoán.',
+ doing:{id:'p7-do', x:'Lưới tô màu', how:['Tạo lưới 8 x 8 ô màu ngẫu nhiên, bấm một ô thì cả vùng cùng màu đổi màu, dùng BFS.','Nhờ người khác hoặc AI cài vào code một lỗi mà không nói cho bạn.','Tìm lỗi đó bằng breakpoint và log, ghi lại từng giả thuyết đã loại.'], c:'Chỉ ra được đúng dòng lỗi và giải thích được nó gây ra triệu chứng thế nào.'},
+ ask:{id:'p7-ask', list:['Vì sao BFS tìm được đường ngắn nhất?','Quên đánh dấu ô đã thăm thì sao?','Nhìn stack trace thì đọc dòng nào trước?']}},
+{n:'Mobile và build', topics:['mob'], goal:'Đưa được một cảnh chạy đúng lên máy thật.',
+ doing:{id:'p8-do', x:'Đưa một bài cũ lên điện thoại', how:['Chọn lưới tô màu hoặc bãi tập bắn, build Development Build lên Android.','Đặt nút trong vùng safe area và lưu trạng thái khi app bị đưa xuống nền.','Cố tình ném một exception, rồi tìm nó bằng adb logcat.'], c:'Vuốt tắt app rồi mở lại vẫn còn trạng thái, và đọc được lỗi từ log trên máy.'},
+ ask:{id:'p8-ask', list:['Vì sao không chỉ lưu game ở OnApplicationQuit?','Vì sao code chạy ở Editor lại mất trong bản IL2CPP?','Vì sao phải dùng InvariantCulture khi đọc số?']}},
+{n:'Thiết kế hệ thống', topics:['sys','pat'], goal:'Nghĩ xong thiết kế trên giấy trước khi viết code.',
+ doing:{id:'p9-do', x:'Hệ thống nhiệm vụ nhỏ', how:['Viết nửa trang: có những class nào, ai giữ dữ liệu, lưu lúc nào, bị ngắt giữa chừng thì sao.','Làm 3 nhiệm vụ đọc từ config, tiến độ tăng nhờ event.','Nhận quà: lưu trước, chạy animation sau.'], c:'Thêm nhiệm vụ thứ tư chỉ bằng config. Tắt app lúc nhận quà không mất quà và không nhận được hai lần.'},
+ ask:{id:'p9-ask', list:['Config, State, Logic, View khác nhau thế nào?','Vì sao logic không nên biết tới UI?','Khi nào thì không nên dùng pattern?']}},
+{n:'Review code AI', topics:['rev'], goal:'Tìm ra lỗi trong code trông có vẻ ổn.',
+ doing:{id:'p10-do', x:'Nhờ AI viết, bạn làm người review', how:['Nhờ AI viết một popup nhận quà có đếm ngược, chỉ mô tả ngắn như bình thường.','Tự review theo danh sách trong phần lý thuyết và ghi lại từng lỗi, trước khi hỏi lại AI.','Viết lại yêu cầu rõ hơn, so sánh hai kết quả.'], c:'Giải thích được từng dòng bạn giữ lại, và biết yêu cầu lần hai rõ hơn ở điểm nào.'},
+ ask:{id:'p10-ask', list:['Năm trường hợp biên bạn luôn thử là gì?','Vì sao try/catch rỗng nguy hiểm hơn là để lỗi hiện ra?','Dấu hiệu nào cho thấy AI bịa ra một hàm?']}}
 ];
