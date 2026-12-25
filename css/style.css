@@ -134,7 +134,7 @@ h1{color:#ffcf4a;text-shadow:3px 3px 0 #7a3d12}
 #hud{display:flex;align-items:center;gap:12px;font-size:21px}#hud .sprite{width:42px;height:42px}#hud .hp{width:130px;height:12px}#hud b{font-weight:400}
 #menu{border:0;padding-top:14px;gap:8px}#menu a{color:var(--ink);background:none;border-radius:0;padding:6px 12px}#menu a:hover{color:#ffcf4a}#menu a[aria-current=page]{background:var(--rim);color:#1b2740;font-weight:400}
 main{padding-top:18px}
-#view{background:var(--bg);padding:26px;margin:4px;box-shadow:0 -4px 0 var(--rim),0 4px 0 var(--rim),-4px 0 0 var(--rim),4px 0 0 var(--rim),0 0 0 4px #0000,0 12px 0 #0006}
+#view{background:var(--bg);padding:26px;margin:4px auto;box-shadow:0 -4px 0 var(--rim),0 4px 0 var(--rim),-4px 0 0 var(--rim),4px 0 0 var(--rim),0 0 0 4px #0000,0 12px 0 #0006}
 button,.btn{border-radius:0;border:0;background:#2f4675;color:var(--ink);margin:3px;box-shadow:0 -3px 0 #6f8cc6,0 3px 0 #16213a,-3px 0 0 #4c669d,3px 0 0 #223358;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 16px}
 button:hover:not(:disabled),.btn:hover{background:#3b5792}button:active:not(:disabled){transform:translateY(2px)}
 button.main{background:#ffcf4a;color:#2b1a05;font-weight:400;box-shadow:0 -3px 0 #ffeaa6,0 3px 0 #9a6412,-3px 0 0 #ffdf7d,3px 0 0 #c98b2b}button.main:hover:not(:disabled){background:#ffdc78}
@@ -169,3 +169,7 @@ pre,.code{border:3px solid var(--line)}.res,.warn{background:var(--zone);border:
 .quiz{min-width:0}.stage{z-index:2}
 @media(min-width:1000px){.duel{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:28px;align-items:start}.stage{position:sticky;top:0;margin:-26px 0 -26px -26px;border-right:4px solid var(--rim)}.stage .arena,.stage .say{margin:0}#arena{height:400px}}
 @media(max-width:999px) and (min-height:640px){.stage{position:sticky;top:0;margin-bottom:18px}.stage .say{margin-bottom:0;min-height:0}#arena{height:200px}}
+/* Tiêu đề, menu và khung chính cùng một bề rộng, luôn ở giữa màn hình. */
+header{padding-inline:16px}header>div{max-width:1240px}
+#menu,#view{box-sizing:border-box;max-width:none;width:min(1240px,100% - 32px)}#menu{padding-inline:0}
+@media(max-width:700px){#view{width:calc(100% - 8px)}}
