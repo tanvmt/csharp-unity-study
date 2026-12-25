@@ -53,3 +53,12 @@ test('điểm kiểm tra và lịch được gộp, dữ liệu sai bị lọc',
   eq([m.tests.x.ok, m.cfg.plan.w], [8, 2]); eq(C.clean(JSON.parse(JSON.stringify(m))), m);
   eq(C.clean({ v: 2, tests: { x: { d: '2026-12-25', k: '<b>', ok: 1, n: 2, t: 1 }, y: { d: '2026-12-25', k: 'p1', ok: 9, n: 2, t: 1 } }, cfg: { plan: { w: -1, d: '2026-12-25', t: 1 } } }), C.empty());
 });
+test('XP: thưởng lớn chỉ lần đầu, không giảm khi trả lời sai, gộp không cộng trùng', () => {
+  const s = C.empty();
+  for (let i = 0; i < 10; i++) C.answer(s, 'a', i % 2 === 0, at('2026-12-24'), 'x');
+  eq(C.xp(s), 70);
+  s.rpg.a = { d: '2026-12-24', k: 'p1', ok: 1, t: 1 }; s.rpg.b = { d: '2026-12-24', k: 'p1', ok: 1, t: 2 }; s.rpg.c = { d: '2026-12-24', k: 'p2', ok: 0, t: 3 };
+  s.rpg['hunt-x'] = { d: '2026-12-24', k: 'hunt', ok: 3, t: 4 };
+  eq(C.xp(s), 220); eq(C.xp(C.merge(s, C.clean(JSON.parse(JSON.stringify(s))))), 220);
+  eq([0, 99, 100, 300].map(x => C.level(x).lv), [1, 1, 2, 3]);
+});

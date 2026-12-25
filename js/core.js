@@ -15,7 +15,7 @@ globalThis.Core = (() => {
 
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addDays = (day, n) => { const [y, m, d] = day.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
-  const empty = () => ({ v: 2, q: {}, days: {}, notes: {}, tasks: {}, log: {}, tests: {}, cfg: {} });
+  const empty = () => ({ v: 2, q: {}, days: {}, notes: {}, tasks: {}, log: {}, tests: {}, cfg: {}, rpg: {} });
 
   // Mỗi mục có t = thời điểm sửa cuối, để gộp dữ liệu từ nhiều máy.
   function answer(s, id, ok, now, device) {
@@ -57,7 +57,27 @@ globalThis.Core = (() => {
     each(x.log, (k, v) => { if (num(v.t) && typeof v.x === 'string' && DATE.test(v.d)) out.log[k] = { d: v.d, x: v.x, t: v.t }; });
     each(x.tests, (k, v) => { if (num(v.t) && num(v.ok) && num(v.n) && v.n > 0 && v.ok <= v.n && DATE.test(v.d) && /^\w{1,16}$/.test(v.k)) out.tests[k] = { d: v.d, k: v.k, ok: v.ok, n: v.n, s: num(v.s) ? v.s : 0, t: v.t }; });
     each(x.cfg, (k, v) => { if (k === 'plan' && num(v.t) && Number.isInteger(v.w) && v.w >= 0 && DATE.test(v.d)) out.cfg.plan = { w: v.w, d: v.d, t: v.t }; });
+    each(x.rpg, (k, v) => { if (num(v.t) && DATE.test(v.d) && /^\w{1,16}$/.test(v.k) && Number.isInteger(v.ok) && v.ok >= 0 && v.ok <= 3) out.rpg[k] = { d: v.d, k: v.k, ok: v.ok, t: v.t }; });
     return out;
+  }
+
+  // XP chỉ tính từ những thứ không bao giờ giảm, nên quên bài không bị tụt cấp.
+  const PASS = 0.8;
+  function xp(s) {
+    let x = 0;
+    for (const c of Object.values(s.days)) { const n = total(c); x += n * 5 + (n >= 10 ? 20 : 0); }
+    const seen = new Set();
+    for (const r of Object.values(s.rpg)) {
+      if (r.k === 'hunt') x += r.ok * 10;
+      else if (r.ok) { x += seen.has(r.k) ? 20 : 100; seen.add(r.k); }
+    }
+    return x + 50 * new Set(Object.values(s.tests).filter(r => r.ok >= r.n * PASS).map(r => r.k)).size;
+  }
+  // Lên cấp n cần thêm n x 100 XP.
+  function level(x) {
+    let lv = 1;
+    while (x >= lv * 100) { x -= lv * 100; lv++; }
+    return { lv, into: x, need: lv * 100 };
   }
 
   // Tuần plan.w của lộ trình bắt đầu ngày plan.d. Trả về tuần và thứ tự ngày trong tuần (0-6) của một ngày.
@@ -73,7 +93,7 @@ globalThis.Core = (() => {
     const out = empty();
     const newer = (x, y) => !x ? y : !y ? x : x.t !== y.t ? (x.t > y.t ? x : y) : (JSON.stringify(x) >= JSON.stringify(y) ? x : y);
     const keys = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].sort();
-    for (const part of ['q', 'notes', 'tasks', 'log', 'tests', 'cfg'])
+    for (const part of ['q', 'notes', 'tasks', 'log', 'tests', 'cfg', 'rpg'])
       for (const k of keys(a[part], b[part])) out[part][k] = newer(a[part][k], b[part][k]);
     for (const day of keys(a.days, b.days)) {
       const x = a.days[day] || {}, y = b.days[day] || {};
@@ -96,5 +116,5 @@ globalThis.Core = (() => {
 
   const norm = (s, strict) => { s = s.trim().split(/[\s,;]+/).join(' '); return strict ? s : s.toLowerCase(); };
 
-  return { DAYS, SOLID, iso, addDays, empty, answer, due, session, total, streak, planDay, clean, merge, migrate, norm };
+  return { DAYS, SOLID, PASS, xp, level, iso, addDays, empty, answer, due, session, total, streak, planDay, clean, merge, migrate, norm };
 })();

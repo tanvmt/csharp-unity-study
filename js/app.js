@@ -41,7 +41,7 @@ async function syncNow() {
   } catch (e) { syncErr = e.message; }
   busy = false; status();
   // Đang làm bài hoặc đang gõ thì không vẽ lại, tránh mất thứ đang gõ.
-  if (!['lam-bai', 'so-tay', 'dong-bo', 'kiem-tra'].includes(route())) render();
+  if (!['lam-bai', 'so-tay', 'dong-bo', 'kiem-tra', 'phieu-luu'].includes(route())) render();
   if (again) { again = false; syncSoon(); }
 }
 function status() {
@@ -53,9 +53,9 @@ function status() {
 }
 
 // ---- Điều hướng ----
-const MENU = [['hom-nay', 'Hôm nay'], ['lich', 'Lịch'], ['chu-de', 'Chủ đề'], ['lo-trinh', 'Lộ trình'], ['kiem-tra', 'Kiểm tra'], ['so-tay', 'Sổ tay'], ['dong-bo', 'Đồng bộ']];
+const MENU = [['hom-nay', 'Hôm nay'], ['phieu-luu', 'Phiêu lưu'], ['lich', 'Lịch'], ['chu-de', 'Chủ đề'], ['lo-trinh', 'Lộ trình'], ['kiem-tra', 'Kiểm tra'], ['so-tay', 'Sổ tay'], ['dong-bo', 'Đồng bộ']];
 const route = () => location.hash.slice(1) || 'hom-nay';
-const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam };
+const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam, 'phieu-luu': () => rpg.view() };
 function render() {
   const r = route(), t = r.startsWith('chu-de-') && topicOf(r.slice(7));
   const here = r === 'lam-bai' ? run.from : t ? 'chu-de' : r;
@@ -80,7 +80,7 @@ function viewToday() {
   <div><b>${Core.total(S.days[day])}</b><span>lượt trả lời hôm nay</span></div>
   <div><b>${c.seen}/${c.n}</b><span>câu đã học</span></div>
   <div><b>${c.solid}</b><span>câu nhớ chắc</span></div></div>
-  <h3>Bạn đang ở đâu</h3><p>${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} ${planText(day) ? `Theo lịch hôm nay: ${planText(day).short.toLowerCase()}.` : ''} <a href="#lo-trinh">Xem lộ trình</a>, <a href="#lich">xem lịch</a></p>
+  <h3>Bạn đang ở đâu</h3><p>${(l => `Nhân vật cấp ${l.lv}, ${rpg.title(l.lv)}, còn ${l.need - l.into} XP tới cấp sau. <a href="#phieu-luu">Vào phiêu lưu</a></p><p>`)(rpg.level())}${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} ${planText(day) ? `Theo lịch hôm nay: ${planText(day).short.toLowerCase()}.` : ''} <a href="#lo-trinh">Xem lộ trình</a>, <a href="#lich">xem lịch</a></p>
   <h3>Lịch ôn hoạt động thế nào</h3>
   <p>Trả lời đúng thì câu đó quay lại sau 1, 3, 7, 14 rồi 30 ngày. Trả lời sai thì phải ôn lại ngay. Đúng ba lần theo lịch được tính là nhớ chắc.</p>`;
 }
@@ -112,7 +112,7 @@ function nextStep(w) {
   if (c.seen < c.n) return `đọc lý thuyết và làm câu hỏi, còn ${c.n - c.seen} câu mới`;
   if (!ticked(w.doing.id)) return 'làm bài thực hành';
   if (!ticked(w.ask.id)) return 'tự giải thích lại';
-  if (!passed(w)) return 'làm bài kiểm tra tuần';
+  if (!passed(w)) return 'hạ trùm hoặc đạt bài kiểm tra tuần';
   return null;
 }
 const weekState = w => nextStep(w) ? (count(weekQs(w)).seen || ticked(w.doing.id) ? 'Đang học, tiếp theo: ' : 'Tiếp theo: ') + nextStep(w) : 'Đã xong';
@@ -124,7 +124,7 @@ function viewPlan() {
   <details class="how"><summary>Cách học một tuần</summary><ul class="rhythm">
   <li><b>Ngày 1 tới 3</b>Mở trang Hôm nay, ôn câu tới hạn trước, đọc lý thuyết rồi làm câu mới.</li>
   <li><b>Ngày 4 và 5</b>Làm bài thực hành trong một project Unity trống. Bài nhỏ, không cần đẹp.</li>
-  <li><b>Ngày 6</b>Đóng hết tài liệu, tự trả lời các câu ở bước 4 bằng lời của mình, rồi làm bài kiểm tra tuần.</li>
+  <li><b>Ngày 6</b>Đóng hết tài liệu, tự trả lời các câu ở bước 4 bằng lời của mình, rồi đấu trùm hoặc làm bài kiểm tra tuần.</li>
   <li><b>Ngày 7</b>Nghỉ, chỉ ôn câu tới hạn.</li></ul>
   <p>Học xong một tuần, bạn sẽ tự nhận ra chủ đề đó khi đọc code hằng ngày hoặc khi làm game riêng. Không cần đặt thành bài tập riêng.</p></details>`
   + PLAN.map((w, i) => {
@@ -135,7 +135,7 @@ function viewPlan() {
     <li><h3>Làm câu hỏi</h3><p>Đã học ${c.seen}/${c.n} câu, nhớ chắc ${c.solid}.</p><div class="row"><button data-run="week" data-i="${i}">${c.seen < c.n ? `Làm ${Math.min(10, c.n - c.seen)} câu mới` : 'Làm lại các câu của tuần'}</button></div></li>
     <li><h3>Thực hành: ${esc(w.doing.x)}</h3><ul>${w.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(w.doing.c) + '</small>')}</li>
     <li><h3>Tự giải thích, không nhìn tài liệu</h3><ul>${w.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.ask.id, 'Tôi giải thích được cả ' + w.ask.list.length + ' câu<small>Câu nào ấp úng thì đọc lại lý thuyết, mai thử lại.</small>')}</li>
-    <li><h3>Kiểm tra cuối tuần</h3><p>${passed(w) ? 'Đã đạt.' : 'Đúng từ 80% là đạt.'}</p><div class="row"><button data-exam="${weekKey(w)}">Làm bài kiểm tra tuần ${i + 1}</button></div></li></ol></details>`;
+    <li><h3>Thử thách cuối tuần</h3><p>${passed(w) ? 'Đã vượt qua.' : 'Chọn một: hạ trùm của vùng, hoặc đạt 80% bài kiểm tra tính giờ.'}</p><div class="row"><button data-boss="${weekKey(w)}">Đấu trùm</button><button data-exam="${weekKey(w)}">Làm bài kiểm tra tuần ${i + 1}</button></div></li></ol></details>`;
   }).join('');
 }
 
@@ -168,14 +168,14 @@ function dayDetail(d, wait) {
   const done = Core.total(S.days[d]), p = planText(d), now = today();
   const tests = Object.values(S.tests).filter(x => x.d === d), log = Object.values(S.log).filter(x => x.d === d && x.x);
   const rows = [p && `Theo lộ trình: ${p.full}.`, done ? `Đã trả lời ${done} lượt.` : d < now ? 'Không học ngày này.' : '', wait ? `${wait} câu cần ôn.` : d > now ? 'Chưa có câu nào tới hạn ôn.' : '',
-    ...tests.map(x => `${testName(x.k)}: đúng ${x.ok}/${x.n}.`), ...log.map(x => `Nhật ký: ${x.x}`)].filter(Boolean);
+    ...Object.values(S.rpg).filter(x => x.d === d && x.ok).map(x => x.k === 'hunt' ? 'Săn được một bug.' : `Đã hạ ${rpg.bossName(x.k)}.`), ...tests.map(x => `${testName(x.k)}: đúng ${x.ok}/${x.n}.`), ...log.map(x => `Nhật ký: ${x.x}`)].filter(Boolean);
   return `<h3>${showDay(d)}${d === now ? ' (hôm nay)' : ''}</h3>${rows.map(x => `<p class="note">${esc(x)}</p>`).join('') || '<p>Chưa có gì.</p>'}`;
 }
 
 // ---- Bài kiểm tra ----
-const PASS = 0.8, SECS = 60, EXAM_KEY = 'csu-study-exam';
+const PASS = Core.PASS, SECS = 60, EXAM_KEY = 'csu-study-exam';
 const weekKey = w => w.doing.id.split('-')[0];
-const passed = w => Object.values(S.tests).some(x => x.k === weekKey(w) && x.ok >= x.n * PASS);
+const passed = w => Object.values(S.tests).some(x => x.k === weekKey(w) && x.ok >= x.n * PASS) || Object.values(S.rpg).some(x => x.k === weekKey(w) && x.ok);
 const testName = k => { const i = PLAN.findIndex(w => weekKey(w) === k); return i >= 0 ? `Kiểm tra tuần ${i + 1}` : k === 'hoc' ? 'Kiểm tra phần đã học' : 'Kiểm tra toàn bộ'; };
 let exam = null, result = null;
 const keepExam = () => { try { exam ? sessionStorage.setItem(EXAM_KEY, JSON.stringify(exam)) : sessionStorage.removeItem(EXAM_KEY); } catch {} };
@@ -316,6 +316,9 @@ function check() {
   $('ans').focus();
 }
 
+// ---- Phiêu lưu ----
+const rpg = Rpg({ $, esc, rich, paint, shuffle, today, topicOf, count, weekQs, weekKey, startRun, go, save, device, get S() { return S; } });
+
 // ---- Sự kiện ----
 const RUNS = {
   today: () => startRun(Core.session(S, QS, today()), 'hom-nay'),
@@ -381,6 +384,7 @@ $('view').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
+  if (rpg.click(b)) return;
   if (d.a) grade(d.a === '0', d.a);
   else if (d.run) RUNS[d.run](b);
   else if (d.topic) go('chu-de-' + d.topic);
@@ -421,8 +425,9 @@ $('view').addEventListener('change', async e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'exam-ans' && !e.isComposing && !e.repeat) { e.preventDefault(); if (exam.pos < exam.list.length - 1) { exam.pos++; keepExam(); viewExam(); $('exam-ans')?.focus({ preventScroll: true }); } return; }
-  if (route() !== 'lam-bai' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'Enter' && e.target.id === 'ans') { e.preventDefault(); if (!e.repeat) check(); }
+  if (!['lam-bai', 'phieu-luu'].includes(route()) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter' && e.target.id === 'bt-ans') { e.preventDefault(); if (!e.repeat) rpg.enter(); }
+  else if (e.key === 'Enter' && e.target.id === 'ans') { e.preventDefault(); if (!e.repeat) check(); }
   else if (/^[1-4]$/.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) document.querySelectorAll('.opts button')[e.key - 1]?.click();
 });
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });

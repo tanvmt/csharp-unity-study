@@ -1,6 +1,6 @@
 # Ôn tập C# và Unity
 
-Trang web học C# và Unity: hơn 230 câu hỏi có giải thích, lý thuyết kèm ví dụ code, lịch ôn lặp lại ngắt quãng, lộ trình 10 tuần kèm bài thực hành, lịch học, bài kiểm tra tính giờ, ghi chú và sổ tay. Không cần cài đặt hay build.
+Trang web học C# và Unity: hơn 230 câu hỏi có giải thích, lý thuyết kèm ví dụ code, lịch ôn lặp lại ngắt quãng, lộ trình 10 tuần kèm bài thực hành, lịch học, bài kiểm tra tính giờ, chế độ phiêu lưu RPG (đấu trùm, săn bug), ghi chú và sổ tay. Không cần cài đặt hay build.
 
 ## Dùng thử
 
@@ -31,6 +31,7 @@ Mỗi chủ đề là một file trong `data/`. Thêm một mục vào `qs`:
 ```
 
 - `id` không được trùng, và **không đổi `id` của câu đã có** vì tiến độ lưu theo `id`.
+- Bài săn bug nằm ở `data/hunt.js`, đánh dấu dòng lỗi bằng `//!` ở cuối dòng.
 - Ví dụ code trong lý thuyết nằm ở `ex`: `{n:'Tên', bad:R`...`, good:R`...`, e:'Giải thích'}`, `bad` có thể bỏ.
 - Viết các đáp án nhiễu dài tương đương đáp án đúng, `check.js` sẽ báo nếu lệch nhiều.
 - `strict:true` nếu đáp án phân biệt chữ hoa và chữ thường.
@@ -52,4 +53,5 @@ node --test tools/test.js
 | `js/core.js` | Lịch ôn, gộp dữ liệu |
 | `js/sync.js` | Đồng bộ qua Gist |
 | `js/app.js` | Giao diện |
+| `js/rpg.js`, `js/sprites.js` | Chế độ phiêu lưu và hình pixel |
 | `tools/` | Kiểm tra dữ liệu và test |

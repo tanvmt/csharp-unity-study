@@ -5,7 +5,7 @@ const files = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1].split('
 for (const f of files) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 const err = [], seen = new Set(), tasks = PLAN.flatMap(w => [w.doing, w.ask]);
 for (const f of fs.readdirSync(path.join(root, 'data'))) if (!files.includes('data/' + f)) err.push(`data/${f} chưa được thêm vào index.html`);
-for (const x of [...QS, ...tasks]) { if (!/^[\w-]{1,64}$/.test(x.id) || seen.has(x.id)) err.push(`${x.id}: id trùng hoặc không hợp lệ`); seen.add(x.id); }
+for (const x of [...QS, ...tasks, ...HUNT]) { if (!/^[\w-]{1,64}$/.test(x.id) || seen.has(x.id)) err.push(`${x.id}: id trùng hoặc không hợp lệ`); seen.add(x.id); }
 for (const q of QS) {
   if (!q.q || !q.e) err.push(`${q.id}: thiếu câu hỏi (q) hoặc giải thích (e)`);
   if (!q.o === !q.a) err.push(`${q.id}: phải có đúng một trong hai: o (gõ đáp án) hoặc a (trắc nghiệm)`);
@@ -16,8 +16,12 @@ for (const q of QS) if (q.a) {
   if (q.a[0].length > max * 1.25 && q.a[0].length - max > 5) err.push(`${q.id}: đáp án đúng dài hơn hẳn các đáp án khác, dễ đoán mò`);
 }
 if (html !== require('./stamp.js').stamp(html)) err.push('index.html: mã phiên bản đã cũ, hãy chạy node tools/stamp.js');
+for (const h of HUNT) {
+  if (!h.q || !h.fix || !h.e || !TOPICS.some(t => t.id === h.t)) err.push(`${h.id}: bài săn bug thiếu q, fix, e hoặc sai chủ đề`);
+  if (!/\/\/!$/m.test(h.c)) err.push(`${h.id}: chưa đánh dấu dòng lỗi bằng //!`);
+}
 for (const t of TOPICS) for (const x of t.ex || []) if (!x.n || !x.good || !x.e) err.push(`${t.id}: ví dụ thiếu n, good hoặc e`);
 for (const w of PLAN) for (const t of w.topics) if (!TOPICS.some(x => x.id === t)) err.push(`plan.js: không có chủ đề ${t}`);
 for (const t of TOPICS) if (!PLAN.some(w => w.topics.includes(t.id))) err.push(`plan.js: chủ đề ${t.id} chưa nằm trong tuần nào`);
-console.log(err.length ? err.join('\n') : `OK: ${TOPICS.length} chủ đề, ${QS.length} câu, ${tasks.length} mốc lộ trình`);
+console.log(err.length ? err.join('\n') : `OK: ${TOPICS.length} chủ đề, ${QS.length} câu, ${tasks.length} mốc lộ trình, ${HUNT.length} bài săn bug`);
 process.exitCode = err.length ? 1 : 0;
