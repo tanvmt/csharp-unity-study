@@ -1,0 +1,90 @@
+// Dữ liệu và luật học, không đụng tới giao diện nên test được bằng Node (tools/test.js).
+globalThis.R = String.raw;
+globalThis.TOPICS = [];
+globalThis.QS = [];
+globalThis.TOPIC = t => {
+  TOPICS.push(t);
+  for (const q of t.qs) QS.push(Object.assign(q, { t: t.id }));
+};
+
+globalThis.Core = (() => {
+  // Số ngày chờ ôn lại theo mức nhớ (box). Sai thì về mức 0.
+  const DAYS = [0, 1, 3, 7, 14, 30];
+  const SOLID = 3;
+  const DATE = /^\d{4}-\d\d-\d\d$/;
+
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (day, n) => { const [y, m, d] = day.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
+  const empty = () => ({ v: 2, q: {}, days: {}, notes: {}, tasks: {}, log: {} });
+
+  // Mỗi mục có t = thời điểm sửa cuối, để gộp dữ liệu từ nhiều máy.
+  function answer(s, id, ok, now, device) {
+    const day = iso(now), p = s.q[id];
+    let b = p ? p.b : 0, d = day;
+    if (!ok) b = 0;
+    else if (p && p.ok && p.d > day) d = p.d; // làm lại sớm hơn lịch: không tăng mức
+    else { b = Math.min(b + 1, DAYS.length - 1); d = addDays(day, DAYS[b]); }
+    s.q[id] = { b, d, ok: ok ? 1 : 0, t: now.getTime() };
+    const c = s.days[day] ||= {};
+    c[device] = (c[device] || 0) + 1;
+  }
+
+  const due = (s, qs, day) => qs.filter(q => s.q[q.id] && s.q[q.id].d <= day)
+    .sort((a, b) => s.q[a.id].b - s.q[b.id].b || (s.q[a.id].d < s.q[b.id].d ? -1 : 1));
+
+  const session = (s, qs, day, maxDue = 20, maxNew = 10) => {
+    const old = due(s, qs, day).slice(0, maxDue);
+    return old.concat(qs.filter(q => !s.q[q.id]).slice(0, maxNew));
+  };
+
+  const total = c => Object.values(c || {}).reduce((a, n) => a + n, 0);
+
+  function streak(s, day) {
+    let n = 0, d = total(s.days[day]) ? day : addDays(day, -1);
+    while (total(s.days[d])) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  // Chỉ nhận đúng dạng dữ liệu của mình: file nhập vào hoặc Gist có thể bị sửa tay.
+  function clean(x) {
+    if (!x || typeof x !== 'object' || x.v !== 2) throw new Error('Đây không phải dữ liệu tiến độ của tool này.');
+    const out = empty(), num = n => Number.isFinite(n) && n >= 0;
+    const each = (o, f) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (/^[\w-]{1,64}$/.test(k) && k !== '__proto__' && v && typeof v === 'object') f(k, v); };
+    each(x.q, (k, v) => { if (num(v.b) && num(v.t) && DATE.test(v.d)) out.q[k] = { b: Math.min(Math.floor(v.b), DAYS.length - 1), d: v.d, ok: v.ok ? 1 : 0, t: v.t }; });
+    each(x.days, (k, v) => { if (DATE.test(k)) { out.days[k] = {}; for (const [dev, n] of Object.entries(v)) if (num(n) && /^\w{1,32}$/.test(dev) && dev !== '__proto__') out.days[k][dev] = n; } });
+    each(x.notes, (k, v) => { if (num(v.t) && typeof v.x === 'string') out.notes[k] = { x: v.x, t: v.t }; });
+    each(x.tasks, (k, v) => { if (num(v.t)) out.tasks[k] = { on: v.on ? 1 : 0, t: v.t }; });
+    each(x.log, (k, v) => { if (num(v.t) && typeof v.x === 'string' && DATE.test(v.d)) out.log[k] = { d: v.d, x: v.x, t: v.t }; });
+    return out;
+  }
+
+  // Mục nào mới hơn thì giữ. Gộp theo thứ tự nào cũng ra cùng kết quả.
+  function merge(a, b) {
+    const out = empty();
+    const newer = (x, y) => !x ? y : !y ? x : x.t !== y.t ? (x.t > y.t ? x : y) : (JSON.stringify(x) >= JSON.stringify(y) ? x : y);
+    const keys = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].sort();
+    for (const part of ['q', 'notes', 'tasks', 'log'])
+      for (const k of keys(a[part], b[part])) out[part][k] = newer(a[part][k], b[part][k]);
+    for (const day of keys(a.days, b.days)) {
+      const x = a.days[day] || {}, y = b.days[day] || {};
+      out.days[day] = {};
+      for (const dev of keys(x, y)) out.days[day][dev] = Math.max(x[dev] || 0, y[dev] || 0);
+    }
+    return out;
+  }
+
+  // Bản HTML một file trước đây lưu { idCau: 1 đúng | 0 sai }.
+  function migrate(old, qs, day) {
+    const s = empty();
+    let i = 0;
+    for (const q of qs) {
+      if (old[q.id] === 0) s.q[q.id] = { b: 0, d: day, ok: 0, t: 1 };
+      else if (old[q.id] === 1) s.q[q.id] = { b: 1, d: addDays(day, 1 + i++ % 5), ok: 1, t: 1 }; // rải ra 5 ngày
+    }
+    return s;
+  }
+
+  const norm = (s, strict) => { s = s.trim().split(/[\s,;]+/).join(' '); return strict ? s : s.toLowerCase(); };
+
+  return { DAYS, SOLID, iso, addDays, empty, answer, due, session, total, streak, clean, merge, migrate, norm };
+})();

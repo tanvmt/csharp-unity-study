@@ -1,0 +1,17 @@
+// Kiểm tra dữ liệu câu hỏi: node tools/check.js
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const files = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => f === 'js/core.js' || f.startsWith('data/'));
+for (const f of files) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
+const err = [], seen = new Set(), tasks = PLAN.flatMap(w => w.tasks);
+for (const f of fs.readdirSync(path.join(root, 'data'))) if (!files.includes('data/' + f)) err.push(`data/${f} chưa được thêm vào index.html`);
+for (const x of [...QS, ...tasks]) { if (!/^[\w-]{1,64}$/.test(x.id) || seen.has(x.id)) err.push(`${x.id}: id trùng hoặc không hợp lệ`); seen.add(x.id); }
+for (const q of QS) {
+  if (!q.q || !q.e) err.push(`${q.id}: thiếu câu hỏi (q) hoặc giải thích (e)`);
+  if (!q.o === !q.a) err.push(`${q.id}: phải có đúng một trong hai: o (gõ đáp án) hoặc a (trắc nghiệm)`);
+  if (q.a && (q.a.length !== 4 || new Set(q.a).size !== 4)) err.push(`${q.id}: cần 4 lựa chọn khác nhau`);
+}
+for (const w of PLAN) for (const t of w.topics) if (!TOPICS.some(x => x.id === t)) err.push(`plan.js: không có chủ đề ${t}`);
+for (const t of TOPICS) if (!PLAN.some(w => w.topics.includes(t.id))) err.push(`plan.js: chủ đề ${t.id} chưa nằm trong tuần nào`);
+console.log(err.length ? err.join('\n') : `OK: ${TOPICS.length} chủ đề, ${QS.length} câu, ${tasks.length} việc thực hành`);
+process.exitCode = err.length ? 1 : 0;
