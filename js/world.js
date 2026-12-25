@@ -96,7 +96,7 @@ globalThis.World = (() => {
       const dx = p.x - pos.x, dy = p.y - pos.y;
       if (dx) { face = 'side'; left = dx < 0; } else face = dy < 0 ? 'up' : 'down';
       if (solid(p.x, p.y)) return false;
-      from = pos; pos = p; moved = 0; return true;
+      from = pos; pos = p; moved = 0; if ((p.x + p.y) % 2) Sfx.play('step'); return true;
     }
     function frame(now) {
       if (!cv.isConnected) return;
@@ -187,26 +187,4 @@ globalThis.World = (() => {
     })(t0);
   }
   return { W, H, SITES, BUGS, BIOMES, solid, thing, region, path, near, front, mount, arena };
-})();
-
-// Âm thanh 8-bit tạo bằng code, mặc định tắt.
-globalThis.Sfx = (() => {
-  const KEY = 'csu-study-sound', NOTES = { hit: [330, 520], crit: [330, 520, 780], hurt: [180, 110], win: [523, 659, 784, 1047], lose: [300, 240, 180, 120], heal: [440, 660], pick: [600], level: [523, 659, 784, 1047, 1319] };
-  let on = false, ctx = null;
-  try { on = localStorage.getItem(KEY) === '1'; } catch {}
-  return {
-    get on() { return on; },
-    toggle() { on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch {} if (on) this.play('heal'); },
-    play(name) {
-      if (!on) return;
-      try {
-        ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume();
-        NOTES[name].forEach((f, i) => {
-          const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime + i * .09;
-          o.type = 'square'; o.frequency.value = f; v.gain.setValueAtTime(.05, t); v.gain.exponentialRampToValueAtTime(.001, t + .16);
-          o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + .17);
-        });
-      } catch {}
-    }
-  };
 })();

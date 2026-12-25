@@ -55,6 +55,7 @@ node --test tools/test.js
 | `js/sync.js` | Đồng bộ qua Gist |
 | `js/app.js` | Giao diện |
 | `js/rpg.js` | Nhân vật, đấu trùm, săn bug |
-| `js/world.js`, `js/sprites.js` | Bản đồ, sân đấu, âm thanh, hình pixel (đều vẽ bằng code) |
+| `js/world.js`, `js/sprites.js` | Bản đồ, sân đấu, hình pixel (đều vẽ bằng code) |
+| `js/audio.js` | Nhạc nền và hiệu ứng, tạo bằng code |
 | `fonts/` | Font VT323, giấy phép SIL OFL |
 | `tools/` | Kiểm tra dữ liệu và test |

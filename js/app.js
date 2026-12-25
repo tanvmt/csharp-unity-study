@@ -207,6 +207,7 @@ function submitExam() {
   const rec = { d: Core.iso(now), k: x.k, ok: rows.filter(r => r.ok).length, n: rows.length, s: Math.round((Math.min(now, x.end) - x.start) / 1000), t: now.getTime() };
   S.tests[now.getTime() + '-' + device] = rec;
   exam = null; keepExam(); result = { rec, rows };
+  Sfx.play(rec.ok >= rec.n * Core.PASS ? 'win' : 'lose');
   save();
   if (route() === 'kiem-tra') { viewExam(); scrollTo(0, 0); }
 }
@@ -295,6 +296,7 @@ function grade(ok, chosen) {
   const q = run.list[run.pos];
   Core.answer(S, q.id, ok, new Date(), device);
   run.done[q.id] = ok;
+  Sfx.play(ok ? 'right' : 'wrong');
   save();
   document.querySelectorAll('.opts button').forEach(b => {
     b.disabled = true;

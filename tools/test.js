@@ -77,3 +77,7 @@ test('hình pixel: đủ cột và đủ màu', () => {
     eq([id, new Set(rows.map(r => r.length)).size, [...new Set(rows.join(''))].filter(c => c !== '.' && !col[c])], [id, 1, []]);
   }
 });
+test('nhạc: đủ nốt theo số ô nhịp, hợp âm và nốt đều hợp lệ', () => {
+  require('../js/audio.js');
+  for (const [k, t] of Object.entries(Sfx.TRACKS)) eq([k, t.notes.length, t.chords.filter(c => !Sfx.CHORDS[c]), t.notes.filter(n => !/^[-.]$/.test(n) && !(Sfx.noteHz(n) > 200 && Sfx.noteHz(n) < 1100))], [k, t.chords.length * 8, [], []]);
+});

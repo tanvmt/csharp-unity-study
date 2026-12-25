@@ -92,7 +92,7 @@ globalThis.Rpg = app => {
     const h = hero(), lv = level(), won = wins(), day = app.today(), n = Core.total(app.S.days[day]);
     const dueLeft = Core.due(app.S, QS, day).length, bugToday = Object.values(app.S.rpg).some(x => x.k === 'hunt' && x.d === day);
     const daily = [[n >= 10, `Trả lời 10 lượt (${Math.min(n, 10)}/10), +20 XP`], [bugToday, 'Săn được 1 bug mới'], [!dueLeft && n > 0, dueLeft ? `Ôn hết câu tới hạn, còn ${dueLeft}` : 'Ôn hết câu tới hạn']];
-    $('view').innerHTML = `<section class="world"><canvas id="world" tabindex="0" aria-label="Bản đồ thế giới. Danh sách vùng ở cuối trang có đầy đủ các nút."></canvas><span id="place"></span><button id="sound" aria-pressed="${Sfx.on}">Âm thanh: ${Sfx.on ? 'bật' : 'tắt'}</button><div id="prompt" class="dialog" aria-live="polite"></div></section>
+    $('view').innerHTML = `<section class="world"><canvas id="world" tabindex="0" aria-label="Bản đồ thế giới. Danh sách vùng ở cuối trang có đầy đủ các nút."></canvas><span id="place"></span><div id="prompt" class="dialog" aria-live="polite"></div></section>
     <section class="hero">${Sprites.draw('hero', 'Nhân vật của bạn')}<div class="who"><h2>Cấp ${lv.lv}: ${title(lv.lv)}</h2>
       ${meter(lv.into, lv.need, 'xp')}<p>${lv.into}/${lv.need} XP tới cấp ${lv.lv + 1}</p><p>Máu ${h.max}, sát thương ${h.dmg}, lượt Soi ${h.scan}</p></div></section>
     <div class="stats">${STATS.map(s => `<div><b>${s.n} ${h.v[s.id]}</b>${meter(h.v[s.id], 100, 'xp')}<small>${s.from}, ${s.use}</small></div>`).join('')}</div>
@@ -189,7 +189,7 @@ globalThis.Rpg = app => {
   function pickLine(i) {
     const h = HUNT.find(x => x.id === hunt.id);
     if (hunt.done) return;
-    if (!parse(h.c)[i].bug) { hunt.miss.push(i); hunt.left = Math.max(1, hunt.left - 1); return viewHunt(); }
+    if (!parse(h.c)[i].bug) { hunt.miss.push(i); hunt.left = Math.max(1, hunt.left - 1); Sfx.play('wrong'); return viewHunt(); }
     hunt.done = hunt.found = true;
     const old = hunted(h.id);
     if (!old || old.ok < hunt.left) hunt.g = earn(() => { app.S.rpg['hunt-' + h.id] = { d: old ? old.d : app.today(), k: 'hunt', ok: hunt.left, t: Date.now() }; });
@@ -203,14 +203,13 @@ globalThis.Rpg = app => {
   const CLICKS = {
     'bt-hit': () => { const v = $('bt-ans').value; if (v.trim()) strike(v); else { $('hint').textContent = 'Bạn chưa gõ câu trả lời.'; $('bt-ans').focus(); } },
     'bt-pass': () => strike(null), 'bt-next': nextTurn,
-    'bt-scan': () => { const b = battle; if (!b.scan || b.cur.hide.length || b.cur.ok !== null) return; b.scan--; b.cur.hide = shuffle([1, 2, 3]).slice(0, 2); b.log = 'Bạn soi ra hai đáp án sai.'; keep(); viewBattle(); },
+    'bt-scan': () => { const b = battle; if (!b.scan || b.cur.hide.length || b.cur.ok !== null) return; b.scan--; b.cur.hide = shuffle([1, 2, 3]).slice(0, 2); b.log = 'Bạn soi ra hai đáp án sai.'; Sfx.play('scan'); keep(); viewBattle(); },
     'bt-potion': () => { const b = battle; if (!b.potion || b.hp >= b.max || b.cur.ok !== null) return; b.potion--; b.hp = Math.min(b.max, b.hp + 40); b.log = 'Bạn uống bình máu.'; b.fx = 'heal'; b.num = '+40'; Sfx.play('heal'); viewBattle(); b.fx = ''; keep(); viewFocus(); },
     'bt-run': b => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Bấm lần nữa để rút lui'; return; } battle = null; keep(); toMap(); },
     'bt-review': () => { const qs = end.bad.map(q); end = null; app.startRun(qs, 'phieu-luu'); },
-    'hunt-give': () => { hunt.done = true; viewHunt(); },
+    'hunt-give': () => { hunt.done = true; Sfx.play('wrong'); viewHunt(); },
     'hunt-next': () => { const i = HUNT.findIndex(h => h.id === hunt.id), order = [...HUNT.slice(i + 1), ...HUNT.slice(0, i)]; startHunt((order.find(h => !hunted(h.id)) || order[0]).id); },
-    'to-map': toMap,
-    sound: b => { Sfx.toggle(); b.textContent = `Âm thanh: ${Sfx.on ? 'bật' : 'tắt'}`; b.setAttribute('aria-pressed', Sfx.on); }
+    'to-map': toMap
   };
   // Trả về true nếu nút thuộc phần phiêu lưu.
   function click(b) {
