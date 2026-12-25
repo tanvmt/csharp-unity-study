@@ -72,3 +72,23 @@ summary{cursor:pointer;padding:16px 0;min-height:44px}
 [hidden]{display:none!important}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}}
 @media(max-width:800px){.rhythm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Lịch */
+.calbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.calbar strong{min-width:8em;text-align:center;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal.head span{text-align:center;color:var(--dim);font-size:14px;padding-bottom:4px}
+.cal button{min-height:92px;padding:6px 8px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;font-size:13px;line-height:1.35}
+.cal button b{font-size:16px}.cal .due{color:var(--link);font-weight:600}.cal .kind{color:var(--dim)}
+.cal .now{border:2px solid var(--link)}.cal [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px}
+.cal .h1{background:light-dark(#e4f3ea,#12291f)}.cal .h2{background:light-dark(#cbe9d8,#173829)}.cal .h3{background:light-dark(#abdcc1,#1d4a35)}.cal .h4{background:light-dark(#8acfaa,#245c42)}
+.note{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Kiểm tra */
+.examtop{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;margin-bottom:14px;color:var(--dim)}.examtop strong{color:var(--ink);font-size:18px}
+.opts [aria-pressed=true]{border:2px solid var(--link);background:var(--zone)}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:22px}.pal button{padding:4px}
+.pal .has{background:var(--zone);border-color:var(--link);font-weight:600}.pal [aria-current]{outline:2px solid var(--ink)}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:4px 16px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.score b{text-align:right}.score .bar{margin:0}
+button:disabled{opacity:.55;cursor:default}.opts button:disabled{opacity:1}
+@media(max-width:600px){.cal{gap:2px}.cal button{min-height:66px;padding:4px}.cal .kind{display:none}.cal button span{font-size:13px;white-space:nowrap}}
+.cal em{font-style:normal}.cal .h3 span,.cal .h4 span{color:var(--ink)}
+@media(max-width:600px){.cal em{display:none}}

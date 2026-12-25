@@ -41,7 +41,7 @@ async function syncNow() {
   } catch (e) { syncErr = e.message; }
   busy = false; status();
   // Đang làm bài hoặc đang gõ thì không vẽ lại, tránh mất thứ đang gõ.
-  if (!['lam-bai', 'so-tay', 'dong-bo'].includes(route())) render();
+  if (!['lam-bai', 'so-tay', 'dong-bo', 'kiem-tra'].includes(route())) render();
   if (again) { again = false; syncSoon(); }
 }
 function status() {
@@ -53,9 +53,9 @@ function status() {
 }
 
 // ---- Điều hướng ----
-const MENU = [['hom-nay', 'Hôm nay'], ['chu-de', 'Chủ đề'], ['lo-trinh', 'Lộ trình'], ['so-tay', 'Sổ tay'], ['dong-bo', 'Đồng bộ']];
+const MENU = [['hom-nay', 'Hôm nay'], ['lich', 'Lịch'], ['chu-de', 'Chủ đề'], ['lo-trinh', 'Lộ trình'], ['kiem-tra', 'Kiểm tra'], ['so-tay', 'Sổ tay'], ['dong-bo', 'Đồng bộ']];
 const route = () => location.hash.slice(1) || 'hom-nay';
-const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz };
+const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam };
 function render() {
   const r = route(), t = r.startsWith('chu-de-') && topicOf(r.slice(7));
   const here = r === 'lam-bai' ? run.from : t ? 'chu-de' : r;
@@ -80,7 +80,7 @@ function viewToday() {
   <div><b>${Core.total(S.days[day])}</b><span>lượt trả lời hôm nay</span></div>
   <div><b>${c.seen}/${c.n}</b><span>câu đã học</span></div>
   <div><b>${c.solid}</b><span>câu nhớ chắc</span></div></div>
-  <h3>Bạn đang ở đâu</h3><p>${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} <a href="#lo-trinh">Xem lộ trình</a></p>
+  <h3>Bạn đang ở đâu</h3><p>${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} ${planText(day) ? `Theo lịch hôm nay: ${planText(day).short.toLowerCase()}.` : ''} <a href="#lo-trinh">Xem lộ trình</a>, <a href="#lich">xem lịch</a></p>
   <h3>Lịch ôn hoạt động thế nào</h3>
   <p>Trả lời đúng thì câu đó quay lại sau 1, 3, 7, 14 rồi 30 ngày. Trả lời sai thì phải ôn lại ngay. Đúng ba lần theo lịch được tính là nhớ chắc.</p>`;
 }
@@ -112,6 +112,7 @@ function nextStep(w) {
   if (c.seen < c.n) return `đọc lý thuyết và làm câu hỏi, còn ${c.n - c.seen} câu mới`;
   if (!ticked(w.doing.id)) return 'làm bài thực hành';
   if (!ticked(w.ask.id)) return 'tự giải thích lại';
+  if (!passed(w)) return 'làm bài kiểm tra tuần';
   return null;
 }
 const weekState = w => nextStep(w) ? (count(weekQs(w)).seen || ticked(w.doing.id) ? 'Đang học, tiếp theo: ' : 'Tiếp theo: ') + nextStep(w) : 'Đã xong';
@@ -119,11 +120,11 @@ function viewPlan() {
   const now = PLAN.findIndex(nextStep);
   const box = (id, text) => `<label class="task"><input type="checkbox" id="task-${id}" data-task="${id}" ${ticked(id) ? 'checked' : ''}><span>${text}</span></label>`;
   $('view').innerHTML = `<h2>Lộ trình ${PLAN.length} tuần</h2>
-  <p>Mỗi tuần khoảng 30 phút mỗi ngày. "Tuần" chỉ là gợi ý: xong đủ 4 bước thì đi tiếp, chưa xong thì học thêm vài ngày.</p>
+  <p>Mỗi tuần khoảng 30 phút mỗi ngày. "Tuần" chỉ là gợi ý: xong đủ 5 bước thì đi tiếp, chưa xong thì học thêm vài ngày.</p>
   <details class="how"><summary>Cách học một tuần</summary><ul class="rhythm">
   <li><b>Ngày 1 tới 3</b>Mở trang Hôm nay, ôn câu tới hạn trước, đọc lý thuyết rồi làm câu mới.</li>
   <li><b>Ngày 4 và 5</b>Làm bài thực hành trong một project Unity trống. Bài nhỏ, không cần đẹp.</li>
-  <li><b>Ngày 6</b>Đóng hết tài liệu, tự trả lời các câu ở bước 4 bằng lời của mình.</li>
+  <li><b>Ngày 6</b>Đóng hết tài liệu, tự trả lời các câu ở bước 4 bằng lời của mình, rồi làm bài kiểm tra tuần.</li>
   <li><b>Ngày 7</b>Nghỉ, chỉ ôn câu tới hạn.</li></ul>
   <p>Học xong một tuần, bạn sẽ tự nhận ra chủ đề đó khi đọc code hằng ngày hoặc khi làm game riêng. Không cần đặt thành bài tập riêng.</p></details>`
   + PLAN.map((w, i) => {
@@ -133,8 +134,116 @@ function viewPlan() {
     <ol class="steps"><li><h3>Đọc lý thuyết</h3><p>${w.topics.map(id => `<a href="#chu-de-${id}">${esc(topicOf(id).n)}</a>`).join(', ')}. Với mỗi ví dụ "Dễ sai", tự tìm lỗi trước khi xem "Nên viết".</p></li>
     <li><h3>Làm câu hỏi</h3><p>Đã học ${c.seen}/${c.n} câu, nhớ chắc ${c.solid}.</p><div class="row"><button data-run="week" data-i="${i}">${c.seen < c.n ? `Làm ${Math.min(10, c.n - c.seen)} câu mới` : 'Làm lại các câu của tuần'}</button></div></li>
     <li><h3>Thực hành: ${esc(w.doing.x)}</h3><ul>${w.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(w.doing.c) + '</small>')}</li>
-    <li><h3>Tự giải thích, không nhìn tài liệu</h3><ul>${w.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.ask.id, 'Tôi giải thích được cả ' + w.ask.list.length + ' câu<small>Câu nào ấp úng thì đọc lại lý thuyết, mai thử lại.</small>')}</li></ol></details>`;
+    <li><h3>Tự giải thích, không nhìn tài liệu</h3><ul>${w.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.ask.id, 'Tôi giải thích được cả ' + w.ask.list.length + ' câu<small>Câu nào ấp úng thì đọc lại lý thuyết, mai thử lại.</small>')}</li>
+    <li><h3>Kiểm tra cuối tuần</h3><p>${passed(w) ? 'Đã đạt.' : 'Đúng từ 80% là đạt.'}</p><div class="row"><button data-exam="${weekKey(w)}">Làm bài kiểm tra tuần ${i + 1}</button></div></li></ol></details>`;
   }).join('');
+}
+
+// ---- Lịch ----
+const KINDS = ['Học câu mới', 'Học câu mới', 'Học câu mới', 'Thực hành', 'Thực hành', 'Giải thích và kiểm tra', 'Nghỉ, ôn câu tới hạn'];
+const planText = day => { const p = Core.planDay(S.cfg.plan, PLAN.length, day); return p && { short: KINDS[p.i], full: `Tuần ${p.w + 1}, ${PLAN[p.w].n}: ${KINDS[p.i].toLowerCase()}` }; };
+let calMonth = '', calDay = '';
+function viewCalendar() {
+  const now = today();
+  calDay ||= now; calMonth ||= now.slice(0, 7);
+  const [y, m] = calMonth.split('-').map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate();
+  const due = {};
+  for (const q of QS) { const p = S.q[q.id]; if (p) { const d = p.d < now ? now : p.d; due[d] = (due[d] || 0) + 1; } }
+  const cells = Array.from({ length: n }, (_, i) => {
+    const d = `${calMonth}-${String(i + 1).padStart(2, '0')}`, done = Core.total(S.days[d]), wait = due[d] || 0, p = planText(d);
+    const say = [showDay(d), d === now && 'hôm nay', done && `đã trả lời ${done} lượt`, wait && `${wait} câu cần ôn`, p && p.full].filter(Boolean).join(', ');
+    return `<button data-day="${d}" class="h${done ? Math.min(4, Math.ceil(done / 10)) : 0}${d === now ? ' now' : ''}" aria-pressed="${d === calDay}" aria-label="${esc(say)}"><b>${i + 1}</b>${done ? `<span>${done}<em> lượt</em></span>` : ''}${wait ? `<span class="due">ôn ${wait}</span>` : ''}${p && d >= now ? `<span class="kind">${p.short}</span>` : ''}</button>`;
+  }).join('');
+  const plan = S.cfg.plan, wk = PLAN.findIndex(nextStep);
+  $('view').innerHTML = `<h2>Lịch học</h2>
+  <div class="calbar"><button data-month="-1" aria-label="Tháng trước">Trước</button><strong>Tháng ${m}/${y}</strong><button data-month="1" aria-label="Tháng sau">Sau</button><button data-month="0">Hôm nay</button></div>
+  <div class="cal head" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<span>${x}</span>`).join('')}</div>
+  <div class="cal">${'<i></i>'.repeat((first.getDay() + 6) % 7)}${cells}</div>
+  <div id="day">${dayDetail(calDay, due[calDay] || 0)}</div>
+  <h3>${plan ? 'Dời lịch lộ trình' : 'Đặt lịch cho lộ trình'}</h3>
+  ${wk < 0 ? '<p>Bạn đã xong lộ trình. Lịch chỉ còn các câu tới hạn ôn.</p>' : `<p>${plan ? `Lịch hiện tại: tuần ${plan.w + 1} bắt đầu ngày ${showDay(plan.d)}. Nếu bị trễ hoặc học nhanh hơn, hãy đặt lại.` : 'Chọn ngày bắt đầu, lịch sẽ ghi việc nên làm cho từng ngày.'} Bạn đang ở tuần ${wk + 1}.</p>
+  <label for="plan-day">Tuần ${wk + 1} bắt đầu từ ngày</label><div class="ask"><input id="plan-day" type="date" value="${now}"><button class="main" id="setplan">${plan ? 'Dời lịch' : 'Đặt lịch'}</button></div>`}`;
+}
+function dayDetail(d, wait) {
+  const done = Core.total(S.days[d]), p = planText(d), now = today();
+  const tests = Object.values(S.tests).filter(x => x.d === d), log = Object.values(S.log).filter(x => x.d === d && x.x);
+  const rows = [p && `Theo lộ trình: ${p.full}.`, done ? `Đã trả lời ${done} lượt.` : d < now ? 'Không học ngày này.' : '', wait ? `${wait} câu cần ôn.` : d > now ? 'Chưa có câu nào tới hạn ôn.' : '',
+    ...tests.map(x => `${testName(x.k)}: đúng ${x.ok}/${x.n}.`), ...log.map(x => `Nhật ký: ${x.x}`)].filter(Boolean);
+  return `<h3>${showDay(d)}${d === now ? ' (hôm nay)' : ''}</h3>${rows.map(x => `<p class="note">${esc(x)}</p>`).join('') || '<p>Chưa có gì.</p>'}`;
+}
+
+// ---- Bài kiểm tra ----
+const PASS = 0.8, SECS = 60, EXAM_KEY = 'csu-study-exam';
+const weekKey = w => w.doing.id.split('-')[0];
+const passed = w => Object.values(S.tests).some(x => x.k === weekKey(w) && x.ok >= x.n * PASS);
+const testName = k => { const i = PLAN.findIndex(w => weekKey(w) === k); return i >= 0 ? `Kiểm tra tuần ${i + 1}` : k === 'hoc' ? 'Kiểm tra phần đã học' : 'Kiểm tra toàn bộ'; };
+let exam = null, result = null;
+const keepExam = () => { try { exam ? sessionStorage.setItem(EXAM_KEY, JSON.stringify(exam)) : sessionStorage.removeItem(EXAM_KEY); } catch {} };
+try {
+  const x = JSON.parse(sessionStorage.getItem(EXAM_KEY));
+  if (x && x.list.length && x.list.every(l => QS.some(q => q.id === l.id))) exam = x;
+} catch {}
+const byId = id => QS.find(q => q.id === id);
+const has = v => typeof v === 'number' || !!(v && v.trim());
+const left = () => Math.max(0, Math.ceil((exam.end - Date.now()) / 1000));
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function startExam(k) {
+  const w = PLAN.find(w => weekKey(w) === k);
+  const qs = w ? shuffle(weekQs(w)).slice(0, 15)
+    : k === 'hoc' ? shuffle(QS.filter(q => S.q[q.id])).slice(0, 30)
+    : shuffle(TOPICS.flatMap(t => shuffle(t.qs).slice(0, 2)));
+  if (!qs.length) return;
+  const now = Date.now();
+  exam = { k, pos: 0, start: now, end: now + qs.length * SECS * 1000, list: qs.map(q => ({ id: q.id, order: q.a ? shuffle([0, 1, 2, 3]) : null, v: null })) };
+  result = null; keepExam(); go('kiem-tra'); scrollTo(0, 0);
+}
+function submitExam() {
+  if (!exam) return;
+  const now = new Date(), x = exam;
+  const rows = x.list.map(l => { const q = byId(l.id), done = has(l.v); return { q, l, done, ok: done && (q.a ? l.v === 0 : Core.norm(l.v, q.strict) === Core.norm(q.o, q.strict)) }; });
+  for (const r of rows) if (r.done) Core.answer(S, r.q.id, r.ok, now, device);
+  const rec = { d: Core.iso(now), k: x.k, ok: rows.filter(r => r.ok).length, n: rows.length, s: Math.round((Math.min(now, x.end) - x.start) / 1000), t: now.getTime() };
+  S.tests[now.getTime() + '-' + device] = rec;
+  exam = null; keepExam(); result = { rec, rows };
+  save();
+  if (route() === 'kiem-tra') { viewExam(); scrollTo(0, 0); }
+}
+setInterval(() => {
+  if (!exam) return;
+  if (Date.now() >= exam.end) return submitExam();
+  if ($('clock')) $('clock').textContent = clock(left());
+}, 500);
+
+function viewExam() { exam ? viewExamQuestion() : result ? viewResult() : viewExamHome(); }
+function viewExamHome() {
+  const wk = PLAN.findIndex(nextStep), seen = QS.filter(q => S.q[q.id]).length, old = Object.values(S.tests).sort((a, b) => b.t - a.t).slice(0, 20);
+  const card = (k, name, n, note, off) => `<button class="card" data-exam="${k}" ${off ? 'disabled' : ''}>${esc(name)}<small>${n} câu, ${n} phút</small><small>${esc(note)}</small></button>`;
+  $('view').innerHTML = `<h2>Bài kiểm tra</h2><p>Mỗi câu có 1 phút. Nộp bài xong mới xem đáp án. Đúng từ 80% là đạt. Kết quả được tính vào lịch ôn.</p>
+  <h3>Tổng hợp</h3><div class="grid">${card('hoc', 'Phần đã học', Math.min(30, seen), seen < 10 ? 'Cần học ít nhất 10 câu trước' : 'Lấy ngẫu nhiên từ các câu bạn đã làm', seen < 10)}
+  ${card('het', 'Toàn bộ', TOPICS.length * 2, 'Mỗi chủ đề 2 câu, hợp để biết mình yếu phần nào')}</div>
+  <h3>Theo tuần</h3><div class="grid">${PLAN.map((w, i) => { const best = Math.max(-1, ...Object.values(S.tests).filter(x => x.k === weekKey(w)).map(x => Math.round(x.ok / x.n * 100)));
+    return card(weekKey(w), `Tuần ${i + 1}: ${w.n}`, Math.min(15, weekQs(w).length), best < 0 ? (i === wk ? 'Tuần bạn đang học' : 'Chưa làm') : `Cao nhất ${best}%, ${passed(w) ? 'đã đạt' : 'chưa đạt'}`); }).join('')}</div>
+  <h3>Kết quả gần đây</h3>${old.map(x => `<div class="score"><span>${showDay(x.d)}</span><span>${testName(x.k)}</span><span class="bar"><i style="width:${x.ok / x.n * 100}%"></i></span><b>${x.ok}/${x.n}</b></div>`).join('') || '<p>Chưa có bài nào.</p>'}`;
+}
+function viewExamQuestion() {
+  const l = exam.list[exam.pos], q = byId(l.id), n = exam.list.length;
+  $('view').innerHTML = `<div class="examtop"><span>${testName(exam.k)}, câu ${exam.pos + 1}/${n}</span><strong>Còn <span id="clock">${clock(left())}</span></strong></div>
+  <h2>${esc(q.q)}</h2>${q.c ? `<pre tabindex="0">${paint(q.c)}</pre>` : ''}`
+  + (q.a ? `<div class="opts">${l.order.map(i => `<button data-pick="${i}" aria-pressed="${l.v === i}">${esc(q.a[i])}</button>`).join('')}</div>`
+         : `<div class="ask"><input id="exam-ans" aria-label="Câu trả lời" placeholder="Gõ câu trả lời" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(l.v || '')}"></div>`)
+  + `<div class="row"><button data-goto="${exam.pos - 1}" ${exam.pos ? '' : 'disabled'}>Câu trước</button><button data-goto="${exam.pos + 1}" class="${exam.pos < n - 1 ? 'main' : ''}" ${exam.pos < n - 1 ? '' : 'disabled'}>Câu tiếp</button></div>
+  <div class="pal" aria-label="Danh sách câu">${exam.list.map((x, i) => `<button data-goto="${i}" class="${has(x.v) ? 'has' : ''}" ${i === exam.pos ? 'aria-current="true"' : ''} aria-label="Câu ${i + 1}, ${has(x.v) ? 'đã trả lời' : 'chưa trả lời'}">${i + 1}</button>`).join('')}</div>
+  <div class="row"><button id="submit" class="${exam.pos === n - 1 ? 'main' : ''}">Nộp bài</button><button id="quit">Bỏ bài này</button></div>`;
+}
+function viewResult() {
+  const { rec, rows } = result, pct = Math.round(rec.ok / rec.n * 100), ok = rec.ok >= rec.n * PASS, bad = rows.filter(r => !r.ok);
+  const tops = TOPICS.map(t => { const r = rows.filter(r => r.q.t === t.id); return { t, n: r.length, ok: r.filter(r => r.ok).length }; }).filter(x => x.n).sort((a, b) => a.ok / a.n - b.ok / b.n);
+  const say = r => !r.done ? 'Bỏ trống' : r.q.a ? r.q.a[r.l.v] : r.l.v;
+  $('view').innerHTML = `<h2>${ok ? 'Đạt' : 'Chưa đạt'}: đúng ${rec.ok}/${rec.n} câu (${pct}%)</h2><p>${testName(rec.k)}, làm trong ${clock(rec.s)}. ${ok ? 'Bạn có thể đi tiếp.' : 'Cần 80% để đạt. Xem lại các câu sai rồi thử lại, tốt nhất là vào ngày mai.'}</p>
+  <div class="row">${bad.length ? '<button class="main" id="redo">Ôn các câu chưa đúng</button>' : ''}<button id="examhome">Về trang kiểm tra</button></div>
+  <h3>Theo chủ đề</h3>${tops.map(x => `<div class="score"><span><a href="#chu-de-${x.t.id}">${esc(x.t.n)}</a></span><span class="bar"><i style="width:${x.ok / x.n * 100}%"></i></span><b>${x.ok}/${x.n}</b></div>`).join('')}
+  ${bad.length ? '<h3>Các câu chưa đúng</h3>' + bad.map(r => `<details><summary>${esc(r.q.q)}</summary>${r.q.c ? `<pre tabindex="0">${paint(r.q.c)}</pre>` : ''}<p>Bạn trả lời: ${esc(say(r))}</p><p><strong>Đáp án: ${esc(r.q.o || r.q.a[0])}</strong></p><p>${rich(r.q.e)}</p></details>`).join('') : ''}`;
 }
 
 function viewNotes() {
@@ -249,7 +358,24 @@ const CLICKS = {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   },
-  import: () => $('file').click()
+  import: () => $('file').click(),
+  setplan: () => {
+    const d = $('plan-day').value;
+    if (!/^\d{4}-\d\d-\d\d$/.test(d)) return $('plan-day').focus();
+    S.cfg.plan = { w: PLAN.findIndex(nextStep), d, t: Date.now() };
+    calMonth = d.slice(0, 7); calDay = d; save(); viewCalendar();
+  },
+  submit: b => {
+    const n = exam.list.filter(l => !has(l.v)).length;
+    if (n && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Còn ${n} câu trống, bấm lần nữa để nộp`; return; }
+    submitExam();
+  },
+  quit: b => {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Bấm lần nữa để bỏ, bài sẽ không được tính'; return; }
+    exam = null; keepExam(); viewExam();
+  },
+  redo: () => startRun(result.rows.filter(r => !r.ok).map(r => r.q), 'kiem-tra'),
+  examhome: () => { result = null; viewExam(); }
 };
 $('view').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -258,16 +384,27 @@ $('view').addEventListener('click', e => {
   if (d.a) grade(d.a === '0', d.a);
   else if (d.run) RUNS[d.run](b);
   else if (d.topic) go('chu-de-' + d.topic);
+  else if (d.exam) { if (exam) go('kiem-tra'); else startExam(d.exam); }
+  else if (d.goto) { exam.pos = +d.goto; keepExam(); viewExam(); }
+  else if (d.pick) { exam.list[exam.pos].v = +d.pick; keepExam(); viewExam(); document.querySelector(`[data-pick="${d.pick}"]`).focus({ preventScroll: true }); }
+  else if (d.day) { calDay = d.day; viewCalendar(); document.querySelector(`[data-day="${calDay}"]`).focus({ preventScroll: true }); }
+  else if (d.month) {
+    const [y, m] = (calMonth || today()).split('-').map(Number);
+    calMonth = +d.month ? Core.iso(new Date(y, m - 1 + +d.month, 1)).slice(0, 7) : today().slice(0, 7);
+    if (!+d.month) calDay = today();
+    viewCalendar(); document.querySelector(`[data-month="${d.month}"]`).focus({ preventScroll: true });
+  }
   else if (d.one) startRun(QS.filter(q => q.id === d.one), route());
   else if (d.del) {
     if (!d.sure) { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; return; }
     S.log[d.del] = { ...S.log[d.del], x: '', t: Date.now() }; save(); viewNotes(); // giữ mốc xoá để máy khác cũng xoá theo
   }
-  else CLICKS[b.id]?.();
+  else CLICKS[b.id]?.(b);
 });
 $('view').addEventListener('input', e => {
   const x = e.target;
   if (x.dataset.note) { S.notes[x.dataset.note] = { x: x.value, t: Date.now() }; save(); }
+  else if (x.id === 'exam-ans') { exam.list[exam.pos].v = x.value; keepExam(); document.querySelector('.pal [aria-current]').classList.toggle('has', has(x.value)); }
   else if (x.id === 'find') found(x.value);
   else if (x.id === 'entry') { try { sessionStorage.setItem('draft', x.value); } catch {} }
 });
@@ -283,6 +420,7 @@ $('view').addEventListener('change', async e => {
   }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'exam-ans' && !e.isComposing && !e.repeat) { e.preventDefault(); if (exam.pos < exam.list.length - 1) { exam.pos++; keepExam(); viewExam(); $('exam-ans')?.focus({ preventScroll: true }); } return; }
   if (route() !== 'lam-bai' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter' && e.target.id === 'ans') { e.preventDefault(); if (!e.repeat) check(); }
   else if (/^[1-4]$/.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) document.querySelectorAll('.opts button')[e.key - 1]?.click();

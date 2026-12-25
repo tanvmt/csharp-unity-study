@@ -41,3 +41,15 @@ test('dữ liệu lạ bị từ chối hoặc lọc bỏ', () => {
   for (const x of [null, [], 'x', {}, { v: 1 }]) throws(() => C.clean(x));
   eq(C.clean({ v: 2, q: { a: { b: 1, d: '<img>', t: 1 }, 'x"y': { b: 1, d: '2026-01-01', t: 1 } }, notes: 5 }), C.empty());
 });
+test('lịch lộ trình: đúng tuần, đúng ngày, qua tháng và hết lộ trình', () => {
+  const p = { w: 1, d: '2026-12-28', t: 1 };
+  eq(['2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04', '2027-01-11'].map(d => C.planDay(p, 3, d)), [null, { w: 1, i: 0 }, { w: 1, i: 6 }, { w: 2, i: 0 }, null]);
+  eq(C.planDay(undefined, 3, '2026-12-28'), null);
+});
+test('điểm kiểm tra và lịch được gộp, dữ liệu sai bị lọc', () => {
+  const a = C.empty(), b = C.empty();
+  a.tests.x = { d: '2026-12-25', k: 'p1', ok: 8, n: 10, s: 60, t: 5 }; a.cfg.plan = { w: 0, d: '2026-12-25', t: 1 }; b.cfg.plan = { w: 2, d: '2026-12-26', t: 2 };
+  const m = C.merge(a, b);
+  eq([m.tests.x.ok, m.cfg.plan.w], [8, 2]); eq(C.clean(JSON.parse(JSON.stringify(m))), m);
+  eq(C.clean({ v: 2, tests: { x: { d: '2026-12-25', k: '<b>', ok: 1, n: 2, t: 1 }, y: { d: '2026-12-25', k: 'p1', ok: 9, n: 2, t: 1 } }, cfg: { plan: { w: -1, d: '2026-12-25', t: 1 } } }), C.empty());
+});

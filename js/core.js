@@ -15,7 +15,7 @@ globalThis.Core = (() => {
 
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addDays = (day, n) => { const [y, m, d] = day.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
-  const empty = () => ({ v: 2, q: {}, days: {}, notes: {}, tasks: {}, log: {} });
+  const empty = () => ({ v: 2, q: {}, days: {}, notes: {}, tasks: {}, log: {}, tests: {}, cfg: {} });
 
   // Mỗi mục có t = thời điểm sửa cuối, để gộp dữ liệu từ nhiều máy.
   function answer(s, id, ok, now, device) {
@@ -55,7 +55,17 @@ globalThis.Core = (() => {
     each(x.notes, (k, v) => { if (num(v.t) && typeof v.x === 'string') out.notes[k] = { x: v.x, t: v.t }; });
     each(x.tasks, (k, v) => { if (num(v.t)) out.tasks[k] = { on: v.on ? 1 : 0, t: v.t }; });
     each(x.log, (k, v) => { if (num(v.t) && typeof v.x === 'string' && DATE.test(v.d)) out.log[k] = { d: v.d, x: v.x, t: v.t }; });
+    each(x.tests, (k, v) => { if (num(v.t) && num(v.ok) && num(v.n) && v.n > 0 && v.ok <= v.n && DATE.test(v.d) && /^\w{1,16}$/.test(v.k)) out.tests[k] = { d: v.d, k: v.k, ok: v.ok, n: v.n, s: num(v.s) ? v.s : 0, t: v.t }; });
+    each(x.cfg, (k, v) => { if (k === 'plan' && num(v.t) && Number.isInteger(v.w) && v.w >= 0 && DATE.test(v.d)) out.cfg.plan = { w: v.w, d: v.d, t: v.t }; });
     return out;
+  }
+
+  // Tuần plan.w của lộ trình bắt đầu ngày plan.d. Trả về tuần và thứ tự ngày trong tuần (0-6) của một ngày.
+  function planDay(plan, weeks, day) {
+    if (!plan) return null;
+    const utc = x => { const [y, m, d] = x.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+    const n = utc(day) - utc(plan.d), w = plan.w + Math.floor(n / 7);
+    return n >= 0 && w < weeks ? { w, i: n % 7 } : null;
   }
 
   // Mục nào mới hơn thì giữ. Gộp theo thứ tự nào cũng ra cùng kết quả.
@@ -63,7 +73,7 @@ globalThis.Core = (() => {
     const out = empty();
     const newer = (x, y) => !x ? y : !y ? x : x.t !== y.t ? (x.t > y.t ? x : y) : (JSON.stringify(x) >= JSON.stringify(y) ? x : y);
     const keys = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].sort();
-    for (const part of ['q', 'notes', 'tasks', 'log'])
+    for (const part of ['q', 'notes', 'tasks', 'log', 'tests', 'cfg'])
       for (const k of keys(a[part], b[part])) out[part][k] = newer(a[part][k], b[part][k]);
     for (const day of keys(a.days, b.days)) {
       const x = a.days[day] || {}, y = b.days[day] || {};
@@ -86,5 +96,5 @@ globalThis.Core = (() => {
 
   const norm = (s, strict) => { s = s.trim().split(/[\s,;]+/).join(' '); return strict ? s : s.toLowerCase(); };
 
-  return { DAYS, SOLID, iso, addDays, empty, answer, due, session, total, streak, clean, merge, migrate, norm };
+  return { DAYS, SOLID, iso, addDays, empty, answer, due, session, total, streak, planDay, clean, merge, migrate, norm };
 })();
