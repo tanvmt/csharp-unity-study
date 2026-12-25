@@ -56,6 +56,7 @@ node --test tools/test.js
 | `js/app.js` | Giao diện |
 | `js/rpg.js` | Nhân vật, đấu trùm, săn bug |
 | `js/world.js`, `js/sprites.js` | Bản đồ, sân đấu, hình pixel (đều vẽ bằng code) |
+| `css/game.css` | Giao diện game toàn màn hình (nạp sau `style.css`) |
 | `js/audio.js` | Nhạc nền và hiệu ứng, tạo bằng code |
 | `fonts/` | Font VT323, giấy phép SIL OFL |
 | `tools/` | Kiểm tra dữ liệu và test |

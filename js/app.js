@@ -41,11 +41,11 @@ async function syncNow() {
   } catch (e) { syncErr = e.message; }
   busy = false; status();
   // Đang làm bài hoặc đang gõ thì không vẽ lại, tránh mất thứ đang gõ.
-  if (!['lam-bai', 'so-tay', 'dong-bo', 'kiem-tra', 'phieu-luu'].includes(route())) render();
+  if (!['lam-bai', 'so-tay', 'dong-bo', 'kiem-tra', 'phieu-luu', 'nhan-vat'].includes(route())) render();
   if (again) { again = false; syncSoon(); }
 }
 function status() {
-  $('hud').innerHTML = rpg.hud();
+  $('hud').innerHTML = rpg.hud(); rpg.refresh();
   $('sync-state').textContent = !storageOk ? 'Trình duyệt không cho lưu, tiến độ sẽ mất khi đóng trang'
     : !Sync.on ? 'Chỉ lưu trên máy này'
     : busy ? 'Đang đồng bộ...'
@@ -54,13 +54,23 @@ function status() {
 }
 
 // ---- Điều hướng ----
-const MENU = [['phieu-luu', 'Thế giới'], ['hom-nay', 'Hôm nay'], ['lich', 'Lịch'], ['chu-de', 'Chủ đề'], ['lo-trinh', 'Lộ trình'], ['kiem-tra', 'Kiểm tra'], ['so-tay', 'Sổ tay'], ['dong-bo', 'Đồng bộ']];
+const MENU = [['nhan-vat', 'Nhân vật', 'hero'], ['hom-nay', 'Hôm nay', 'i-sun'], ['lich', 'Lịch', 'i-cal'], ['chu-de', 'Chủ đề', 'i-book'], ['lo-trinh', 'Lộ trình', 'i-map'], ['kiem-tra', 'Kiểm tra', 'i-sword'], ['so-tay', 'Sổ tay', 'i-note'], ['dong-bo', 'Đồng bộ', 'i-disk']];
+// Cảnh đang hiện: title, world (bản đồ), battle, panel (cửa sổ đè lên bản đồ).
+const scene = () => document.body.dataset.scene;
+function setScene(s, title = '') {
+  const old = scene();
+  if ((s === 'battle' || old === 'battle' || old === 'title') && s !== old) { const i = $('iris'); i.classList.remove('go'); i.offsetWidth; i.classList.add('go'); }
+  document.body.dataset.scene = s; $('wintitle').textContent = title;
+  if (s === 'world') rpg.refresh(); else rpg.keyup();
+}
+const closePanel = () => { if (route() === 'phieu-luu') rpg.toMap(); else location.hash = 'phieu-luu'; $('world').focus({ preventScroll: true }); };
 const route = () => location.hash.slice(1) || 'phieu-luu';
-const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam, 'phieu-luu': () => rpg.view() };
+const VIEWS = { 'hom-nay': viewToday, 'chu-de': viewTopics, 'lo-trinh': viewPlan, 'so-tay': viewNotes, 'dong-bo': viewSync, 'lam-bai': viewQuiz, 'lich': viewCalendar, 'kiem-tra': viewExam, 'phieu-luu': () => rpg.view(), 'nhan-vat': () => rpg.viewHero() };
 function render() {
   const r = route(), t = r.startsWith('chu-de-') && topicOf(r.slice(7));
   const here = r === 'lam-bai' ? run.from : t ? 'chu-de' : r;
-  $('menu').innerHTML = MENU.map(([id, n]) => `<a href="#${id}" ${here === id ? 'aria-current="page"' : ''}>${n}</a>`).join('');
+  $('menu').innerHTML = MENU.map(([id, n, icon], i) => `<a href="#${id}" ${here === id ? 'aria-current="page"' : ''}><kbd>${i + 1}</kbd>${Sprites.draw(icon, '')}${n}</a>`).join('');
+  if (r !== 'phieu-luu') setScene('panel', r === 'lam-bai' ? 'Học' : t ? t.n : MENU.find(m => m[0] === r)?.[1] || 'Hôm nay');
   t ? viewTopic(t) : (VIEWS[r] || viewToday)();
 }
 const go = r => { if (route() === r) render(); else location.hash = r; };
@@ -197,7 +207,7 @@ function startExam(k) {
   if (!qs.length) return;
   const now = Date.now();
   exam = { k, pos: 0, start: now, end: now + qs.length * SECS * 1000, list: qs.map(q => ({ id: q.id, order: q.a ? shuffle([0, 1, 2, 3]) : null, v: null })) };
-  result = null; keepExam(); go('kiem-tra'); scrollTo(0, 0);
+  result = null; keepExam(); go('kiem-tra'); $('view').scrollTop = 0;
 }
 function submitExam() {
   if (!exam) return;
@@ -209,7 +219,7 @@ function submitExam() {
   exam = null; keepExam(); result = { rec, rows };
   Sfx.play(rec.ok >= rec.n * Core.PASS ? 'win' : 'lose');
   save();
-  if (route() === 'kiem-tra') { viewExam(); scrollTo(0, 0); }
+  if (route() === 'kiem-tra') { viewExam(); $('view').scrollTop = 0; }
 }
 setInterval(() => {
   if (!exam) return;
@@ -283,7 +293,7 @@ function viewQuiz() {
     return;
   }
   const q = list[pos], p = S.q[q.id];
-  $('view').innerHTML = `<p class="meta">${esc(topicOf(q.t).n)}, câu ${pos + 1}/${list.length}${p ? (p.ok ? ', lần trước đúng' : ', lần trước sai') : ', câu mới'}</p><h2>${esc(q.q)}</h2>`
+  $('view').innerHTML = `<div class="talk">${Sprites.draw('sage', '')}<div><p class="meta">${esc(topicOf(q.t).n)}, câu ${pos + 1}/${list.length}${p ? (p.ok ? ', lần trước đúng' : ', lần trước sai') : ', câu mới'}</p><h2>${esc(q.q)}</h2></div></div>`
     + (q.c ? `<pre tabindex="0">${paint(q.c)}</pre>` : '')
     + (q.a ? `<div class="opts">${shuffle(q.a.map((x, i) => [x, i])).map(([x, i]) => `<button data-a="${i}">${esc(x)}</button>`).join('')}</div>`
            : `<div class="ask"><input id="ans" aria-label="Câu trả lời" placeholder="Gõ câu trả lời" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main" id="check">Kiểm tra</button></div><p id="hint" role="alert"></p>`)
@@ -320,7 +330,7 @@ function check() {
 }
 
 // ---- Phiêu lưu ----
-const rpg = Rpg({ $, esc, rich, paint, shuffle, today, topicOf, count, weekQs, weekKey, startRun, go, save, device, get S() { return S; } });
+const rpg = Rpg({ $, esc, rich, paint, shuffle, today, topicOf, count, weekQs, weekKey, startRun, go, save, setScene, device, get S() { return S; } });
 
 // ---- Sự kiện ----
 const RUNS = {
@@ -334,6 +344,7 @@ const RUNS = {
   topic: b => startRun([...topicOf(b.dataset.id).qs], 'chu-de')
 };
 const CLICKS = {
+  close: closePanel, play: () => startGame(), 'play-sound': () => { Sfx.set('music', true); Sfx.set('sfx', true); startGame(); },
   check, idk: () => grade(false),
   next: () => { run.pos++; viewQuiz(); }, prev: () => { run.pos--; viewQuiz(); },
   add: () => {
@@ -383,7 +394,7 @@ const CLICKS = {
   redo: () => startRun(result.rows.filter(r => !r.ok).map(r => r.q), 'kiem-tra'),
   examhome: () => { result = null; viewExam(); }
 };
-$('view').addEventListener('click', e => {
+$('game').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
@@ -428,6 +439,8 @@ $('view').addEventListener('change', async e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'exam-ans' && !e.isComposing && !e.repeat) { e.preventDefault(); if (exam.pos < exam.list.length - 1) { exam.pos++; keepExam(); viewExam(); $('exam-ans')?.focus({ preventScroll: true }); } return; }
+  if (e.key === 'Escape' && scene() === 'panel' && !e.isComposing) { if (/INPUT|TEXTAREA/.test(e.target.tagName)) e.target.blur(); else closePanel(); return; }
+  if (scene() === 'world' && /^[1-8]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') { location.hash = MENU[e.key - 1][0]; return; }
   if (!['lam-bai', 'phieu-luu'].includes(route()) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (route() === 'phieu-luu' && rpg.key(e)) return;
   if (e.key === 'Enter' && e.target.id === 'bt-ans') { e.preventDefault(); if (!e.repeat) rpg.enter(); }
@@ -436,12 +449,21 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => rpg.keyup(e));
 addEventListener('blur', () => rpg.keyup());
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { render(); $('view').scrollTop = 0; });
 document.addEventListener('visibilitychange', () => { if (Sync.on && (document.hidden ? timer : Date.now() - (Sync.last || 0) > 60000)) syncNow(); });
 addEventListener('online', () => { if (Sync.on) syncNow(); });
 
 if (route() === 'lam-bai') history.replaceState(null, '', '#phieu-luu');
-status(); render(); syncNow();
+rpg.mount(); status(); render(); syncNow();
+// Mỗi lần mở tab thì hiện màn hình tiêu đề một lần. Bấm nút ở đây cũng là lúc trình duyệt cho phép phát nhạc.
+function startGame() { try { sessionStorage.setItem('csu-study-started', '1'); } catch {} rpg.view(); $('world').focus({ preventScroll: true }); }
+let started = true; try { started = !!sessionStorage.getItem('csu-study-started'); } catch {}
+if (!started && scene() === 'world') {
+  const l = rpg.level(), n = count(QS).seen;
+  $('play').textContent = n ? 'Chơi tiếp' : 'Bắt đầu';
+  $('title-info').textContent = n ? `Cấp ${l.lv}, ${rpg.title(l.lv)}, đã học ${n}/${QS.length} câu` : 'Hạ 10 con trùm bằng kiến thức của bạn';
+  setScene('title'); $('play').focus({ preventScroll: true });
+}
 
 // GitHub Pages cho trình duyệt giữ trang cũ tới 10 phút, nên tự hỏi xem có bản mới không.
 const versionOf = html => (html.match(/\?v=\w+/g) || []).join();

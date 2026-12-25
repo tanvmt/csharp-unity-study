@@ -107,14 +107,15 @@ globalThis.Sfx = (() => {
   function set(k, v) {
     cfg[k] = v; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {}
     wake(); levels();
+    const b = document.querySelector(`[data-audio="${k}"]`); if (b) { b.setAttribute('aria-pressed', v); b.textContent = b.textContent.replace(/: .*/, v ? ': bật' : ': tắt'); }
     if (k.startsWith('sfx') && cfg.sfx) play('pick');
   }
 
   if (browser) {
     const box = document.getElementById('audio'), row = (k, n) => `<div><button data-audio="${k}" aria-pressed="${cfg[k]}">${n}: ${cfg[k] ? 'bật' : 'tắt'}</button><input type="range" min="0" max="100" step="5" value="${cfg[k + 'Vol']}" data-vol="${k}" aria-label="Âm lượng ${n.toLowerCase()}"></div>`;
     const NAMES = { music: 'Nhạc nền', sfx: 'Hiệu ứng' };
-    box.innerHTML = `<summary>Âm thanh</summary><div class="dialog">${row('music', NAMES.music)}${row('sfx', NAMES.sfx)}<small>Nhạc chỉ phát ở Thế giới và lúc đấu trùm.</small></div>`;
-    box.addEventListener('click', e => { const b = e.target.closest('[data-audio]'), k = b?.dataset.audio; if (!b) return; set(k, !cfg[k]); b.setAttribute('aria-pressed', cfg[k]); b.textContent = `${NAMES[k]}: ${cfg[k] ? 'bật' : 'tắt'}`; });
+    box.innerHTML = `<summary>Âm thanh</summary><div class="dialog">${row('music', NAMES.music)}${row('sfx', NAMES.sfx)}<small>Nhạc phát khi đi trên bản đồ và lúc đấu trùm.</small></div>`;
+    box.addEventListener('click', e => { const k = e.target.closest('[data-audio]')?.dataset.audio; if (k) set(k, !cfg[k]); });
     box.addEventListener('input', e => { if (e.target.dataset.vol) { cfg[e.target.dataset.vol + 'Vol'] = +e.target.value; levels(); } });
     box.addEventListener('change', e => { if (e.target.dataset.vol) set(e.target.dataset.vol + 'Vol', +e.target.value); });
     addEventListener('pointerdown', e => { wake(); if (box.open && !box.contains(e.target)) box.open = false; }, true);
@@ -122,7 +123,8 @@ globalThis.Sfx = (() => {
     document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else wake(); });
     // Tiếng bấm nút chung, trừ khi lần bấm đó đã có tiếng riêng.
     addEventListener('click', e => { if (performance.now() - lastPlay > 60 && e.target.closest?.('button,a,summary')) play('click'); });
-    new MutationObserver(() => { scene = document.getElementById('arena') ? 'boss' : document.getElementById('world') ? 'map' : null; }).observe(document.getElementById('view'), { childList: true });
+    const see = () => { scene = { battle: 'boss', world: 'map', title: 'map' }[document.body.dataset.scene] || null; };
+    see(); new MutationObserver(see).observe(document.body, { attributes: true, attributeFilter: ['data-scene'] });
   }
-  return { play, playStep, voice, TRACKS, FX, CHORDS, noteHz, get state() { return { ...cfg, scene, track: cur?.name || null, step: cur?.i || 0, ctx: ctx?.state || null, last: lastName }; } };
+  return { play, set, playStep, voice, TRACKS, FX, CHORDS, noteHz, get state() { return { ...cfg, scene, track: cur?.name || null, step: cur?.i || 0, ctx: ctx?.state || null, last: lastName }; } };
 })();

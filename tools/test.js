@@ -64,7 +64,7 @@ test('XP: thưởng lớn chỉ lần đầu, không giảm khi trả lời sai,
 });
 test('bản đồ: đi tới được mọi cổng trùm và mọi con bug', () => {
   require('../js/world.js');
-  for (let i = 0; i < 10; i++) for (const p of [World.front(i), ...World.BUGS[i]]) {
+  for (let i = 0; i < 10; i++) for (const p of [World.front(i), ...World.BUGS[i], ...World.NPCS.map(n => ({ x: n.x, y: n.y - 1 }))]) {
     if (World.solid(p.x, p.y) || !(i === 0 && p.x === World.front(0).x && p.y === World.front(0).y) && !World.path(World.front(0), p)) throw new Error('không tới được vùng ' + (i + 1) + ' ô ' + JSON.stringify(p));
   }
   eq(World.near(World.front(3)), { type: 'site', i: 3 }); eq(World.near(World.BUGS[2][1]), { type: 'bug', i: 2, j: 1 });
@@ -72,7 +72,7 @@ test('bản đồ: đi tới được mọi cổng trùm và mọi con bug', () 
 });
 test('hình pixel: đủ cột và đủ màu', () => {
   require('../js/sprites.js');
-  for (const id of ['hero', 'hero-up1', 'hero-side1', ...Object.keys(Sprites.ART), ...Object.keys(Sprites.THINGS)]) {
+  for (const id of ['hero', 'hero-up1', 'hero-side1', 'sage', 'libr', 'exam', ...Object.keys(Sprites.ART), ...Object.keys(Sprites.THINGS)]) {
     const rows = Sprites.rowsOf(id), col = Sprites.colors(id);
     eq([id, new Set(rows.map(r => r.length)).size, [...new Set(rows.join(''))].filter(c => c !== '.' && !col[c])], [id, 1, []]);
   }

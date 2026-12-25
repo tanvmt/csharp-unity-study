@@ -7,11 +7,23 @@
 <title>Ôn tập C# và Unity</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css?v=79c0f955">
+<link rel="stylesheet" href="css/game.css?v=d8c9dcda">
 </head>
-<body>
-<header><div><h1>Ôn tập C# và Unity</h1><div id="hud"></div><button id="update" class="main" hidden>Có bản mới, bấm để tải</button><details id="audio"></details><div id="sync-state" role="status"></div></div></header>
-<nav id="menu" style="display:flex" aria-label="Menu chính"></nav>
-<main id="view"></main>
+<body data-scene="world">
+<div id="game">
+<canvas id="world" tabindex="0" aria-label="Bản đồ thế giới. Trang Nhân vật có danh sách các vùng kèm đầy đủ nút."></canvas>
+<div id="ui">
+<a id="hud" href="#nhan-vat" aria-label="Mở trang nhân vật"></a>
+<span id="place"></span>
+<aside id="side"><canvas id="mini" width="92" height="56" aria-hidden="true"></canvas><div id="quest"></div></aside>
+<div id="prompt" aria-live="polite"></div>
+<nav id="menu" aria-label="Menu chính"></nav>
+</div>
+<div id="window"><div id="wintop"><span id="wintitle"></span><button id="close">Đóng (Esc)</button></div><main id="view"></main></div>
+<div id="corner"><button id="update" class="main" hidden>Có bản mới, bấm để tải</button><div id="sync-state" role="status"></div><details id="audio"></details></div>
+<div id="title"><h1>Ôn tập<br>C# và Unity</h1><p id="title-info"></p><button class="main" id="play"></button><button id="play-sound">Vào game và bật nhạc</button></div>
+<div id="iris"></div>
+</div>
 <noscript>Trang này cần JavaScript để chạy.</noscript>
 <script src="js/core.js?v=d0bb042b"></script>
 <!-- Mỗi chủ đề một file. Thứ tự ở đây là thứ tự học câu mới. -->
@@ -36,11 +48,11 @@
 <script src="data/rev.js?v=122e2f4e"></script>
 <script src="data/plan.js?v=8b27a70b"></script>
 <script src="data/hunt.js?v=fe8f4db6"></script>
-<script src="js/sprites.js?v=2764e8e5"></script>
-<script src="js/audio.js?v=003139f7"></script>
-<script src="js/world.js?v=4b776e59"></script>
-<script src="js/rpg.js?v=89d48c7e"></script>
+<script src="js/sprites.js?v=8e006601"></script>
+<script src="js/audio.js?v=7dfb787b"></script>
+<script src="js/world.js?v=ae24cd5f"></script>
+<script src="js/rpg.js?v=5b4641f5"></script>
 <script src="js/sync.js?v=5c670eb7"></script>
-<script src="js/app.js?v=f74ad092"></script>
+<script src="js/app.js?v=c6e00d86"></script>
 </body>
 </html>

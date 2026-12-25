@@ -5,6 +5,8 @@ globalThis.World = (() => {
   const SITES = Array.from({ length: 10 }, (_, i) => i < 5 ? { x: 5 + 9 * i, y: 8 } : { x: 5 + 9 * (9 - i), y: 20 });
   // Mỗi vùng có chỗ cho 2 con bug.
   const BUGS = SITES.map(s => [{ x: s.x - 3, y: s.y + 4 }, { x: s.x + 3, y: s.y - 4 }]);
+  // Người đứng cạnh đường. Bạn đứng ngay phía trên để nói chuyện.
+  const NPCS = [{ id: 'sage', x: 8, y: 12 }, { id: 'libr', x: 35, y: 12 }, { id: 'exam', x: 44, y: 24 }];
   const BIOMES = [
     { a: '#5aa84f', b: '#6fbd5c', road: '#d9b777', sky: ['#7cc8f2', '#b6e3f7'], hill: '#3f8f5a', things: ['tree', 'tree', 'mush'] },
     { a: '#4d5a52', b: '#5b6a5f', road: '#8b8577', sky: ['#2b2f52', '#565c8a'], hill: '#363d4d', things: ['grave', 'grave', 'dead'] },
@@ -31,10 +33,11 @@ globalThis.World = (() => {
     const list = BIOMES[region(x, y)].things, pick = list[Math.floor(rnd(x, y, 2) * list.length)];
     if (edge(x, y)) return pick;
     if ([-1, 0, 1].some(d => road(x, y + d) || road(x + d, y))) return null;
+    if (NPCS.some(n => Math.abs(x - n.x) <= 1 && Math.abs(y - n.y) <= 1)) return null;
     if (SITES.some(s => Math.abs(x - s.x) <= 2 && Math.abs(y - s.y) <= 4) || BUGS.flat().some(b => Math.abs(x - b.x) <= 1 && Math.abs(y - b.y) <= 1)) return null;
     return rnd(x, y, 1) < .2 ? pick : null;
   }
-  const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || water(x, y) || gate(x, y) || !!thing(x, y);
+  const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || water(x, y) || gate(x, y) || NPCS.some(n => n.x === x && n.y === y) || !!thing(x, y);
   const front = i => ({ x: SITES[i].x, y: SITES[i].y + 1 });
   // BFS: đường ngắn nhất, danh sách các ô phải bước qua. null nếu không tới được.
   function path(a, b) {
@@ -48,6 +51,8 @@ globalThis.World = (() => {
   const near = p => {
     const i = SITES.findIndex(s => Math.abs(p.x - s.x) <= 1 && p.y - s.y >= 1 && p.y - s.y <= 2);
     if (i >= 0) return { type: 'site', i };
+    const n = NPCS.find(n => Math.max(Math.abs(p.x - n.x), Math.abs(p.y - n.y)) <= 1);
+    if (n) return { type: 'npc', id: n.id };
     for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) if (Math.max(Math.abs(p.x - BUGS[i][j].x), Math.abs(p.y - BUGS[i][j].y)) <= 1) return { type: 'bug', i, j };
     return null;
   };
@@ -75,6 +80,17 @@ globalThis.World = (() => {
         for (const [dx, dy, u, v, w, h] of n) if (!road(x + dx, y + dy)) dot(e, px + u, py + v, w, h);
         for (let i = 0; i < 3; i++) dot(e, px + 2 + Math.floor(rnd(x, y, 30 + i) * 11), py + 2 + Math.floor(rnd(x, y, 40 + i) * 11), 2, 1);
       }
+      // Trộn màu ở ranh giới hai vùng cho khỏi thấy ô vuông.
+      const here = region(x, y);
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        const X = Math.min(W - 1, Math.max(0, x + dx)), Y = Math.min(H - 1, Math.max(0, y + dy)), o = region(X, Y);
+        if (o === here || water(X, Y) || road(x, y) !== road(X, Y)) continue;
+        for (let i = 0; i < 26; i++) {
+          const u = Math.floor(rnd(x + dx * 50, y + dy * 50, 50 + i) * 14), v = Math.floor(rnd(x + dx * 50, y + dy * 50, 90 + i) ** 2 * 8);
+          dot(road(x, y) ? BIOMES[o].road : BIOMES[o].a, px + (dx ? (dx < 0 ? v : 14 - v) : u), py + (dy ? (dy < 0 ? v : 14 - v) : u), 2, 2);
+        }
+      }
+      if (here === 0 && !road(x, y) && rnd(x, y, 7) < .3) { const u = 3 + Math.floor(rnd(x, y, 8) * 8), v = 4 + Math.floor(rnd(x, y, 9) * 8), c = rnd(x, y, 11) < .5 ? '#ff8fa3' : '#ffe27a'; dot(c, px + u - 1, py + v, 3, 1); dot(c, px + u, py + v - 1, 1, 3); dot('#fff', px + u, py + v, 1, 1); }
     }
     return ground;
   }
@@ -86,6 +102,29 @@ globalThis.World = (() => {
     if (state === 'locked') { r('#2a2740', 14, 14, 20, 34); for (let k = 0; k < 4; k++) r('#5a6172', 16 + k * 5, 14, 2, 34); r('#ffcf4a', 21, 26, 6, 6); r('#17131f', 23, 28, 2, 3); }
     else { r(b.sky[0], 14, 14, 20, 34); const k = calm() ? 0 : Math.floor(t / 250) % 3; for (let q = 0; q < 5; q++) r(b.sky[1], 15 + (q * 7 + k * 3) % 17, 16 + q * 6, 3, 2); }
     if (state === 'won') { r('#ffcf4a', 4, 12, 6, 14); r('#ffcf4a', 38, 12, 6, 14); r('#c9302f', 5, 13, 4, 10); r('#c9302f', 39, 13, 4, 10); }
+  }
+  const big = cv => Math.max(3, Math.round(Math.max(cv.clientWidth / 480, cv.clientHeight / 300))); // cỡ một pixel
+  // Hạt bay trong không khí theo từng vùng: [màu, hướng ngang, hướng dọc, nhấp nháy]
+  const AIR = [['#fff6c9', 8, 3, 0], ['#a9f7d0', 4, -5, 1], ['#b99be8', 3, 6, 0], ['#fff0c8', 5, 4, 0], ['#c9c4a8', 9, 5, 0], ['#ffe9b8', 16, 2, 0], ['#d8ff7a', 5, -4, 1], ['#ffffff', 14, 2, 0], ['#ffffff', 6, 15, 0], ['#8ff3ff', 2, -7, 1]];
+  function drawAir(g, w, h, i, t) {
+    if (calm()) return;
+    const [c, vx, vy, blink] = AIR[i];
+    g.fillStyle = c;
+    for (let k = 0; k < 34; k++) {
+      const sp = .6 + rnd(k, 3) * .9, x = (((rnd(k, 1) * w + t * vx * sp + Math.sin(t + k) * 6) % w) + w) % w, y = (((rnd(k, 2) * h + t * vy * sp) % h) + h) % h;
+      g.globalAlpha = blink ? Math.max(0, Math.sin(t * 2 + k * 1.7)) * .9 : .55;
+      g.fillRect(Math.round(x), Math.round(y), k % 4 ? 1 : 2, k % 4 ? 1 : 2);
+    }
+    g.globalAlpha = 1;
+  }
+  let miniBase = null;
+  function mini(cv, pos, gates) {
+    const g = cv.getContext('2d'), dot = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    if (!miniBase) { miniBase = document.createElement('canvas'); miniBase.width = W * 2; miniBase.height = H * 2; const m = miniBase.getContext('2d'); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const b = BIOMES[region(x, y)]; m.fillStyle = water(x, y) ? '#2f86c0' : road(x, y) ? b.road : b.a; m.fillRect(x * 2, y * 2, 2, 2); } }
+    g.drawImage(miniBase, 0, 0);
+    SITES.forEach((s, i) => { dot('#0a0f1e', s.x * 2 - 2, s.y * 2 - 5, 6, 6); dot({ locked: '#8f98a8', open: '#ff5a5f', won: '#ffcf4a' }[gates[i]], s.x * 2 - 1, s.y * 2 - 4, 4, 4); });
+    NPCS.forEach(n => dot('#8ff3ff', n.x * 2, n.y * 2, 2, 2));
+    dot('#0a0f1e', pos.x * 2 - 1, pos.y * 2 - 1, 4, 4); dot('#fff', pos.x * 2, pos.y * 2, 2, 2);
   }
   // opt: start, gate(i) -> 'locked' | 'open' | 'won', bug(i, j) -> số sao hoặc null, onNear(near), onStep(pos), onEnter(near)
   function mount(cv, opt) {
@@ -100,17 +139,19 @@ globalThis.World = (() => {
     }
     function frame(now) {
       if (!cv.isConnected) return;
-      const dt = Math.min(100, now - last); last = now;
+      const dt = Math.min(100, now - last), scene = opt.scene(); last = now;
+      if (scene === 'battle') return requestAnimationFrame(frame);
       if (moved < 1) { moved = Math.min(1, moved + dt / STEP); if (moved === 1) tell(); }
-      if (moved === 1) {
+      if (moved === 1 && scene === 'world') {
         if (held) { way = []; want = null; begin({ x: pos.x + held[0], y: pos.y + held[1] }); }
         else if (way.length) begin(way.shift());
         else if (want) { const n = near(pos); want = null; if (n) opt.onEnter(n); }
       }
-      const px = cv.clientWidth < 600 ? 2 : 3, cover = opt.cover() / px;
+      const px = big(cv), cover = scene === 'title' ? 0 : opt.cover() / px;
       pad = pad === null || calm() ? cover : pad + (cover - pad) * .15;
       const g = fit(cv, px), hx = (from.x + (pos.x - from.x) * moved) * T, hy = (from.y + (pos.y - from.y) * moved) * T;
-      const cx = Math.round(Math.max(0, Math.min(W * T - cv.width, hx + 8 - cv.width / 2))), cy = Math.round(Math.max(0, Math.min(H * T - cv.height + pad, hy + 8 - (cv.height - pad) / 2)));
+      const tour = scene === 'title' && !calm() ? Math.sin(now / 14000) * W * T * .3 : 0; // màn hình tiêu đề: máy quay lướt qua thế giới
+      const cx = Math.round(Math.max(0, Math.min(W * T - cv.width, tour ? W * T / 2 + tour - cv.width / 2 : hx + 8 - cv.width / 2))), cy = Math.round(Math.max(0, Math.min(H * T - cv.height + pad, hy + 8 - (cv.height - pad) / 2)));
       cv.cam = { x: cx, y: cy };
       g.setTransform(1, 0, 0, 1, -cx, -cy);
       g.drawImage(drawGround(), 0, 0);
@@ -133,10 +174,16 @@ globalThis.World = (() => {
           else list.push([b.y * T, () => { for (let k = 0; k < 3; k++) { g.fillStyle = '#17131f'; g.fillRect(b.x * T + k * 6 - 1, b.y * T + 6, 5, 5); g.fillStyle = k < n ? '#ffcf4a' : '#6a7284'; g.fillRect(b.x * T + k * 6, b.y * T + 7, 3, 3); } }]);
         });
       });
+      NPCS.forEach((n, i) => {
+        put(Sprites.canvas(n.id), n.x * T, n.y * T, 1, bob(i * 2, .6));
+        if (opt.mark(n.id) && Math.abs(pos.x - n.x) + Math.abs(pos.y - n.y) > 1) list.push([n.y * T + 1, () => { const u = n.x * T + 5, v = n.y * T - 13 + bob(0, 1.5); g.fillStyle = '#17131f'; g.fillRect(u - 1, v - 1, 7, 12); g.fillStyle = '#ffcf4a'; g.fillRect(u + 1, v + 1, 3, 5); g.fillRect(u + 1, v + 7, 3, 2); }]);
+      });
       const walking = moved < 1, f = walking ? 1 + Math.floor(now / 130) % 2 : 0;
       put(Sprites.canvas(`hero-${face}${f}`), hx, hy, 1, 0, face === 'side' && left);
       list.sort((a, b) => a[0] - b[0]).forEach(x => x[1]());
       if (way.length) { const e = way[way.length - 1]; g.strokeStyle = '#fff'; g.strokeRect(e.x * T + 2.5, e.y * T + 2.5, 11, 11); }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      drawAir(g, cv.width, cv.height, tour ? Math.floor(now / 6000) % 10 : region(pos.x, pos.y), now / 1000);
       requestAnimationFrame(frame);
     }
     function goTo(p, enter) { const w = path(pos, p); if (!w) return false; way = w; want = enter || null; return true; }
@@ -145,6 +192,8 @@ globalThis.World = (() => {
       const x = Math.floor(((e.clientX - r.left) * cv.width / r.width + c.x) / T), y = Math.floor(((e.clientY - r.top) * cv.height / r.height + c.y) / T);
       const i = SITES.findIndex(s => Math.abs(x - s.x) <= 1 && y <= s.y && y >= s.y - 3);
       if (i >= 0) return goTo(front(i), true);
+      const n = NPCS.find(n => Math.abs(x - n.x) <= 1 && y <= n.y && y >= n.y - 1);
+      if (n) return goTo({ x: n.x, y: n.y - 1 }, true);
       const b = BUGS.flat().find(b => Math.max(Math.abs(x - b.x), Math.abs(y - b.y)) <= 1);
       goTo(b || { x, y }, !!b);
     });
@@ -158,7 +207,7 @@ globalThis.World = (() => {
     let done = false;
     (function frame(now) {
       if (!cv.isConnected || done) return;
-      const still = calm(), g = fit(cv, cv.clientHeight < 240 ? 2 : 3), w = cv.width, h = cv.height, t = still ? 9 : Math.max(0, (now - t0) / 1000), hor = Math.round(h * .5);
+      const still = calm(), g = fit(cv, Math.max(2, Math.min(6, Math.round(Math.min(cv.clientWidth / 200, cv.clientHeight / 165))))), w = cv.width, h = cv.height, t = still ? 9 : Math.max(0, (now - t0) / 1000), hor = Math.round(h * .5);
       g.setTransform(1, 0, 0, 1, 0, 0);
       if (fx === 'hero-hit' && t < .45 && t > .2) g.translate(Math.round(Math.sin(now / 18) * 3), 0);
       const box = (c, x, y, u, v) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(u), Math.round(v)); };
@@ -178,7 +227,7 @@ globalThis.World = (() => {
       if (hit && t > .15 && t < .45) { const q = (t - .15) / .3; for (let k = 0; k < 12; k++) if (k / 12 < q) box(k % 3 ? '#fff' : '#ffcf4a', fxx - 22 + k * 4, fy - 44 + k * 4, 5, 3); }
       if (fx === 'heal' && t < 1) for (let k = 0; k < 6; k++) { const x = mx - 20 + k * 8, y = my - 20 - t * 30 - (k % 3) * 6; box('#7dff9b', x, y, 5, 1); box('#7dff9b', x + 2, y - 2, 1, 5); }
       if (text && (t < 1.3 || still)) {
-        g.font = '24px VT323, monospace'; g.textAlign = 'center'; const x = hit ? fxx : mx, y = (hit ? fy - 42 : my - 54) - (still ? 0 : Math.min(1, t * 2) * 8);
+        g.font = '24px VT323, monospace'; g.textAlign = 'center'; const x = hit ? fxx : mx + 34, y = (hit ? fy - 42 : my - 54) - (still ? 0 : Math.min(1, t * 2) * 8);
         g.fillStyle = '#17131f'; for (const [u, v] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.fillText(text, x + u, y + v);
         g.fillStyle = hit ? '#ffcf4a' : fx === 'heal' ? '#7dff9b' : '#ff7b7b'; g.fillText(text, x, y);
       }
@@ -186,5 +235,5 @@ globalThis.World = (() => {
       requestAnimationFrame(frame);
     })(t0);
   }
-  return { W, H, SITES, BUGS, BIOMES, solid, thing, region, path, near, front, mount, arena };
+  return { W, H, SITES, BUGS, NPCS, BIOMES, mini, solid, thing, region, path, near, front, mount, arena };
 })();
