@@ -23,5 +23,11 @@ globalThis.PLAN = [
  {id:'w7-game', k:'Trong game của bạn', x:'Thêm nút gợi ý nước đi.', c:'Xong khi: gợi ý luôn là nước đi hợp lệ, và báo rõ khi không còn nước nào.'}]},
 {n:'Mobile và phát hành', topics:['mob'], tasks:[
  {id:'w8-work', k:'Ở công ty', x:'Xem log của game trên máy Android thật bằng adb logcat.'},
- {id:'w8-game', k:'Trong game của bạn', x:'Hoàn thiện bản mobile.', c:'Xong khi: nút không bị tai thỏ che, vuốt tắt app giữa ván rồi mở lại vẫn còn tiến độ.'}]}
+ {id:'w8-game', k:'Trong game của bạn', x:'Hoàn thiện bản mobile.', c:'Xong khi: nút không bị tai thỏ che, vuốt tắt app giữa ván rồi mở lại vẫn còn tiến độ.'}]},
+{n:'Thiết kế hệ thống', topics:['sys','pat'], tasks:[
+ {id:'w9-work', k:'Ở công ty', x:'Chọn một hệ thống đang có, chỉ ra đâu là Config, State, Logic và View của nó.'},
+ {id:'w9-game', k:'Trong game của bạn', x:'Hệ thống nhiệm vụ hằng ngày.', c:'Xong khi: thêm nhiệm vụ mới chỉ cần sửa config, tắt app lúc đang nhận quà không mất quà và không nhận được hai lần.'}]},
+{n:'Làm việc với AI', topics:['rev'], tasks:[
+ {id:'w10-work', k:'Ở công ty', x:'Hỏi rõ quy định dùng AI với code của công ty, rồi tự lập danh sách kiểm khi review.'},
+ {id:'w10-game', k:'Trong game của bạn', x:'Nhờ AI viết một tính năng nhỏ, rồi tự review.', c:'Xong khi: giải thích được từng dòng, và tìm được ít nhất một trường hợp AI chưa xử lý hoặc chứng minh là đã đủ.'}]}
 ];

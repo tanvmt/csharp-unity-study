@@ -1,6 +1,6 @@
 # Ôn tập C# và Unity
 
-Trang web học C# và Unity: hơn 180 câu hỏi có giải thích, lý thuyết kèm ví dụ code, lịch ôn lặp lại ngắt quãng, lộ trình 8 tuần kèm bài thực hành, ghi chú và sổ tay. Không cần cài đặt hay build.
+Trang web học C# và Unity: hơn 230 câu hỏi có giải thích, lý thuyết kèm ví dụ code, lịch ôn lặp lại ngắt quãng, lộ trình 10 tuần kèm bài thực hành, ghi chú và sổ tay. Không cần cài đặt hay build.
 
 ## Dùng thử
 
