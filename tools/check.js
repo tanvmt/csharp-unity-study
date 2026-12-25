@@ -11,6 +11,7 @@ for (const q of QS) {
   if (!q.o === !q.a) err.push(`${q.id}: phải có đúng một trong hai: o (gõ đáp án) hoặc a (trắc nghiệm)`);
   if (q.a && (q.a.length !== 4 || new Set(q.a).size !== 4)) err.push(`${q.id}: cần 4 lựa chọn khác nhau`);
 }
+for (const t of TOPICS) for (const x of t.ex || []) if (!x.n || !x.good || !x.e) err.push(`${t.id}: ví dụ thiếu n, good hoặc e`);
 for (const w of PLAN) for (const t of w.topics) if (!TOPICS.some(x => x.id === t)) err.push(`plan.js: không có chủ đề ${t}`);
 for (const t of TOPICS) if (!PLAN.some(w => w.topics.includes(t.id))) err.push(`plan.js: chủ đề ${t.id} chưa nằm trong tuần nào`);
 console.log(err.length ? err.join('\n') : `OK: ${TOPICS.length} chủ đề, ${QS.length} câu, ${tasks.length} việc thực hành`);

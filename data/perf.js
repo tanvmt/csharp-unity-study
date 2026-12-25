@@ -3,7 +3,15 @@ TOPIC({id:'perf', n:'UI và tối ưu', th:[
  'Tắt `Raycast Target` ở ảnh và chữ không cần bấm để giảm việc kiểm tra input.',
  'Lực và Rigidbody xử lý ở `FixedUpdate`. Input dạng bấm một lần đọc ở `Update`, vì `FixedUpdate` có thể bỏ lỡ frame đó.',
  'Object sinh và huỷ liên tục (đạn, hiệu ứng) nên dùng pool. Nhớ reset trạng thái khi lấy ra dùng lại.',
- 'Đo bằng Profiler trước khi tối ưu, và đo trên máy thật.'],
+ 'Đo bằng Profiler trước khi tối ưu, và đo trên máy thật.',
+ '`Frame Debugger` cho xem từng lệnh vẽ của một frame và lý do không gộp được batch.',
+ 'Texture không nén RGBA32 tốn 4 byte mỗi pixel: 2048 × 2048 là 16 MB. Trên mobile nên dùng ASTC.',
+ '`Animator` trên UI làm Canvas dựng lại liên tục kể cả khi giá trị không đổi. Hiệu ứng ngắn nên dùng tween.'],
+ex:[
+{n:'Ẩn popup bằng CanvasGroup', bad:R`group.alpha = 0f; // vẫn chặn bấm`, good:R`group.alpha = 0f;
+group.interactable = false;
+group.blocksRaycasts = false;`, e:'Popup ẩn lâu thì nên tắt hẳn component Canvas hoặc `SetActive(false)` để không tốn chi phí vẽ.'}
+],
 qs:[
 {id:'p1',q:'Một text đếm giờ nằm chung Canvas lớn, đổi liên tục. Xử lý thế nào?',a:['Đặt text trong sub-canvas riêng, chỉ đổi khi số giây đổi','Tăng Sorting Order của Canvas','Chuyển code sang LateUpdate','Tắt rồi bật lại Canvas mỗi giây'],e:'Sub-canvas cô lập việc dựng lại mesh, nên phần UI còn lại không phải làm lại.'},
 {id:'p2',q:'Đọc Input.GetKeyDown trong FixedUpdate có vấn đề gì?',a:['Có thể bỏ lỡ hoặc nhận trùng lần bấm','Không vấn đề gì','Lỗi biên dịch','Input bị chậm đúng 1 giây'],e:'`GetKeyDown` chỉ đúng trong một frame, còn `FixedUpdate` có thể chạy 0, 1 hoặc nhiều lần trong frame đó. Đọc input ở `Update`, lưu lại, rồi áp lực ở `FixedUpdate`.'},
@@ -14,5 +22,8 @@ qs:[
 {id:'p7',q:'CanvasGroup.alpha = 0 thì popup còn chặn bấm không?',a:['Còn, phải tắt blocksRaycasts','Không, alpha 0 là tự tắt','Chỉ chặn ở Editor','Chỉ chặn trên iOS'],e:'Trong suốt không có nghĩa là không nhận bấm. Lỗi hay gặp: popup vô hình phủ màn hình làm mọi nút bên dưới "liệt".'},
 {id:'p8',q:'Overdraw là gì?',a:['Một pixel bị vẽ nhiều lần do các lớp chồng nhau','Vẽ các vật ngoài màn hình','Gọi Update quá nhiều lần','Texture có độ phân giải quá cao'],e:'Nhiều ảnh trong suốt chồng nhau (panel, hiệu ứng, particle) rất tốn GPU trên mobile. Giảm số lớp phủ toàn màn hình.'},
 {id:'p9',q:'Danh sách 1000 dòng trong ScrollRect bị giật. Cách tốt nhất?',a:['Chỉ tạo đủ dòng đang thấy và tái sử dụng khi cuộn','Dùng Layout Group lồng nhau','Tăng Scroll Sensitivity','Tạo cả 1000 dòng trong Awake'],e:'Gọi là danh sách ảo hoá, hay recycling scroll view. Nó giảm cả thời gian tạo, bộ nhớ và chi phí dựng lại Canvas.'},
-{id:'p10',q:'Game đạt 60 FPS thì mỗi frame có bao nhiêu mili giây? (làm tròn số nguyên gần nhất)',o:'17',e:'1000 / 60 là khoảng 16.67 ms. Toàn bộ code, physics và render của một frame phải xong trong khoảng đó.'}
+{id:'p10',q:'Game đạt 60 FPS thì mỗi frame có bao nhiêu mili giây? (làm tròn số nguyên gần nhất)',o:'17',e:'1000 / 60 là khoảng 16.67 ms. Toàn bộ code, physics và render của một frame phải xong trong khoảng đó.'},
+{id:'p11',q:'Ảnh 1024 × 1024, RGBA32, không nén, không mipmap. Tốn bao nhiêu MB bộ nhớ? (gõ một số)',o:'4',e:'1024 × 1024 × 4 byte = 4 MB. Kích thước file PNG trên ổ đĩa không nói lên bộ nhớ lúc chạy.'},
+{id:'p12',q:'Muốn biết vì sao hai icon không được vẽ chung một lần, mở công cụ nào?',a:['Frame Debugger, xem từng lệnh vẽ','Console, lọc các dòng cảnh báo','Animator, xem các trạng thái','Package Manager, xem phiên bản'],e:'Frame Debugger cho biết lý do ngắt batch: khác texture, khác material, hoặc có phần tử khác chen giữa.'},
+{id:'p13',q:'Vì sao nên hạn chế lồng nhiều Layout Group và Content Size Fitter?',a:['Một thay đổi nhỏ có thể kéo theo tính lại nhiều tầng','Chúng làm texture của mọi ảnh con bị nhân đôi','Chúng chỉ chạy đúng trên màn hình tỉ lệ 16:9','Chúng khiến mọi nút con không nhận được bấm'],e:'Danh sách ít thay đổi có thể tắt Layout Group sau khi xếp xong, hoặc tự tính vị trí.'}
 ]});

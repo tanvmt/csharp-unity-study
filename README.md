@@ -1,6 +1,6 @@
 # Ôn tập C# và Unity
 
-Trang web học C# và Unity: 130 câu hỏi có giải thích, lịch ôn lặp lại ngắt quãng, lộ trình 6 tuần kèm bài thực hành, ghi chú và sổ tay. Không cần cài đặt hay build.
+Trang web học C# và Unity: hơn 180 câu hỏi có giải thích, lý thuyết kèm ví dụ code, lịch ôn lặp lại ngắt quãng, lộ trình 8 tuần kèm bài thực hành, ghi chú và sổ tay. Không cần cài đặt hay build.
 
 ## Dùng thử
 
@@ -31,6 +31,7 @@ Mỗi chủ đề là một file trong `data/`. Thêm một mục vào `qs`:
 ```
 
 - `id` không được trùng, và **không đổi `id` của câu đã có** vì tiến độ lưu theo `id`.
+- Ví dụ code trong lý thuyết nằm ở `ex`: `{n:'Tên', bad:R`...`, good:R`...`, e:'Giải thích'}`, `bad` có thể bỏ.
 - `strict:true` nếu đáp án phân biệt chữ hoa và chữ thường.
 - Chủ đề mới: tạo file trong `data/`, thêm thẻ `<script>` vào `index.html` và tên chủ đề vào `data/plan.js`.
 

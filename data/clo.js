@@ -3,7 +3,17 @@ TOPIC({id:'clo', n:'Lambda và closure', th:[
  'Lambda giữ **chính biến** bên ngoài, không giữ giá trị lúc được tạo. Khi chạy nó mới mở biến ra đọc.',
  'Vòng `for` chỉ có một biến `i` dùng chung. Khai báo `int copy = i;` **trong thân** vòng lặp thì mỗi vòng có một biến riêng.',
  'Biến của `foreach` là biến mới ở mỗi vòng (từ C# 5), nên không bị lỗi này.',
- 'Lambda dùng biến cục bộ bên ngoài sẽ sinh GC allocation, vì C# phải tạo object giữ biến đó.'],
+ 'Lambda dùng biến cục bộ bên ngoài sẽ sinh GC allocation, vì C# phải tạo object giữ biến đó.',
+ 'Lambda dùng field hoặc hàm của class thì giữ luôn cả `this`. Nơi giữ lambda còn sống thì object đó chưa được dọn.',
+ 'Lambda không dùng gì bên ngoài được C# cache lại, nên không cấp phát mỗi lần chạy.'],
+ex:[
+{n:'Gắn nút trong vòng lặp', bad:R`for (int i = 0; i < buttons.Length; i++)
+    buttons[i].onClick.AddListener(() => Select(i));`, good:R`for (int i = 0; i < buttons.Length; i++)
+{
+    int index = i;
+    buttons[i].onClick.AddListener(() => Select(index));
+}`, e:'Mỗi nút giữ một biến `index` riêng. Nếu danh sách nút được dựng lại, nhớ gọi `RemoveAllListeners()` trước khi gắn.'}
+],
 qs:[
 {id:'c1',q:'In ra gì? (gõ các số cách nhau bằng dấu cách)',c:R`var actions = new List<Action>();
 for (int i = 0; i < 3; i++)
@@ -56,5 +66,19 @@ Console.WriteLine(sum);`,o:'9',e:'Cả 3 lambda đọc cùng một `i`, lúc nà
 // A
 list.RemoveAll(x => x > min);
 // B
-list.RemoveAll(x => x > 5);`,a:['B','A','Cả hai','Không cái nào'],e:'A dùng biến cục bộ `min` nên mỗi lần chạy phải tạo object giữ biến và delegate mới. B không cần gì từ bên ngoài nên được cache.'}
+list.RemoveAll(x => x > 5);`,a:['B','A','Cả hai','Không cái nào'],e:'A dùng biến cục bộ `min` nên mỗi lần chạy phải tạo object giữ biến và delegate mới. B không cần gì từ bên ngoài nên được cache.'},
+{id:'c10',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`string name = "A";
+Action first = () => Console.WriteLine(name);
+name = "B";
+Action second = () => Console.WriteLine(name);
+first();
+second();`,o:'B B',e:'Hai lambda cùng giữ một biến `name`. Lúc chạy, biến đó đã là B.'},
+{id:'c11',q:'Đoạn này in ra gì?',c:R`Func<int, int> addOne = x => x + 1;
+Func<int, int> twice = x => x * 2;
+Console.WriteLine(twice(addOne(3)));`,o:'8',e:'`addOne(3)` ra 4, rồi `twice(4)` ra 8. `Func<int, int>` nghĩa là nhận một `int`, trả về một `int`.'},
+{id:'c12',q:'Popup đã đóng nhưng vẫn nằm trong bộ nhớ. Vì sao?',c:R`class Popup : MonoBehaviour
+{
+    int _score;
+    void OnEnable() { Shop.OnBuy += () => _score++; } // OnBuy là static
+}`,a:['Lambda dùng _score nên giữ cả popup trong event static','Biến _score kiểu int không bao giờ được GC dọn khỏi heap','MonoBehaviour luôn nằm trong bộ nhớ cho tới khi tắt game','Event static tự tạo thêm một bản sao của popup mỗi lần gọi'],e:'Dùng `_score` nghĩa là dùng `this._score`. Event static giữ lambda, lambda giữ popup. Lambda viết trực tiếp lại không gỡ được, nên hãy dùng hàm có tên.'}
 ]});

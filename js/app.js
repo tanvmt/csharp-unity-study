@@ -100,11 +100,12 @@ function viewTopic(t) {
   const c = count(t.qs);
   $('view').innerHTML = `<p class="meta"><a href="#chu-de">Chủ đề</a>, đã học ${c.seen}/${c.n}, nhớ chắc ${c.solid}</p><h2>${esc(t.n)}</h2>
   <div class="row"><button class="main" data-run="topic" data-id="${t.id}">Làm ${c.n} câu</button></div>
-  <div class="theory"><ul>${t.th.map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>`;
+  <div class="theory"><ul>${t.th.map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>
+  ${(t.ex || []).map(x => `<h3>${esc(x.n)}</h3>${x.bad ? `<p class="meta">Dễ sai</p><pre tabindex="0">${paint(x.bad)}</pre>` : ''}<p class="meta">Nên viết</p><pre tabindex="0">${paint(x.good)}</pre><p>${rich(x.e)}</p>`).join('')}`;
 }
 
 function viewPlan() {
-  $('view').innerHTML = '<h2>Lộ trình 6 tuần</h2>' + PLAN.map((w, i) => {
+  $('view').innerHTML = `<h2>Lộ trình ${PLAN.length} tuần</h2>` + PLAN.map((w, i) => {
     const c = count(QS.filter(q => w.topics.includes(q.t)));
     return `<section class="week"><h3>Tuần ${i + 1}: ${esc(w.n)}</h3><p>Ôn ${w.topics.map(id => `<a href="#chu-de-${id}">${esc(topicOf(id).n)}</a>`).join(', ')}. Đã học ${c.seen}/${c.n} câu.</p>`
       + w.tasks.map(t => `<label class="task"><input type="checkbox" id="task-${t.id}" data-task="${t.id}" ${S.tasks[t.id]?.on ? 'checked' : ''}><span>${esc(t.k)}: ${esc(t.x)}${t.c ? `<small>${esc(t.c)}</small>` : ''}</span></label>`).join('') + '</section>';

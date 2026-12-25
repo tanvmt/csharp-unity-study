@@ -1,4 +1,4 @@
-// Lộ trình 6 tuần. Đừng đổi id của việc đã có, vì tiến độ lưu theo id.
+// Lộ trình theo tuần. Đừng đổi id của việc đã có, vì tiến độ lưu theo id.
 globalThis.PLAN = [
 {n:'Dữ liệu và hàm', topics:['ref','clo'], tasks:[
  {id:'w1-work', k:'Ở công ty', x:'Tìm các chỗ AddListener(() => ...) trong vòng lặp và giải thích vì sao đúng hoặc sai.'},
@@ -17,5 +17,11 @@ globalThis.PLAN = [
  {id:'w5-game', k:'Trong game của bạn', x:'Object pool cho hiệu ứng, đo trước và sau.', c:'Xong khi: ghi lại được GC Alloc mỗi frame ở hai bản, đo trên cùng một thao tác.'}]},
 {n:'Physics, kiến trúc, toán', topics:['phys','arch','math'], tasks:[
  {id:'w6-work', k:'Ở công ty', x:'Đọc một hệ thống chưa từng đụng tới và vẽ lại sơ đồ các class chính.'},
- {id:'w6-game', k:'Trong game của bạn', x:'Hoàn thiện 10 màn và build ra máy thật.', c:'Xong khi: một người khác chơi được từ đầu tới cuối mà bạn không phải giải thích.'}]}
+ {id:'w6-game', k:'Trong game của bạn', x:'Hoàn thiện 10 màn và build ra máy thật.', c:'Xong khi: một người khác chơi được từ đầu tới cuối mà bạn không phải giải thích.'}]},
+{n:'Thuật toán và debug', topics:['algo','dbg'], tasks:[
+ {id:'w7-work', k:'Ở công ty', x:'Với bug tiếp theo, viết ra 3 giả thuyết và cách kiểm từng cái trước khi sửa.'},
+ {id:'w7-game', k:'Trong game của bạn', x:'Thêm nút gợi ý nước đi.', c:'Xong khi: gợi ý luôn là nước đi hợp lệ, và báo rõ khi không còn nước nào.'}]},
+{n:'Mobile và phát hành', topics:['mob'], tasks:[
+ {id:'w8-work', k:'Ở công ty', x:'Xem log của game trên máy Android thật bằng adb logcat.'},
+ {id:'w8-game', k:'Trong game của bạn', x:'Hoàn thiện bản mobile.', c:'Xong khi: nút không bị tai thỏ che, vuốt tắt app giữa ván rồi mở lại vẫn còn tiến độ.'}]}
 ];

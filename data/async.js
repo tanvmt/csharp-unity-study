@@ -2,7 +2,28 @@ TOPIC({id:'async', n:'Coroutine và async', th:[
  'Coroutine vẫn chạy khi `enabled = false`, nhưng dừng hẳn khi `SetActive(false)` hoặc `Destroy`. Bật lại object thì nó **không** chạy tiếp.',
  '`async/await` thường không gắn với vòng đời object: object bị destroy rồi code vẫn chạy tiếp. Truyền `destroyCancellationToken` (Unity 2022.2+) để huỷ.',
  '`WaitForSeconds` phụ thuộc `Time.timeScale`. Khi pause bằng `timeScale = 0`, dùng `WaitForSecondsRealtime`.',
- 'Tránh `async void` trừ khi là hàm xử lý sự kiện: nơi gọi không `await` được và không bắt được exception.'],
+ 'Tránh `async void` trừ khi là hàm xử lý sự kiện: nơi gọi không `await` được và không bắt được exception.',
+ '`yield return StartCoroutine(B())` chờ B xong rồi mới chạy tiếp. Gọi `StartCoroutine(B())` không có `yield` thì hai bên chạy song song.',
+ 'Sau mỗi `await`, thế giới có thể đã đổi: object bị destroy, popup đã đóng, dữ liệu đã khác. Kiểm tra lại trước khi dùng.',
+ '`Task.WhenAll` chờ nhiều việc cùng lúc, nhanh hơn chờ lần lượt khi các việc không phụ thuộc nhau.'],
+ex:[
+{n:'Nút mua bị bấm hai lần', bad:R`async void OnClickBuy()
+{
+    await shop.BuyAsync();
+    ShowReward();
+}`, good:R`async void OnClickBuy()
+{
+    if (_busy) return;
+    _busy = true;
+    try
+    {
+        await shop.BuyAsync();
+        if (this != null) ShowReward();
+    }
+    catch (Exception e) { Debug.LogException(e); }
+    finally { _busy = false; }
+}`, e:'Khoá trước `await`, mở trong `finally` để lỗi mạng không làm nút kẹt vĩnh viễn. `this != null` kiểm tra popup còn tồn tại không.'}
+],
 qs:[
 {id:'a1',q:'Coroutine đang chạy thì enabled = false. Chuyện gì xảy ra?',a:['Coroutine vẫn chạy tiếp','Dừng hẳn','Tạm dừng, bật lại thì chạy tiếp','Chạy lại từ đầu'],e:'`enabled = false` chỉ ngừng `Update` và các hàm tương tự của script đó.'},
 {id:'a2',q:'Coroutine đang chạy thì SetActive(false), sau đó SetActive(true). Chuyện gì xảy ra?',a:['Dừng hẳn, phải StartCoroutine lại','Chạy tiếp từ chỗ dừng','Vẫn chạy ngầm suốt lúc tắt','Tự chạy lại từ đầu'],e:'Lỗi hay gặp: popup bị tắt giữa animation, bật lại thì kẹt ở trạng thái dở dang. Nên reset trạng thái trong `OnEnable`.'},
@@ -40,5 +61,35 @@ await t;`,o:'1 2 3',e:'Hàm async chạy bình thường cho tới `await` đầ
 {
     transform.position = Vector3.zero;
 });`,a:['Gọi API Unity ngoài main thread sẽ báo lỗi','Task.Run không dùng được trong Unity','position không gán được trong lambda','Thiếu StartCoroutine'],e:'`Task.Run` chạy ở thread khác, còn hầu hết API của Unity chỉ dùng được ở main thread. Tính toán nặng để trong `Task.Run`, gán vào object thì làm sau `await`.'},
-{id:'a10',q:'yield return null nghĩa là gì?',a:['Chờ tới frame sau','Kết thúc coroutine','Chờ 1 giây','Chờ tới FixedUpdate kế tiếp'],e:'Kết thúc hẳn là `yield break`. Chờ bước physics là `WaitForFixedUpdate`.'}
+{id:'a10',q:'yield return null nghĩa là gì?',a:['Chờ tới frame sau','Kết thúc coroutine','Chờ 1 giây','Chờ tới FixedUpdate kế tiếp'],e:'Kết thúc hẳn là `yield break`. Chờ bước physics là `WaitForFixedUpdate`.'},
+{id:'a11',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`async Task Run(string name, int ms)
+{
+    Console.WriteLine(name + "1");
+    await Task.Delay(ms);
+    Console.WriteLine(name + "2");
+}
+
+await Task.WhenAll(Run("A", 500), Run("B", 50));`,o:'A1 B1 B2 A2',e:'Cả hai bắt đầu ngay, theo thứ tự gọi. B chờ ít hơn nên xong trước.'},
+{id:'a12',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`async Task Fail()
+{
+    await Task.Delay(10);
+    throw new Exception("lỗi");
+}
+
+try
+{
+    await Fail();
+    Console.WriteLine("X");
+}
+catch
+{
+    Console.WriteLine("Y");
+}
+Console.WriteLine("Z");`,o:'Y Z',e:'`await` đưa exception về đúng chỗ chờ nên `try/catch` bắt được. Nếu gọi `Fail()` mà không `await` thì lỗi bị bỏ lỡ.'},
+{id:'a13',q:'Dòng Log chạy khi nào?',c:R`IEnumerator Intro()
+{
+    yield return StartCoroutine(FadeIn()); // FadeIn mất 2 giây
+    Debug.Log("Xong");
+}`,a:['Sau khi FadeIn chạy xong, khoảng 2 giây','Ngay ở frame kế tiếp, FadeIn vẫn đang chạy','Ngay lập tức, trước cả khi FadeIn bắt đầu','Không bao giờ, vì coroutine không lồng được'],e:'`yield return` một coroutine là chờ nó kết thúc.'},
+{id:'a14',q:'Cờ _busy nên được đặt lại thành false ở đâu cho chắc chắn?',a:['Trong finally, để cả khi có lỗi nó vẫn được đặt lại','Ngay trước await, để nút không bị khoá quá lâu','Trong Update, mỗi frame đặt lại một lần cho chắc','Ở dòng cuối của try, sau khi mọi việc thành công'],e:'Đặt ở cuối `try` thì khi có exception dòng đó bị bỏ qua và nút kẹt mãi.'}
 ]});

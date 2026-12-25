@@ -3,7 +3,14 @@ TOPIC({id:'life', n:'Vòng đời và null của Unity', th:[
  'GameObject active nhưng component bị tắt: `Awake` vẫn chạy, `OnEnable` và `Start` thì chờ. GameObject inactive từ đầu: `Awake` cũng chưa chạy.',
  '`enabled` tắt một component. `SetActive` tắt cả GameObject lẫn các con.',
  '`Destroy` xoá phần engine ở cuối frame, còn phần C# vẫn tồn tại khi có biến giữ. Unity viết lại `==` để coi object đó là `null`.',
- '`?.` và `??` bỏ qua phần `==` viết lại đó. Với object của Unity hãy dùng `if (obj != null)`.'],
+ '`?.` và `??` bỏ qua phần `==` viết lại đó. Với object của Unity hãy dùng `if (obj != null)`.',
+ '`activeSelf` là công tắc của riêng object. `activeInHierarchy` mới cho biết nó thật sự đang bật, vì còn phụ thuộc các object cha.',
+ '`Destroy(this)` chỉ gỡ component. `Destroy(gameObject)` mới xoá cả object.',
+ '`GameObject.Find` không thấy object đang tắt và phải dò cả scene. Nên kéo tham chiếu qua `[SerializeField]`.'],
+ex:[
+{n:'Kiểm tra null với object của Unity', bad:R`target?.TakeDamage(5);`, good:R`if (target != null)
+    target.TakeDamage(5);`, e:'`?.` không biết object đã bị destroy. Với class C# thường thì `?.` vẫn dùng tốt.'}
+],
 qs:[
 {id:'l1',q:'Thứ tự đúng khi một object active được tạo ra?',a:['Awake, OnEnable, Start','OnEnable, Awake, Start','Awake, Start, OnEnable','Start, Awake, OnEnable'],e:'`Start` chạy ngay trước `Update` đầu tiên của component, sau `Awake` và `OnEnable`.'},
 {id:'l2',q:'GameObject bị inactive sẵn trong scene. Awake chạy khi nào?',a:['Khi GameObject được bật lần đầu','Ngay khi load scene','Không bao giờ','Mỗi lần được bật'],e:'Khác với component bị disable: khi cả GameObject inactive thì `Awake` cũng phải chờ. Vì vậy đừng để popup đang tắt tự khởi tạo dữ liệu mà nơi khác cần trong `Awake`.'},
@@ -17,5 +24,8 @@ b.Init(damage);`,a:['Awake và OnEnable, chưa có Start','Awake, OnEnable và S
 {id:'l8',q:'DontDestroyOnLoad gọi trên một object đang là con của object khác thì sao?',a:['Không có tác dụng, chỉ hợp lệ với object gốc','Giữ được cả object cha','Chỉ giữ object con như mong muốn','Game bị crash'],e:'Unity báo cảnh báo và object vẫn mất khi đổi scene. Gọi `transform.SetParent(null)` trước, hoặc đặt nó ở gốc scene.'},
 {id:'l9',q:'Camera bám theo nhân vật (di chuyển trong Update) nên đặt code ở đâu?',a:['LateUpdate','Awake','OnEnable','FixedUpdate'],e:'`LateUpdate` chạy sau mọi `Update`, nên camera luôn lấy vị trí mới nhất của nhân vật và không bị rung trễ một frame.'},
 {id:'l10',q:'Vì sao dòng này không nên dùng?',c:R`var rb = GetComponent<Rigidbody>() ?? gameObject.AddComponent<Rigidbody>();`,a:['?? bỏ qua phép == của Unity nên có thể giữ null giả','GetComponent luôn ném exception khi không thấy','AddComponent không dùng được lúc chạy','?? luôn chạy cả hai vế'],e:'Trong Editor, `GetComponent` có thể trả về object "null giả". Dùng `if (!TryGetComponent(out Rigidbody rb)) rb = gameObject.AddComponent<Rigidbody>();`.'},
-{id:'l11',q:'Khi Destroy một object đang active, thứ tự callback là gì?',a:['OnDisable rồi OnDestroy','OnDestroy rồi OnDisable','Chỉ có OnDestroy','Chỉ có OnDisable'],e:'Vì `OnDisable` cũng chạy khi destroy, gỡ event ở `OnDisable` là đủ cho cả hai trường hợp.'}
+{id:'l11',q:'Khi Destroy một object đang active, thứ tự callback là gì?',a:['OnDisable rồi OnDestroy','OnDestroy rồi OnDisable','Chỉ có OnDestroy','Chỉ có OnDisable'],e:'Vì `OnDisable` cũng chạy khi destroy, gỡ event ở `OnDisable` là đủ cho cả hai trường hợp.'},
+{id:'l12',q:'Trong script Bullet gọi Destroy(this). Kết quả là gì?',a:['Chỉ component Bullet bị gỡ, viên đạn vẫn còn trong scene','Viên đạn và mọi object con bị xoá khỏi scene','Viên đạn bị tắt đi nhưng vẫn còn trong scene','Unity báo lỗi vì không được tự xoá chính mình'],e:'`this` là component. Muốn xoá cả viên đạn thì `Destroy(gameObject)`.'},
+{id:'l13',q:'Object cha đang tắt, gọi child.SetActive(true). Lúc này thế nào?',a:['activeSelf là true nhưng activeInHierarchy là false','Cả activeSelf và activeInHierarchy đều là true','Object cha tự động được bật theo object con','Lời gọi bị bỏ qua, activeSelf vẫn là false'],e:'Object con chỉ hiện khi mọi object cha cũng bật. Bật cha lên là con hiện ngay, và lúc đó `OnEnable` mới chạy.'},
+{id:'l14',q:'GameObject.Find("Popup") trả về null dù Popup có trong scene. Khả năng cao nhất?',a:['Popup đang bị tắt nên Find không tìm thấy','Find chỉ tìm được object có gắn Rigidbody','Find chỉ hoạt động bên trong hàm FixedUpdate','Popup nằm trong Canvas nên không có tên'],e:'`Find` chỉ thấy object đang active. Kéo tham chiếu vào field `[SerializeField]` vừa chắc vừa nhanh hơn.'}
 ]});

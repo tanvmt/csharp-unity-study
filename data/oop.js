@@ -3,7 +3,26 @@ TOPIC({id:'oop', n:'OOP, interface, generic', th:[
  'Interface mô tả "làm được gì" (`IDamageable`), một class cài được nhiều interface. Abstract class là lớp cha có thể chứa sẵn field và code chung, mỗi class chỉ kế thừa được một.',
  'Ràng buộc generic `where T : Component` cho phép dùng các thành viên của `Component` trên `T`.',
  '`const` cố định lúc biên dịch. `readonly` chỉ gán được khi khai báo hoặc trong constructor, nhưng nội dung của object nó trỏ tới vẫn sửa được.',
- 'Ép kiểu bằng `(Boss)e` sai kiểu thì ném exception, còn `e as Boss` trả về `null`.'],
+ 'Ép kiểu bằng `(Boss)e` sai kiểu thì ném exception, còn `e as Boss` trả về `null`.',
+ 'Property `public int Hp { get; private set; }` cho bên ngoài đọc nhưng chỉ class đó được sửa. Lỗi về máu sẽ dễ tìm vì chỉ có một nơi thay đổi.',
+ 'Extension method là hàm static có `this` ở tham số đầu, giúp gọi như hàm có sẵn: `transform.ResetLocal()`.',
+ 'Ưu tiên ghép nhiều component nhỏ hơn là kế thừa nhiều tầng. Unity vốn được thiết kế theo cách ghép này.'],
+ex:[
+{n:'Kiểm soát nơi sửa dữ liệu', bad:R`public class Health
+{
+    public int Hp; // ai cũng sửa được
+}`, good:R`public class Health
+{
+    public int Hp { get; private set; } = 100;
+    public event Action<int> OnChanged;
+
+    public void TakeDamage(int dmg)
+    {
+        Hp = Math.Max(0, Hp - dmg);
+        OnChanged?.Invoke(Hp);
+    }
+}`, e:'Máu không thể âm, và UI luôn được báo, vì mọi thay đổi đều đi qua một hàm.'}
+],
 qs:[
 {id:'o1',q:'Đoạn này in ra gì?',c:R`class Enemy { public virtual string Name() => "Enemy"; }
 class Boss : Enemy { public override string Name() => "Boss"; }
@@ -49,5 +68,16 @@ Console.WriteLine((int)State.Die);`,o:'6',e:'Giá trị không ghi rõ bằng gi
     var x = Instantiate(prefab);
     x.gameObject.SetActive(true);
     return x;
-}`,a:['Cho phép dùng gameObject trên x','Tự thêm component T vào prefab','Bắt T phải là struct','Giúp hàm chạy bất đồng bộ'],e:'Không có ràng buộc thì compiler không biết `T` có `gameObject`. Nhờ generic, nơi gọi nhận đúng kiểu mà không cần ép.'}
+}`,a:['Cho phép dùng gameObject trên x','Tự thêm component T vào prefab','Bắt T phải là struct','Giúp hàm chạy bất đồng bộ'],e:'Không có ràng buộc thì compiler không biết `T` có `gameObject`. Nhờ generic, nơi gọi nhận đúng kiểu mà không cần ép.'},
+{id:'o10',q:'Đoạn này in ra gì?',c:R`class Weapon { public virtual int Damage() => 10; }
+class Crit : Weapon { public override int Damage() => base.Damage() * 2 + 1; }
+
+Weapon w = new Crit();
+Console.WriteLine(w.Damage());`,o:'21',e:'`override` được gọi theo kiểu thật, và `base.Damage()` gọi bản của lớp cha: 10 × 2 + 1.'},
+{id:'o11',q:'Đoạn này in ra gì?',c:R`class Pool<T> { public static int Count; }
+
+Pool<int>.Count = 5;
+Pool<string>.Count++;
+Console.WriteLine(Pool<string>.Count);`,o:'1',e:'Mỗi kiểu `T` tạo ra một class riêng với biến static riêng. `Pool<int>` và `Pool<string>` không dùng chung `Count`.'},
+{id:'o12',q:'Lợi ích chính của { get; private set; } là gì?',a:['Chỉ class đó đổi được giá trị nên dễ kiểm soát','Giá trị tự động hiện ra để sửa trong Inspector','Giá trị được tự lưu lại sau khi tắt game','Đọc giá trị nhanh hơn nhiều so với field'],e:'Khi giá trị sai, bạn chỉ cần tìm trong một class thay vì cả project.'}
 ]});

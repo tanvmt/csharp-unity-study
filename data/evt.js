@@ -3,7 +3,17 @@ TOPIC({id:'evt', n:'Delegate và event', th:[
  'Có từ khoá `event`: bên ngoài class chỉ được `+=` và `-=`, không được gọi hay gán đè.',
  'Chưa ai đăng ký thì delegate là `null`. Gọi an toàn bằng `OnDied?.Invoke()`. Delegate không phải object của Unity nên dùng `?.` được.',
  'Quên `-=` thì nơi phát event vẫn giữ tham chiếu tới subscriber: rò rỉ bộ nhớ, hoặc callback chạy trên object đã destroy.',
- 'Đăng ký ở `OnEnable`, gỡ ở `OnDisable`. Dùng tên hàm, không dùng lambda viết trực tiếp vì `-=` sẽ không tìm thấy.'],
+ 'Đăng ký ở `OnEnable`, gỡ ở `OnDisable`. Dùng tên hàm, không dùng lambda viết trực tiếp vì `-=` sẽ không tìm thấy.',
+ 'Khi event đang gọi, danh sách hàm đã được chốt. Gỡ một hàm giữa chừng thì lượt gọi hiện tại vẫn chạy hàm đó.',
+ '`UnityEvent` gắn được trong Inspector, hợp cho designer. `event Action` gọn, nhanh hơn và dễ tìm nơi dùng bằng IDE.',
+ 'Gửi kèm dữ liệu cần thiết qua tham số (`Action<int>`), để người nghe không phải quay lại hỏi nơi phát.'],
+ex:[
+{n:'Đăng ký và gỡ theo cặp', bad:R`void Start()
+{
+    player.OnDied += () => ShowPopup();
+}`, good:R`void OnEnable()  { player.OnDied += ShowPopup; }
+void OnDisable() { player.OnDied -= ShowPopup; }`, e:'Dùng tên hàm thì `-=` mới tìm thấy. `OnDisable` chạy cả khi tắt lẫn khi destroy.'}
+],
 qs:[
 {id:'e1',q:'In ra gì? (gõ cách nhau bằng dấu cách)',c:R`Action act = null;
 act += () => Console.WriteLine("A");
@@ -38,5 +48,15 @@ Console.WriteLine(n);`,o:'2',e:'Mỗi `-=` chỉ gỡ **một** lần đăng ký
 {id:'e11',q:'Đoạn này in ra gì?',c:R`Action a = () => Console.WriteLine("X");
 Action b = a;
 b += () => Console.WriteLine("Y");
-a();`,o:'X',e:'Delegate không sửa được. `b += ...` tạo delegate mới và gán cho `b`, còn `a` vẫn chỉ có X.'}
+a();`,o:'X',e:'Delegate không sửa được. `b += ...` tạo delegate mới và gán cho `b`, còn `a` vẫn chỉ có X.'},
+{id:'e12',q:'In ra gì? (cách nhau bằng dấu cách)',c:R`Action act = null;
+void A() { Console.WriteLine("A"); act -= B; }
+void B() { Console.WriteLine("B"); }
+
+act += A;
+act += B;
+act();
+act();`,o:'A B A',e:'Lượt đầu đã chốt danh sách A, B nên B vẫn chạy dù vừa bị gỡ. Lượt sau chỉ còn A. Vì vậy hàm nhận event nên chịu được việc bị gọi thêm một lần.'},
+{id:'e13',q:'GameManager.Instance được gán trong Awake. Vì sao dòng này đôi khi bị null?',c:R`void OnEnable() { GameManager.Instance.OnWin += Show; }`,a:['OnEnable của object này có thể chạy trước Awake của GameManager','Unity không cho đăng ký event bên trong hàm OnEnable','Instance là static nên bị xoá mỗi khi một object được bật','OnEnable chạy ở thread khác với hàm Awake của GameManager'],e:'Mỗi object chạy `Awake` rồi `OnEnable` liền nhau, nên object khởi tạo trước có thể đăng ký khi object kia chưa `Awake`. Cách sửa: khởi tạo manager ở scene trước, hoặc đặt Script Execution Order.'},
+{id:'e14',q:'Khi nào nên chọn UnityEvent thay cho event Action?',a:['Khi designer cần tự gắn phản ứng trong Inspector','Khi event được gọi hàng nghìn lần trong mỗi frame','Khi cần gọi hàm từ một thread khác main thread','Khi muốn các hàm tự gỡ đăng ký lúc bị tắt'],e:'Đổi lại, liên kết trong Inspector khó tìm bằng IDE và có thể mất khi đổi tên hàm.'}
 ]});

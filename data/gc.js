@@ -3,7 +3,23 @@ TOPIC({id:'gc', n:'GC và collection', th:[
  'Nguồn rác hay gặp trong `Update`: ghép chuỗi, LINQ, lambda capture biến, boxing, API trả về mảng mới.',
  '**Boxing** là bọc value type vào một object, ví dụ `object o = 5`. Generic như `List<int>` tránh được việc này.',
  'Tìm trong `List` phải duyệt lần lượt, O(n). `Dictionary` và `HashSet` tra theo khoá, trung bình O(1).',
- 'Không thêm hoặc xoá phần tử của `List` khi đang `foreach` chính nó. Muốn xoá thì dùng `for` chạy ngược.'],
+ 'Không thêm hoặc xoá phần tử của `List` khi đang `foreach` chính nó. Muốn xoá thì dùng `for` chạy ngược.',
+ 'Biết trước số phần tử thì tạo `new List<int>(100)`, tránh việc list phải cấp phát lại nhiều lần khi lớn lên.',
+ '`other.tag == "Enemy"` tạo chuỗi mới mỗi lần đọc `tag`. Dùng `other.CompareTag("Enemy")`.',
+ 'Trong coroutine lặp nhiều, tạo sẵn `WaitForSeconds` một lần rồi dùng lại.'],
+ex:[
+{n:'Đồng hồ đếm ngược', bad:R`void Update()
+{
+    timeText.text = "Time: " + Mathf.CeilToInt(_left);
+}`, good:R`int _shown = -1;
+void Update()
+{
+    int s = Mathf.CeilToInt(_left);
+    if (s == _shown) return;
+    _shown = s;
+    timeText.text = "Time: " + s;
+}`, e:'Từ 60 lần tạo chuỗi và dựng lại UI mỗi giây xuống còn 1 lần.'}
+],
 qs:[
 {id:'g1',q:'Dòng nào KHÔNG sinh GC allocation khi đặt trong Update?',a:['var v = new Vector3(1, 2, 3);','var arr = new int[3];','text.text = "Score: " + score;','var e = list.Where(x => x.Hp > min).ToList();'],e:'`Vector3` là struct, dùng làm biến cục bộ thì không cấp phát trên heap. Có chữ `new` chưa chắc đã sinh rác.'},
 {id:'g2',q:'Dòng nào gây boxing?',a:['object o = 5;','int a = 5;','var list = new List<int> { 5 };','float f = 5;'],e:'`int` là value type, gán vào `object` phải bọc vào một object trên heap.'},
@@ -37,5 +53,13 @@ Console.WriteLine(queue.Dequeue());`,o:'3 1',e:'`Stack` lấy cái vào sau cùn
 struct Arrow : IHit { }
 
 void Process(IHit hit) { }
-Process(new Arrow());`,a:['Struct bị boxing khi đổi sang interface','Struct không được cài interface','Hàm chép struct hai lần','Interface luôn tạo thread mới'],e:'Biến kiểu interface chứa địa chỉ, nên struct phải được bọc lên heap. Dùng generic để tránh: `void Process<T>(T hit) where T : IHit`.'}
+Process(new Arrow());`,a:['Struct bị boxing khi đổi sang interface','Struct không được cài interface','Hàm chép struct hai lần','Interface luôn tạo thread mới'],e:'Biến kiểu interface chứa địa chỉ, nên struct phải được bọc lên heap. Dùng generic để tránh: `void Process<T>(T hit) where T : IHit`.'},
+{id:'g14',q:'Đoạn này in ra gì?',c:R`var list = new List<int>(10);
+Console.WriteLine(list.Count);`,o:'0',e:'Số 10 là sức chứa (`Capacity`), không phải số phần tử. Truy cập `list[0]` lúc này sẽ lỗi.'},
+{id:'g15',q:'Đoạn này in ra gì?',c:R`var dict = new Dictionary<string, int>();
+dict["gold"] = 1;
+dict["gold"] = 5;
+dict["gem"] = 2;
+Console.WriteLine(dict.Count + dict["gold"]);`,o:'7',e:'Gán lại cùng key là ghi đè: còn 2 key, `gold` bằng 5. Nếu dùng `dict.Add("gold", 5)` lần hai thì sẽ ném exception.'},
+{id:'g16',q:'Vì sao nên dùng CompareTag thay cho other.tag == "Enemy"?',a:['Đọc other.tag tạo ra một chuỗi mới mỗi lần','So sánh chuỗi bằng == luôn cho kết quả sai','CompareTag tìm được cả object đang bị tắt','other.tag chỉ đọc được ở trong Editor'],e:'Ngoài ra, `CompareTag` còn báo lỗi khi tag chưa được khai báo, giúp phát hiện gõ sai tên.'}
 ]});

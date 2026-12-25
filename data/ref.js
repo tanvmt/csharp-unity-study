@@ -3,7 +3,16 @@ TOPIC({id:'ref', n:'Value, reference, ref', th:[
  '**Class** (`List`, mảng, `string`, `MonoBehaviour`...) là reference type: biến chỉ chứa **địa chỉ** của object. Gán biến là chép địa chỉ, hai biến cùng chỉ một object.',
  'Có dấu chấm sau tên biến (`e.Hp = 0`): đi tới object và sửa nó. Dấu `=` ngay sau tên biến (`e = null`): chỉ đổi biến đó, không đụng object hay biến khác.',
  'Hàm sửa được object bạn đưa vào, nhưng không đổi được biến của bạn trỏ đi đâu, trừ khi dùng `ref` hoặc `out`. Với `ref`, tham số chính là biến gốc.',
- '`transform.position` là property trả về bản sao. Muốn sửa `x`: lấy ra biến, sửa, rồi gán lại cả `Vector3`.'],
+ '`transform.position` là property trả về bản sao. Muốn sửa `x`: lấy ra biến, sửa, rồi gán lại cả `Vector3`.',
+ '`List<T>` tạo từ list khác (`new List<Enemy>(a)`) là **chép nông**: có list mới, nhưng các phần tử kiểu class vẫn là những object cũ.',
+ 'Mảng hoặc list kiểu class mới tạo chỉ chứa các ô `null`, chưa có object nào. Kiểu struct thì mỗi ô đã có giá trị mặc định.',
+ 'Dùng struct khi dữ liệu nhỏ, ít thay đổi và mang nghĩa một giá trị (toạ độ, màu). Còn lại dùng class.'],
+ex:[
+{n:'Sửa struct nằm trong List', bad:R`var cell = cells[3];
+cell.IsOpen = true; // chỉ sửa bản sao`, good:R`var cell = cells[3];
+cell.IsOpen = true;
+cells[3] = cell;    // gán lại vào list`, e:'Đúng khi `Cell` là struct. Nếu `Cell` là class thì đoạn đầu đã đủ.'}
+],
 qs:[
 {id:'r1',q:'Đoạn này in ra gì?',c:R`struct Enemy { public int Hp; }
 
@@ -93,5 +102,34 @@ Console.WriteLine(a.Ids.Count);`,o:'2',e:'Chép struct là chép từng field. F
 var a = new Enemy { Hp = 1 };
 var b = new Enemy { Hp = 1 };
 Console.WriteLine(a == b);`,o:'False',e:'Với class, `==` mặc định so xem có phải **cùng một object** không, không so nội dung.'},
-{id:'r13',q:'out khác ref ở điểm nào?',a:['out bắt buộc hàm phải gán giá trị trước khi kết thúc','out chỉ dùng được với class','out truyền bản sao còn ref truyền biến gốc','out chạy nhanh hơn ref'],e:'Biến truyền qua `ref` phải có giá trị sẵn. Biến truyền qua `out` thì không cần, như `Physics.Raycast(ray, out hit)` hay `dict.TryGetValue(key, out var v)`.'}
+{id:'r13',q:'out khác ref ở điểm nào?',a:['out bắt buộc hàm phải gán giá trị trước khi kết thúc','out chỉ dùng được với class','out truyền bản sao còn ref truyền biến gốc','out chạy nhanh hơn ref'],e:'Biến truyền qua `ref` phải có giá trị sẵn. Biến truyền qua `out` thì không cần, như `Physics.Raycast(ray, out hit)` hay `dict.TryGetValue(key, out var v)`.'},
+{id:'r14',q:'Enemy là class. In ra gì?',c:R`class Enemy { public int Hp = 10; }
+
+var list = new List<Enemy> { new Enemy(), new Enemy() };
+foreach (var e in list)
+    e.Hp = 0;
+Console.WriteLine(list[0].Hp);`,o:'0',e:'`e` chứa địa chỉ của phần tử thật nên sửa `e.Hp` là sửa object trong list. Nếu `Enemy` là struct thì dòng này không biên dịch được.'},
+{id:'r15',q:'In ra 2 số nào? (cách nhau bằng dấu cách)',c:R`void Swap(int x, int y)
+{
+    int t = x;
+    x = y;
+    y = t;
+}
+
+int a = 1, b = 2;
+Swap(a, b);
+Console.WriteLine(a);
+Console.WriteLine(b);`,o:'1 2',e:'Hàm chỉ đổi chỗ hai bản sao. Dùng `ref`, hoặc viết gọn `(a, b) = (b, a);`.'},
+{id:'r16',q:'Enemy là class. In ra gì?',c:R`class Enemy { public int Hp = 10; }
+
+var arr = new Enemy[3];
+Console.WriteLine(arr[0] == null);`,o:'True',e:'`new Enemy[3]` tạo 3 ô trống, chưa tạo con quái nào. Phải gán `arr[0] = new Enemy();` trước khi dùng.'},
+{id:'r17',q:'In ra 2 số nào? (cách nhau bằng dấu cách)',c:R`class Enemy { public int Hp = 10; }
+
+var a = new List<Enemy> { new Enemy() };
+var b = new List<Enemy>(a);
+b[0].Hp = 0;
+b.Clear();
+Console.WriteLine(a.Count);
+Console.WriteLine(a[0].Hp);`,o:'1 0',e:'`b` là list riêng nên `Clear` không ảnh hưởng `a`. Nhưng hai list chứa cùng một con quái, nên máu của nó đổi ở cả hai nơi.'}
 ]});
