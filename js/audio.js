@@ -1,4 +1,4 @@
-// Nhạc nền và hiệu ứng 8-bit, tất cả tạo bằng code (Web Audio), không có file âm thanh. Mặc định tắt.
+// Nhạc nền và hiệu ứng 8-bit, tất cả tạo bằng code (Web Audio), không có file âm thanh. Mặc định bật.
 globalThis.Sfx = (() => {
   const KEY = 'csu-study-audio', VOICES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const CHORDS = { C: [0, 4, 7], G: [7, 11, 14], Am: [9, 12, 16], F: [5, 9, 12], Em: [4, 7, 11], Dm: [2, 5, 9], E: [4, 8, 11] };
@@ -67,12 +67,11 @@ globalThis.Sfx = (() => {
     }
   }
 
-  const cfg = { music: false, sfx: false, musicVol: 50, sfxVol: 70 };
+  const cfg = { music: true, sfx: true, musicVol: 50, sfxVol: 70 };
   const browser = typeof document !== 'undefined';
   if (browser) try {
     const x = JSON.parse(localStorage.getItem(KEY));
     if (x) for (const k in cfg) { if (typeof x[k] === typeof cfg[k]) cfg[k] = typeof x[k] === 'number' ? Math.max(0, Math.min(100, x[k])) : x[k]; }
-    else if (localStorage.getItem('csu-study-sound') === '1') cfg.sfx = true; // nút âm thanh bản trước
   } catch {}
 
   let ctx = null, bus = null, scene = null, cur = null, lastPlay = -1e9, lastName = '';
@@ -121,6 +120,7 @@ globalThis.Sfx = (() => {
     addEventListener('pointerdown', e => { wake(); if (box.open && !box.contains(e.target)) box.open = false; }, true);
     addEventListener('keydown', e => { wake(); if (e.key === 'Escape' && box.open) { box.open = false; box.firstChild.focus(); } }, true);
     document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else wake(); });
+    wake(); // trình duyệt nào cho tự phát thì có nhạc ngay, còn lại chờ cú bấm đầu tiên
     // Tiếng bấm nút chung, trừ khi lần bấm đó đã có tiếng riêng.
     addEventListener('click', e => { if (performance.now() - lastPlay > 60 && e.target.closest?.('button,a,summary')) play('click'); });
     const see = () => { scene = { battle: 'boss', world: 'map', title: 'map' }[document.body.dataset.scene] || null; };

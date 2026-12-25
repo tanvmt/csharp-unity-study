@@ -344,7 +344,7 @@ const RUNS = {
   topic: b => startRun([...topicOf(b.dataset.id).qs], 'chu-de')
 };
 const CLICKS = {
-  close: closePanel, play: () => startGame(), 'play-sound': () => { Sfx.set('music', true); Sfx.set('sfx', true); startGame(); },
+  close: closePanel, play: () => startGame(), 'play-sound': () => { const on = !audioOn(); Sfx.set('music', on); Sfx.set('sfx', on); startGame(); },
   check, idk: () => grade(false),
   next: () => { run.pos++; viewQuiz(); }, prev: () => { run.pos--; viewQuiz(); },
   add: () => {
@@ -455,13 +455,16 @@ addEventListener('online', () => { if (Sync.on) syncNow(); });
 
 if (route() === 'lam-bai') history.replaceState(null, '', '#phieu-luu');
 rpg.mount(); status(); render(); syncNow();
-// Mỗi lần mở tab thì hiện màn hình tiêu đề một lần. Bấm nút ở đây cũng là lúc trình duyệt cho phép phát nhạc.
+// Trình duyệt chỉ cho phát tiếng sau khi người dùng bấm, nên khi bật âm thanh thì lần mở nào cũng qua màn hình tiêu đề.
+// Tắt âm thanh thì mỗi tab chỉ hiện một lần.
+function audioOn() { return Sfx.state.music || Sfx.state.sfx; }
 function startGame() { try { sessionStorage.setItem('csu-study-started', '1'); } catch {} rpg.view(); $('world').focus({ preventScroll: true }); }
 let started = true; try { started = !!sessionStorage.getItem('csu-study-started'); } catch {}
-if (!started && scene() === 'world') {
+if ((!started || audioOn()) && scene() === 'world') {
   const l = rpg.level(), n = count(QS).seen;
   $('play').textContent = n ? 'Chơi tiếp' : 'Bắt đầu';
   $('title-info').textContent = n ? `Cấp ${l.lv}, ${rpg.title(l.lv)}, đã học ${n}/${QS.length} câu` : 'Hạ 10 con trùm bằng kiến thức của bạn';
+  $('play-sound').textContent = audioOn() ? 'Chơi không có tiếng' : 'Vào game và bật nhạc';
   setScene('title'); $('play').focus({ preventScroll: true });
 }
 
