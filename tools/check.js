@@ -23,6 +23,15 @@ for (const h of HUNT) {
   if (!/\/\/!$/m.test(h.c)) err.push(`${h.id}: chưa đánh dấu dòng lỗi bằng //!`);
 }
 for (const t of TOPICS) for (const x of t.ex || []) if (!x.n || !x.good || !x.e) err.push(`${t.id}: ví dụ thiếu n, good hoặc e`);
+for (const t of TOPICS) {
+  const y = THEORY[t.id];
+  if (!y?.s || !(y.th?.length >= 5)) { err.push(`theory.js: chủ đề ${t.id} thiếu phần mở đầu hoặc có dưới 5 ý`); continue; }
+  for (const [h, x, c] of y.th) {
+    if (!h || !x || h.length > 70) err.push(`theory.js ${t.id}: "${h}" thiếu nội dung hoặc tiêu đề quá dài`);
+    if ([h, x].some(z => z.split('`').length % 2 === 0 || z.split('**').length % 2 === 0)) err.push(`theory.js ${t.id}: "${h}" có dấu \` hoặc ** chưa đóng`);
+    if (c && c.split('\n').some(l => l.length > 90)) err.push(`theory.js ${t.id}: "${h}" có dòng code quá dài`);
+  }
+}
 for (const w of PLAN) for (const t of w.topics) if (!TOPICS.some(x => x.id === t)) err.push(`plan.js: không có chủ đề ${t}`);
 for (const t of TOPICS) if (!PLAN.some(w => w.topics.includes(t.id))) err.push(`plan.js: chủ đề ${t.id} chưa nằm trong tuần nào`);
 const lab = require('./lab.js'), at = f => path.join(root, 'unity', f);

@@ -1,12 +1,4 @@
-TOPIC({id:'arch', n:'Pattern và kiến trúc', th:[
- '**Observer** (event): nơi phát không cần biết ai nghe. Hợp để UI cập nhật theo gameplay.',
- '**State**: mỗi trạng thái một class, thay cho nhiều biến bool chồng chéo. **Strategy**: thay được cách làm (kiểu bắn, kiểu di chuyển) mà không sửa nơi dùng.',
- '**Command**: gói một hành động thành object có `Execute` và `Undo`, hợp để làm nút hoàn tác.',
- '**Singleton** tiện nhưng tạo phụ thuộc ngầm, khó test và khó kiểm soát thứ tự khởi tạo. **Dependency Injection** đưa phụ thuộc từ ngoài vào, nên thấy rõ và thay được.',
- 'Tách luật chơi thành class C# thường, `MonoBehaviour` chỉ lo hiển thị và input. Khi đó test được mà không cần mở scene.',
- '**Factory** gom việc tạo object vào một chỗ. Sau này đổi từ `Instantiate` sang pool thì chỉ sửa một nơi.',
- 'Tách UI theo kiểu MVP: View chỉ hiển thị và báo sự kiện bấm, Presenter quyết định, Model giữ dữ liệu.',
- 'Đừng dùng pattern chỉ vì biết nó. Bắt đầu đơn giản, tách ra khi thấy code lặp lại hoặc khó sửa thật.'],
+TOPIC({id:'arch', n:'Pattern và kiến trúc',
 ex:[
 {n:'Undo bằng Command', bad:R`void Move(int from, int to)
 {

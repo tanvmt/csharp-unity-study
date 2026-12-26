@@ -1,12 +1,4 @@
-TOPIC({id:'life', n:'Vòng đời và null của Unity', th:[
- 'Thứ tự: `Awake`, `OnEnable`, `Start`, rồi `Update` mỗi frame. `Awake` và `Start` chỉ chạy một lần, `OnEnable` chạy mỗi lần bật.',
- 'GameObject active nhưng component bị tắt: `Awake` vẫn chạy, `OnEnable` và `Start` thì chờ. GameObject inactive từ đầu: `Awake` cũng chưa chạy.',
- '`enabled` tắt một component. `SetActive` tắt cả GameObject lẫn các con.',
- '`Destroy` xoá phần engine ở cuối frame, còn phần C# vẫn tồn tại khi có biến giữ. Unity viết lại `==` để coi object đó là `null`.',
- '`?.` và `??` bỏ qua phần `==` viết lại đó. Với object của Unity hãy dùng `if (obj != null)`.',
- '`activeSelf` là công tắc của riêng object. `activeInHierarchy` mới cho biết nó thật sự đang bật, vì còn phụ thuộc các object cha.',
- '`Destroy(this)` chỉ gỡ component. `Destroy(gameObject)` mới xoá cả object.',
- '`GameObject.Find` không thấy object đang tắt và phải dò cả scene. Nên kéo tham chiếu qua `[SerializeField]`.'],
+TOPIC({id:'life', n:'Vòng đời và null của Unity',
 ex:[
 {n:'Kiểm tra null với object của Unity', bad:R`target?.TakeDamage(5);`, good:R`if (target != null)
     target.TakeDamage(5);`, e:'`?.` không biết object đã bị destroy. Với class C# thường thì `?.` vẫn dùng tốt.'}

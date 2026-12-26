@@ -113,8 +113,9 @@ function viewTopic(t) {
   const c = count(t.qs);
   $('view').innerHTML = `<p class="meta"><a href="#chu-de">Chủ đề</a>, đã học ${c.seen}/${c.n}, nhớ chắc ${c.solid}</p><h2>${esc(t.n)}</h2>
   <div class="row"><button class="main" data-run="topic" data-id="${t.id}">Làm ${c.n} câu</button></div>
-  <div class="theory"><ul>${t.th.map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>
-  ${(t.ex || []).map(x => `<h3>${esc(x.n)}</h3>${x.bad ? `<p class="meta">Dễ sai</p><pre tabindex="0">${paint(x.bad)}</pre>` : ''}<p class="meta">Nên viết</p><pre tabindex="0">${paint(x.good)}</pre><p>${rich(x.e)}</p>`).join('')}`;
+  <p class="idea">${rich(THEORY[t.id].s)}</p>
+  <ol class="points">${THEORY[t.id].th.map(([h, x, c]) => `<li><h3>${rich(h)}</h3><p>${rich(x)}</p>${c ? `<pre tabindex="0">${paint(c)}</pre>` : ''}</li>`).join('')}</ol>
+  <h2>Ví dụ sửa code</h2>${(t.ex || []).map(x => `<h3>${esc(x.n)}</h3>${x.bad ? `<p class="meta">Dễ sai</p><pre tabindex="0">${paint(x.bad)}</pre>` : ''}<p class="meta">Nên viết</p><pre tabindex="0">${paint(x.good)}</pre><p>${rich(x.e)}</p>`).join('')}`;
 }
 
 const labDone = l => S.rpg['lab-' + l.id]?.ok;

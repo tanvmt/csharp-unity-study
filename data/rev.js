@@ -1,11 +1,4 @@
-TOPIC({id:'rev', n:'Review code AI viết', th:[
- 'Code AI thường gọn, đặt tên đẹp và biên dịch được. Những điều đó **không** chứng minh nó đúng. Hãy đọc như đọc code của người lạ.',
- 'Danh sách kiểm nhanh: mở lại lần hai, đóng giữa chừng, bấm hai lần, danh sách rỗng, giá trị ở biên, object đã destroy.',
- 'AI không thấy hết project của bạn: có thể viết lại thứ đã có sẵn, hoặc bỏ qua quy ước của team.',
- 'AI có thể gọi hàm không tồn tại hoặc đã bị thay ở phiên bản Unity bạn dùng. Hàm lạ thì tra tài liệu.',
- 'Cảnh giác với `try/catch` rỗng, `if (x != null)` rải khắp nơi, `delay` cho "chắc": chúng thường che lỗi thay vì sửa.',
- 'Khi nhờ AI, nói rõ phiên bản Unity, ràng buộc, các trường hợp phải chịu được, và yêu cầu thay đổi nhỏ. Rồi tự chạy thử.',
- 'Quy tắc cuối: không giải thích được thì không merge. Lỗi trong code đó vẫn là trách nhiệm của người đưa nó vào.'],
+TOPIC({id:'rev', n:'Review code AI viết',
 ex:[
 {n:'Đoạn này sai ở mấy chỗ?', bad:R`public class RewardPopup : MonoBehaviour
 {

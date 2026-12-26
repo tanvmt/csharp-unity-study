@@ -1,12 +1,4 @@
-TOPIC({id:'perf', n:'UI và tối ưu', th:[
- 'Một phần tử UI thay đổi có thể khiến cả Canvas phải dựng lại mesh và gộp batch. Tách phần hay đổi ra sub-canvas.',
- 'Tắt `Raycast Target` ở ảnh và chữ không cần bấm để giảm việc kiểm tra input.',
- 'Lực và Rigidbody xử lý ở `FixedUpdate`. Input dạng bấm một lần đọc ở `Update`, vì `FixedUpdate` có thể bỏ lỡ frame đó.',
- 'Object sinh và huỷ liên tục (đạn, hiệu ứng) nên dùng pool. Nhớ reset trạng thái khi lấy ra dùng lại.',
- 'Đo bằng Profiler trước khi tối ưu, và đo trên máy thật.',
- '`Frame Debugger` cho xem từng lệnh vẽ của một frame và lý do không gộp được batch.',
- 'Texture không nén RGBA32 tốn 4 byte mỗi pixel: 2048 × 2048 là 16 MB. Trên mobile nên dùng ASTC.',
- '`Animator` trên UI làm Canvas dựng lại liên tục kể cả khi giá trị không đổi. Hiệu ứng ngắn nên dùng tween.'],
+TOPIC({id:'perf', n:'UI và tối ưu',
 ex:[
 {n:'Ẩn popup bằng CanvasGroup', bad:R`group.alpha = 0f; // vẫn chặn bấm`, good:R`group.alpha = 0f;
 group.interactable = false;

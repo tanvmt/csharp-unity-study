@@ -1,12 +1,4 @@
-TOPIC({id:'evt', n:'Delegate và event', th:[
- '`Action` là biến chứa hàm. Dùng `+=` thì chứa được nhiều hàm, gọi theo thứ tự đăng ký.',
- 'Có từ khoá `event`: bên ngoài class chỉ được `+=` và `-=`, không được gọi hay gán đè.',
- 'Chưa ai đăng ký thì delegate là `null`. Gọi an toàn bằng `OnDied?.Invoke()`. Delegate không phải object của Unity nên dùng `?.` được.',
- 'Quên `-=` thì nơi phát event vẫn giữ tham chiếu tới subscriber: rò rỉ bộ nhớ, hoặc callback chạy trên object đã destroy.',
- 'Đăng ký ở `OnEnable`, gỡ ở `OnDisable`. Dùng tên hàm, không dùng lambda viết trực tiếp vì `-=` sẽ không tìm thấy.',
- 'Khi event đang gọi, danh sách hàm đã được chốt. Gỡ một hàm giữa chừng thì lượt gọi hiện tại vẫn chạy hàm đó.',
- '`UnityEvent` gắn được trong Inspector, hợp cho designer. `event Action` gọn, nhanh hơn và dễ tìm nơi dùng bằng IDE.',
- 'Gửi kèm dữ liệu cần thiết qua tham số (`Action<int>`), để người nghe không phải quay lại hỏi nơi phát.'],
+TOPIC({id:'evt', n:'Delegate và event',
 ex:[
 {n:'Đăng ký và gỡ theo cặp', bad:R`void Start()
 {

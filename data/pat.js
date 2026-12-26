@@ -1,11 +1,4 @@
-TOPIC({id:'pat', n:'Pattern nâng cao', th:[
- '**State** và **Strategy** viết gần giống nhau. State tự chuyển qua lại theo tình huống, Strategy do bên ngoài chọn cách làm.',
- '**Adapter** bọc SDK bên ngoài (quảng cáo, analytics) sau interface của mình. Đổi SDK chỉ sửa một class.',
- '**Facade** là một cửa đơn giản che nhiều hệ thống phức tạp phía sau, như `audio.Play("win")`.',
- '**Decorator** bọc một object để thêm hành vi mà không sửa nó, chồng được nhiều lớp. Thứ tự bọc ảnh hưởng tới kết quả.',
- '**Flyweight** dùng chung phần dữ liệu giống nhau. ScriptableObject chứa chỉ số quái chính là cách này.',
- '**Event bus** giúp các hệ thống không biết nhau, đổi lại khó lần theo ai phát, ai nghe. Dùng cho sự kiện toàn game, đừng dùng cho hai class cạnh nhau.',
- 'Dấu hiệu lạm dụng: phải mở 5 file mới hiểu một nút bấm, interface chỉ có đúng một class cài và không để test.'],
+TOPIC({id:'pat', n:'Pattern nâng cao',
 ex:[
 {n:'Adapter cho SDK quảng cáo', bad:R`// gọi thẳng SDK ở 30 chỗ trong game
 SomeAdSdk.ShowRewarded("level_end", ok =>

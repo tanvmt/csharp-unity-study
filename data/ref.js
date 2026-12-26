@@ -1,12 +1,4 @@
-TOPIC({id:'ref', n:'Value, reference, ref', th:[
- '**Struct** (`int`, `Vector3`, `Color`...) là value type: gán sang biến khác hoặc truyền vào hàm là **chép toàn bộ dữ liệu**.',
- '**Class** (`List`, mảng, `string`, `MonoBehaviour`...) là reference type: biến chỉ chứa **địa chỉ** của object. Gán biến là chép địa chỉ, hai biến cùng chỉ một object.',
- 'Có dấu chấm sau tên biến (`e.Hp = 0`): đi tới object và sửa nó. Dấu `=` ngay sau tên biến (`e = null`): chỉ đổi biến đó, không đụng object hay biến khác.',
- 'Hàm sửa được object bạn đưa vào, nhưng không đổi được biến của bạn trỏ đi đâu, trừ khi dùng `ref` hoặc `out`. Với `ref`, tham số chính là biến gốc.',
- '`transform.position` là property trả về bản sao. Muốn sửa `x`: lấy ra biến, sửa, rồi gán lại cả `Vector3`.',
- '`List<T>` tạo từ list khác (`new List<Enemy>(a)`) là **chép nông**: có list mới, nhưng các phần tử kiểu class vẫn là những object cũ.',
- 'Mảng hoặc list kiểu class mới tạo chỉ chứa các ô `null`, chưa có object nào. Kiểu struct thì mỗi ô đã có giá trị mặc định.',
- 'Dùng struct khi dữ liệu nhỏ, ít thay đổi và mang nghĩa một giá trị (toạ độ, màu). Còn lại dùng class.'],
+TOPIC({id:'ref', n:'Value, reference, ref',
 ex:[
 {n:'Sửa struct nằm trong List', bad:R`var cell = cells[3];
 cell.IsOpen = true; // chỉ sửa bản sao`, good:R`var cell = cells[3];

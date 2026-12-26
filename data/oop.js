@@ -1,12 +1,4 @@
-TOPIC({id:'oop', n:'OOP, interface, generic', th:[
- '`virtual` + `override`: hàm được chọn theo **kiểu thật** của object. Dùng `new` để che hàm thì chọn theo **kiểu của biến**, dễ gây nhầm.',
- 'Interface mô tả "làm được gì" (`IDamageable`), một class cài được nhiều interface. Abstract class là lớp cha có thể chứa sẵn field và code chung, mỗi class chỉ kế thừa được một.',
- 'Ràng buộc generic `where T : Component` cho phép dùng các thành viên của `Component` trên `T`.',
- '`const` cố định lúc biên dịch. `readonly` chỉ gán được khi khai báo hoặc trong constructor, nhưng nội dung của object nó trỏ tới vẫn sửa được.',
- 'Ép kiểu bằng `(Boss)e` sai kiểu thì ném exception, còn `e as Boss` trả về `null`.',
- 'Property `public int Hp { get; private set; }` cho bên ngoài đọc nhưng chỉ class đó được sửa. Lỗi về máu sẽ dễ tìm vì chỉ có một nơi thay đổi.',
- 'Extension method là hàm static có `this` ở tham số đầu, giúp gọi như hàm có sẵn: `transform.ResetLocal()`.',
- 'Ưu tiên ghép nhiều component nhỏ hơn là kế thừa nhiều tầng. Unity vốn được thiết kế theo cách ghép này.'],
+TOPIC({id:'oop', n:'OOP, interface, generic',
 ex:[
 {n:'Kiểm soát nơi sửa dữ liệu', bad:R`public class Health
 {

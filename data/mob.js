@@ -1,10 +1,4 @@
-TOPIC({id:'mob', n:'Mobile và build', th:[
- 'Trên mobile, hệ điều hành có thể tắt app mà không gọi `OnApplicationQuit`. Lưu game ở `OnApplicationPause(true)` và sau các mốc quan trọng.',
- 'Tai thỏ và thanh điều hướng che UI: đặt các nút trong vùng `Screen.safeArea`.',
- 'Mobile mặc định thường chạy 30 FPS. Muốn 60 thì đặt `Application.targetFrameRate = 60`, đổi lại máy nóng và tốn pin hơn.',
- 'Khi build IL2CPP, code không thấy ai gọi trực tiếp có thể bị cắt bỏ. Thứ chỉ dùng qua reflection cần `[Preserve]` hoặc `link.xml`.',
- 'Số thập phân đổi theo ngôn ngữ máy: tiếng Việt dùng dấu phẩy. Đọc dữ liệu thì dùng `CultureInfo.InvariantCulture`.',
- 'Đồng hồ trên máy do người chơi chỉnh được. Quà theo ngày có giá trị thì nên dùng giờ server.'],
+TOPIC({id:'mob', n:'Mobile và build',
 ex:[
 {n:'Đọc số từ file config', bad:R`float speed = float.Parse("1.5"); // máy tiếng Việt có thể ra 15 hoặc lỗi`, good:R`float speed = float.Parse("1.5", CultureInfo.InvariantCulture);`, e:'Lỗi này không lộ ra nếu cả team dùng máy tiếng Anh. Ghi số ra file cũng cần `InvariantCulture`.'},
 {n:'Lưu game đúng lúc trên mobile', bad:R`void OnApplicationQuit()

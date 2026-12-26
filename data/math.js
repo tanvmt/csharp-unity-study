@@ -1,12 +1,4 @@
-TOPIC({id:'math', n:'Vector và toán trong game', th:[
- 'Hướng từ A tới B là `B - A`. `normalized` giữ hướng, đưa độ dài về 1.',
- '`Vector3.Dot` của hai hướng: dương là cùng phía, 0 là vuông góc, âm là ngược phía. Dùng để biết mục tiêu ở trước hay sau.',
- 'So khoảng cách thì dùng `sqrMagnitude` với bình phương tầm, tránh phép căn.',
- '`Lerp(a, b, t)` giới hạn `t` trong 0 tới 1. `MoveTowards` đi với tốc độ đều và tới đúng đích.',
- '`localPosition` tính theo object cha, `position` tính theo thế giới. Tránh cộng trừ trực tiếp trên `eulerAngles`, hãy dùng `Quaternion`.',
- '`Mathf.InverseLerp(a, b, v)` cho biết `v` nằm ở bao nhiêu phần giữa `a` và `b`, ngược với `Lerp`. Hợp cho thanh tiến trình.',
- '`Mathf.Atan2(y, x) * Mathf.Rad2Deg` đổi hướng 2D thành góc, dùng để xoay mũi tên hoặc súng.',
- 'Easing là biến đổi `t` trước khi đưa vào `Lerp`: `t * t` bắt đầu chậm, `1 - (1 - t) * (1 - t)` kết thúc chậm.'],
+TOPIC({id:'math', n:'Vector và toán trong game',
 ex:[
 {n:'Di chuyển trong đúng 0.5 giây', bad:R`void Update()
 {

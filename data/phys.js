@@ -1,12 +1,4 @@
-TOPIC({id:'phys', n:'Physics', th:[
- 'Muốn có callback va chạm hoặc trigger, thường ít nhất một trong hai object phải có Rigidbody. Physics 2D và 3D là hai hệ riêng, không va chạm với nhau.',
- '`Is Trigger` bật: vật đi xuyên qua, nhận `OnTriggerEnter`. Tắt: vật bị chặn, nhận `OnCollisionEnter`.',
- 'Rigidbody kinematic không bị lực và trọng lực tác động, do code điều khiển bằng `MovePosition`.',
- 'Vật bay nhanh có thể xuyên tường vì giữa hai bước physics nó đã nhảy qua. Dùng Collision Detection kiểu Continuous hoặc tự raycast.',
- 'Layer mask là các bit: layer 3 là `1 << 3`, không phải số 3.',
- 'Các hàm `NonAlloc` trả về **số lượng** trúng. Chỉ đọc đúng số đó, phần còn lại của mảng là dữ liệu cũ.',
- 'Gán thẳng vận tốc mỗi bước sẽ ghi đè trọng lực. Muốn giữ rơi tự do thì giữ lại thành phần `y` cũ.',
- 'Layer Collision Matrix trong Project Settings tắt va chạm giữa các layer không cần, vừa đúng luật chơi vừa nhẹ.'],
+TOPIC({id:'phys', n:'Physics',
 ex:[
 {n:'Di chuyển mà vẫn rơi được', bad:R`rb.velocity = new Vector3(x, 0, z) * speed;`, good:R`var v = new Vector3(x, 0, z) * speed;
 v.y = rb.velocity.y; // giữ vận tốc rơi

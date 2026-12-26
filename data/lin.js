@@ -1,12 +1,4 @@
-TOPIC({id:'lin', n:'LINQ và cú pháp C#', th:[
- 'LINQ như `Where`, `Select` **chạy trễ**: chỉ duyệt khi có người lấy kết quả (`foreach`, `Count()`, `ToList()`), và mỗi lần lấy là duyệt lại.',
- 'Chia hai số nguyên thì mất phần thập phân: `5 / 2` là 2. Muốn 2.5 thì viết `5 / 2f`.',
- '`&&` và `||` dừng sớm: vế trái đã đủ kết luận thì vế phải không chạy.',
- '`finally` vẫn chạy khi hàm `return` hoặc có exception được bắt. `using` là cách viết gọn để luôn gọi `Dispose()`.',
- '`%` của số âm cho kết quả âm hoặc 0. Muốn quay vòng chỉ số: `((i % n) + n) % n`.',
- 'Danh sách rỗng: `Any()` là `false`, còn `All(...)` là `true` vì không có phần tử nào vi phạm.',
- 'Ép `(int)2.9f` là cắt phần lẻ, ra 2. `Mathf.RoundToInt(2.5f)` làm tròn về số chẵn gần nhất, cũng ra 2.',
- 'Định dạng số trong chuỗi: `$"{7:D3}"` ra 007, tiện để hiện đồng hồ hoặc số màn chơi.'],
+TOPIC({id:'lin', n:'LINQ và cú pháp C#',
 ex:[
 {n:'Thanh máu luôn trống', bad:R`float percent = hp / maxHp; // hai biến int`, good:R`float percent = (float)hp / maxHp;`, e:'Chỉ cần một vế là `float` thì phép chia giữ phần thập phân. Nhớ xét cả trường hợp `maxHp` bằng 0.'}
 ],

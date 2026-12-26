@@ -1,11 +1,4 @@
-TOPIC({id:'async', n:'Coroutine và async', th:[
- 'Coroutine vẫn chạy khi `enabled = false`, nhưng dừng hẳn khi `SetActive(false)` hoặc `Destroy`. Bật lại object thì nó **không** chạy tiếp.',
- '`async/await` thường không gắn với vòng đời object: object bị destroy rồi code vẫn chạy tiếp. Truyền `destroyCancellationToken` (Unity 2022.2+) để huỷ.',
- '`WaitForSeconds` phụ thuộc `Time.timeScale`. Khi pause bằng `timeScale = 0`, dùng `WaitForSecondsRealtime`.',
- 'Tránh `async void` trừ khi là hàm xử lý sự kiện: nơi gọi không `await` được và không bắt được exception.',
- '`yield return StartCoroutine(B())` chờ B xong rồi mới chạy tiếp. Gọi `StartCoroutine(B())` không có `yield` thì hai bên chạy song song.',
- 'Sau mỗi `await`, thế giới có thể đã đổi: object bị destroy, popup đã đóng, dữ liệu đã khác. Kiểm tra lại trước khi dùng.',
- '`Task.WhenAll` chờ nhiều việc cùng lúc, nhanh hơn chờ lần lượt khi các việc không phụ thuộc nhau.'],
+TOPIC({id:'async', n:'Coroutine và async',
 ex:[
 {n:'Nút mua bị bấm hai lần', bad:R`async void OnClickBuy()
 {

@@ -1,10 +1,4 @@
-TOPIC({id:'dbg', n:'Debug và đọc lỗi', th:[
- 'Đọc **lỗi đầu tiên** trong Console trước. Các lỗi phía sau thường chỉ là hậu quả của nó.',
- 'Stack trace đọc từ trên xuống: dòng trên cùng là nơi lỗi xảy ra, các dòng dưới là ai đã gọi tới đó. Tìm dòng đầu tiên thuộc code của bạn.',
- 'Quy trình: tái hiện được, liệt kê giả thuyết, đo để loại bớt, chỉ sửa khi đã hiểu nguyên nhân. Đừng sửa thử rồi hy vọng.',
- '`Debug.Log(msg, this)` bấm vào dòng log là Unity chỉ ra đúng object trong Hierarchy.',
- 'Bản trước còn chạy, bản này hỏng: `git bisect` tìm ra commit gây lỗi bằng cách chia đôi dần.',
- 'Lỗi chỉ có trên máy thật: bật Development Build, xem log Android bằng `adb logcat -s Unity`.'],
+TOPIC({id:'dbg', n:'Debug và đọc lỗi',
 ex:[
 {n:'Đừng che lỗi', bad:R`try
 {

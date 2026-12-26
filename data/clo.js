@@ -1,11 +1,4 @@
-TOPIC({id:'clo', n:'Lambda và closure', th:[
- 'Viết `() => ...` chỉ là **cất hàm lại**. Hàm chỉ chạy khi có người gọi nó.',
- 'Lambda giữ **chính biến** bên ngoài, không giữ giá trị lúc được tạo. Khi chạy nó mới mở biến ra đọc.',
- 'Vòng `for` chỉ có một biến `i` dùng chung. Khai báo `int copy = i;` **trong thân** vòng lặp thì mỗi vòng có một biến riêng.',
- 'Biến của `foreach` là biến mới ở mỗi vòng (từ C# 5), nên không bị lỗi này.',
- 'Lambda dùng biến cục bộ bên ngoài sẽ sinh GC allocation, vì C# phải tạo object giữ biến đó.',
- 'Lambda dùng field hoặc hàm của class thì giữ luôn cả `this`. Nơi giữ lambda còn sống thì object đó chưa được dọn.',
- 'Lambda không dùng gì bên ngoài được C# cache lại, nên không cấp phát mỗi lần chạy.'],
+TOPIC({id:'clo', n:'Lambda và closure',
 ex:[
 {n:'Gắn nút trong vòng lặp', bad:R`for (int i = 0; i < buttons.Length; i++)
     buttons[i].onClick.AddListener(() => Select(i));`, good:R`for (int i = 0; i < buttons.Length; i++)

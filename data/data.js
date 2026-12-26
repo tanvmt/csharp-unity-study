@@ -1,12 +1,4 @@
-TOPIC({id:'data', n:'ScriptableObject, serialize, asset', th:[
- 'Unity lưu field `public` hoặc `private` có `[SerializeField]`, với điều kiện kiểu đó serialize được. Property thường thì không được lưu.',
- 'Giá trị trong Inspector thắng giá trị mặc định trong code. Đổi mặc định trong code không làm prefab đã lưu đổi theo.',
- 'Đổi tên field làm mất dữ liệu đã lưu, trừ khi thêm `[FormerlySerializedAs("tenCu")]`.',
- 'ScriptableObject là asset dùng chung: sửa nó lúc chạy thì mọi nơi dùng đều thấy. Dữ liệu thay đổi theo từng con quái phải để ở chính con quái đó.',
- 'Addressables đếm số lần load. Load xong không `Release` thì asset nằm mãi trong bộ nhớ.',
- 'Class C# thường muốn hiện trong Inspector phải có `[System.Serializable]`.',
- 'File `.meta` chứa GUID mà prefab và scene dùng để trỏ tới asset. Luôn commit `.meta` cùng asset, và di chuyển file bên trong Unity.',
- '`OnValidate` chạy trong Editor khi giá trị đổi ở Inspector, hợp để kiểm tra dữ liệu nhập sai.'],
+TOPIC({id:'data', n:'ScriptableObject, serialize, asset',
 ex:[
 {n:'Dữ liệu gốc và trạng thái lúc chơi', bad:R`void TakeDamage(int dmg)
 {

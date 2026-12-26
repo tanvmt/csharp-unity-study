@@ -1,12 +1,4 @@
-TOPIC({id:'sys', n:'Thiết kế hệ thống game', th:[
- 'Trước khi viết code, trả lời 4 câu: ai được sửa dữ liệu, lưu lúc nào, bị ngắt giữa chừng thì sao, sau này phần nào hay đổi nhất.',
- 'Tách 4 phần: **Config** (số liệu gốc, không đổi lúc chơi), **State** (tiến độ, được lưu), **Logic** (luật), **View** (hiển thị).',
- 'Phụ thuộc đi một chiều: UI biết logic, logic không biết UI. Logic muốn báo ngược lên thì phát event.',
- 'Tiền và quà chỉ thay đổi qua **một cửa** duy nhất. Trừ, cộng, lưu xong rồi mới chạy animation.',
- 'Phát quà phải chịu được việc bị gọi hai lần: gắn mã cho mỗi lần nhận, thấy mã đã xử lý thì bỏ qua.',
- 'Buff: giữ nguyên chỉ số gốc và một danh sách hiệu ứng, khi cần thì tính lại. Đừng nhân chia đè lên chỉ số gốc.',
- 'Khởi động game theo thứ tự rõ ràng: config, save, các dịch vụ, rồi mới tới UI. Đừng trông vào thứ tự `Awake`.',
- 'Tính năng mới nên có công tắc bật tắt từ xa và giá trị mặc định an toàn khi không tải được cấu hình.'],
+TOPIC({id:'sys', n:'Thiết kế hệ thống game',
 ex:[
 {n:'Nhận quà: lưu trước, diễn sau', bad:R`async Task Claim(Reward r)
 {

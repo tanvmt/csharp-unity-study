@@ -1,12 +1,4 @@
-TOPIC({id:'gc', n:'GC và collection', th:[
- 'Object của class, mảng và chuỗi nằm trên heap. Không còn ai dùng thì GC phải dọn, và lúc dọn có thể làm khựng game.',
- 'Nguồn rác hay gặp trong `Update`: ghép chuỗi, LINQ, lambda capture biến, boxing, API trả về mảng mới.',
- '**Boxing** là bọc value type vào một object, ví dụ `object o = 5`. Generic như `List<int>` tránh được việc này.',
- 'Tìm trong `List` phải duyệt lần lượt, O(n). `Dictionary` và `HashSet` tra theo khoá, trung bình O(1).',
- 'Không thêm hoặc xoá phần tử của `List` khi đang `foreach` chính nó. Muốn xoá thì dùng `for` chạy ngược.',
- 'Biết trước số phần tử thì tạo `new List<int>(100)`, tránh việc list phải cấp phát lại nhiều lần khi lớn lên.',
- '`other.tag == "Enemy"` tạo chuỗi mới mỗi lần đọc `tag`. Dùng `other.CompareTag("Enemy")`.',
- 'Trong coroutine lặp nhiều, tạo sẵn `WaitForSeconds` một lần rồi dùng lại.'],
+TOPIC({id:'gc', n:'GC và collection',
 ex:[
 {n:'Đồng hồ đếm ngược', bad:R`void Update()
 {

@@ -1,10 +1,4 @@
-TOPIC({id:'algo', n:'Thuật toán trong game', th:[
- 'Lưới 2D cất trong mảng 1 chiều: `index = row * width + col`. Ngược lại: `row = index / width`, `col = index % width`.',
- '**Fisher-Yates** là cách xáo trộn công bằng: đi từ cuối về đầu, đổi chỗ phần tử `i` với một vị trí ngẫu nhiên từ 0 tới `i`.',
- '**BFS** dùng `Queue`, lan ra từng lớp nên tìm được đường ngắn nhất trên lưới. **DFS** dùng `Stack` hoặc đệ quy, đi sâu hết một nhánh rồi mới quay lại.',
- 'Duyệt lưới hay đồ thị luôn phải đánh dấu ô đã thăm. Quên thì lặp vô hạn.',
- 'Độ phức tạp: hai vòng lặp lồng nhau trên `n` phần tử là O(n²). Với n = 1000 là một triệu bước, chạy mỗi frame là quá nặng.',
- '`new System.Random(seed)` cho cùng dãy số mỗi lần chạy với cùng seed. Hợp để tái hiện bug hoặc làm màn chơi hằng ngày giống nhau cho mọi người.'],
+TOPIC({id:'algo', n:'Thuật toán trong game',
 ex:[
 {n:'Xáo bài công bằng', bad:R`// thiên lệch, lại chậm hơn
 list = list.OrderBy(x => Random.Range(0, 10)).ToList();`, good:R`for (int i = list.Count - 1; i > 0; i--)
