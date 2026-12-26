@@ -305,7 +305,7 @@ function viewNotes() {
 function viewSync() {
   $('view').innerHTML = `<h2>Đồng bộ giữa nhiều máy</h2>` + (Sync.on
     ? `<p>Máy này đã kết nối. Tiến độ tự đồng bộ khi mở trang và sau khi trả lời.</p><div class="row"><button class="main" id="now">Đồng bộ ngay</button><button id="off">Ngắt kết nối máy này</button></div>`
-    : `<ol class="theory"><li>Mở <a href="https://github.com/settings/tokens/new?scopes=gist&description=On%20tap%20CSharp%20Unity" target="_blank" rel="noopener">trang tạo token của GitHub</a>, chỉ chọn quyền <code>gist</code>, đặt ngày hết hạn.</li><li>Dán token vào đây. Làm lại ở mỗi máy với cùng tài khoản GitHub.</li></ol>
+    : `<ol class="theory"><li>Mở <a href="https://github.com/settings/tokens/new?scopes=gist&description=${encodeURIComponent("On tap CSharp Unity " + new Date().toLocaleString("sv"))}" target="_blank" rel="noopener">trang tạo token của GitHub</a>, chỉ chọn quyền <code>gist</code>, đặt ngày hết hạn. Mỗi máy một token, tên không được trùng nhau.</li><li>Dán token vào đây. Làm lại ở mỗi máy với cùng tài khoản GitHub.</li></ol>
       <label for="token">Token GitHub</label><div class="ask"><input id="token" type="password" autocomplete="off" spellcheck="false"><button class="main" id="connect">Kết nối</button></div>
       <p class="warn">Token được lưu trong trình duyệt này, ai dùng chung trình duyệt đều có thể lấy được. Chỉ kết nối trên máy của bạn, và không đưa token vào repo. Tiến độ nằm trong một Gist ẩn: không ai tìm thấy, nhưng ai có link thì đọc được.</p>`)
     + `<p id="msg" role="status"></p><h3>Không dùng GitHub: chuyển bằng file</h3><p>Nhập file sẽ gộp với tiến độ hiện có, không ghi đè.</p>
