@@ -46,6 +46,14 @@ test('lịch lộ trình: đúng tuần, đúng ngày, qua tháng và hết lộ
   eq(['2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04', '2027-01-11'].map(d => C.planDay(p, 3, d)), [null, { w: 1, i: 0 }, { w: 1, i: 6 }, { w: 2, i: 0 }, null]);
   eq(C.planDay(undefined, 3, '2026-12-28'), null);
 });
+test('chia câu của tuần ra 3 buổi: đủ câu, đúng thứ tự, vừa sức, ưu tiên cắt ở chỗ hết chủ đề', () => {
+  const mk = (...n) => n.flatMap((k, t) => Array.from({ length: k }, (_, i) => ({ id: t + '-' + i, t })));
+  for (const n of [[17, 12], [14, 14], [11, 11, 12], [9, 7], [8], [12]]) {
+    const qs = mk(...n), out = C.split(qs, 3);
+    eq(out.flat(), qs); eq([out.length, out.every(x => x.length >= 2 && x.length <= 12)], [3, true]);
+  }
+  eq(C.split(mk(11, 11, 12), 3).map(x => x.length), [11, 11, 12]);
+});
 test('điểm kiểm tra và lịch được gộp, dữ liệu sai bị lọc', () => {
   const a = C.empty(), b = C.empty();
   a.tests.x = { d: '2026-12-25', k: 'p1', ok: 8, n: 10, s: 60, t: 5 }; a.cfg.plan = { w: 0, d: '2026-12-25', t: 1 }; b.cfg.plan = { w: 2, d: '2026-12-26', t: 2 };

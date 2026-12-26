@@ -89,6 +89,16 @@ globalThis.Core = (() => {
     return n >= 0 && w < weeks ? { w, i: n % 7 } : null;
   }
 
+  // Chia câu của một tuần ra n buổi gần bằng nhau, theo thứ tự chủ đề. Lệch tối đa 2 câu thì cắt đúng chỗ hết chủ đề.
+  function split(qs, n) {
+    const cut = [0];
+    for (let i = 1; i < n; i++) {
+      const at = Math.round(qs.length * i / n);
+      cut.push([0, 1, -1, 2, -2].map(d => at + d).find(x => x > cut[i - 1] && x < qs.length && qs[x].t !== qs[x - 1].t) ?? at);
+    }
+    return cut.map((x, i) => qs.slice(x, cut[i + 1]));
+  }
+
   // Mục nào mới hơn thì giữ. Gộp theo thứ tự nào cũng ra cùng kết quả.
   function merge(a, b) {
     const out = empty();
@@ -117,5 +127,5 @@ globalThis.Core = (() => {
 
   const norm = (s, strict) => { s = s.trim().split(/[\s,;]+/).join(' '); return strict ? s : s.toLowerCase(); };
 
-  return { DAYS, SOLID, PASS, xp, level, iso, addDays, empty, answer, due, session, total, streak, planDay, clean, merge, migrate, norm };
+  return { DAYS, SOLID, PASS, xp, level, iso, addDays, empty, answer, due, session, total, streak, planDay, split, clean, merge, migrate, norm };
 })();

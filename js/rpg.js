@@ -57,7 +57,7 @@ globalThis.Rpg = app => {
   function prompt(n) {
     if (!n) return '<p>Bấm vào bản đồ để đi, hoặc dùng phím mũi tên, WASD. Enter để chọn.</p>';
     if (n.type === 'npc') {
-      const left = Core.session(app.S, QS, app.today()).length, lab = LAB.find(l => !app.S.rpg['lab-' + l.id]), [who, say, btn] = {
+      const left = app.todayList().length, lab = LAB.find(l => !app.S.rpg['lab-' + l.id]), [who, say, btn] = {
         sage: ['Sư phụ Null', left ? `Hôm nay có ${left} câu chờ con. Mỗi lượt trả lời được 5 XP, đủ 10 lượt thưởng thêm 20.` : 'Hôm nay con đã ôn xong. Đi săn bug hoặc đấu trùm đi!', left ? '<button class="main" data-run="today">Bắt đầu học</button>' : '<button data-run="mix">20 câu ngẫu nhiên</button>'],
         smith: ['Thợ rèn Prefab', lab ? `Đọc nhiều rồi, giờ cầm búa lên! Lò rèn của ta đặt trong Unity 6. Bài tiếp theo: ${lab.name}. Rèn xong được 60 XP.` : 'Cả 10 món đều đã rèn xong. Tay nghề khá lắm!', '<a class="btn main" href="#thuc-hanh">Vào lò rèn</a>'],
         libr: ['Thủ thư Heap', 'Suỵt! Đọc lý thuyết và ví dụ trước rồi hãy làm câu hỏi. Cần tìm chủ đề nào?', '<a class="btn main" href="#chu-de">Mở kho sách</a><a class="btn" href="#lo-trinh">Xem lộ trình</a>'],

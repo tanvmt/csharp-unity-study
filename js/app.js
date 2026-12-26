@@ -81,17 +81,19 @@ const bar = c => `<span class="bar"><i style="width:${c.solid / c.n * 100}%"></i
 const wrongs = () => QS.filter(q => S.q[q.id] && !S.q[q.id].ok);
 
 function viewToday() {
-  const day = today(), c = count(QS), due = Core.due(S, QS, day), list = Core.session(S, QS, day);
+  const day = today(), c = count(QS), due = Core.due(S, QS, day), list = todayList(), p = planOf(day);
   const old = Math.min(due.length, 20), fresh = list.length - old, wk = PLAN.findIndex(nextStep);
+  const now = p && p.i < LEARN ? weekSplit(p.w)[p.i] : [], late = p ? list.slice(old).filter(q => !now.includes(q)).length : 0;
   $('view').innerHTML = `<h2>${list.length ? `Hôm nay có ${old} câu cần ôn và ${fresh} câu mới` : 'Hôm nay bạn đã ôn xong'}</h2>
   <div class="row">${list.length ? '<button class="main" data-run="today">Bắt đầu học</button>' : ''}
   ${wrongs().length ? `<button data-run="wrong">Ôn lại ${wrongs().length} câu sai</button>` : ''}
   <button data-run="mix">20 câu ngẫu nhiên</button></div>
+  ${p ? `<h3>Theo lịch: tuần ${p.w + 1}, ngày ${p.i + 1}</h3>${late ? `<p>Trong ${fresh} câu mới có ${late} câu của những ngày trước bạn chưa học.</p>` : ''}${dayWork(p.w, p.i)}` : wk < 0 ? '' : '<p>Muốn biết mỗi ngày học gì, hãy <a href="#lich">đặt lịch cho lộ trình</a>.</p>'}
   <div class="figs"><div><b>${Core.streak(S, day)}</b><span>ngày học liên tiếp</span></div>
   <div><b>${Core.total(S.days[day])}</b><span>lượt trả lời hôm nay</span></div>
   <div><b>${c.seen}/${c.n}</b><span>câu đã học</span></div>
   <div><b>${c.solid}</b><span>câu nhớ chắc</span></div></div>
-  <h3>Bạn đang ở đâu</h3><p>${(l => `Nhân vật cấp ${l.lv}, ${rpg.title(l.lv)}, còn ${l.need - l.into} XP tới cấp sau. <a href="#phieu-luu">Ra thế giới</a></p><p>`)(rpg.level())}${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} ${planText(day) ? `Theo lịch hôm nay: ${planText(day).short.toLowerCase()}.` : ''} <a href="#lo-trinh">Xem lộ trình</a>, <a href="#lich">xem lịch</a></p>
+  <h3>Bạn đang ở đâu</h3><p>${(l => `Nhân vật cấp ${l.lv}, ${rpg.title(l.lv)}, còn ${l.need - l.into} XP tới cấp sau. <a href="#phieu-luu">Ra thế giới</a></p><p>`)(rpg.level())}${wk < 0 ? 'Bạn đã đi hết lộ trình. Giữ thói quen ôn các câu tới hạn.' : `Tuần ${wk + 1}, ${esc(PLAN[wk].n)}. Tiếp theo: ${nextStep(PLAN[wk])}.`} <a href="#lo-trinh">Xem lộ trình</a>, <a href="#lich">xem lịch</a></p>
   <h3>Lịch ôn hoạt động thế nào</h3>
   <p>Trả lời đúng thì câu đó quay lại sau 1, 3, 7, 14 rồi 30 ngày. Trả lời sai thì phải ôn lại ngay. Đúng ba lần theo lịch được tính là nhớ chắc.</p>`;
 }
@@ -129,9 +131,9 @@ function nextStep(w) {
   return null;
 }
 const weekState = w => nextStep(w) ? (count(weekQs(w)).seen || ticked(w.doing.id) ? 'Đang học, tiếp theo: ' : 'Tiếp theo: ') + nextStep(w) : 'Đã xong';
+const box = (id, text) => `<label class="task"><input type="checkbox" id="task-${id}" data-task="${id}" ${ticked(id) ? 'checked' : ''}><span>${text}</span></label>`;
 function viewPlan() {
   const now = PLAN.findIndex(nextStep);
-  const box = (id, text) => `<label class="task"><input type="checkbox" id="task-${id}" data-task="${id}" ${ticked(id) ? 'checked' : ''}><span>${text}</span></label>`;
   $('view').innerHTML = `<h2>Lộ trình ${PLAN.length} tuần</h2>
   <p>Mỗi tuần khoảng 30 phút mỗi ngày. "Tuần" chỉ là gợi ý: xong đủ 5 bước thì đi tiếp, chưa xong thì học thêm vài ngày.</p>
   <details class="how"><summary>Cách học một tuần</summary><ul class="rhythm">
@@ -144,6 +146,7 @@ function viewPlan() {
     const c = count(weekQs(w));
     return `<details class="week" ${i === now ? 'open' : ''}><summary><b>Tuần ${i + 1}: ${esc(w.n)}</b><small id="wk-${i}">${weekState(w)}</small></summary>
     <p><strong>Mục tiêu:</strong> ${esc(w.goal)}</p>
+    <h3>Chia theo ngày</h3>${weekDays(i)}
     <ol class="steps"><li><h3>Đọc lý thuyết</h3><p>${w.topics.map(id => `<a href="#chu-de-${id}">${esc(topicOf(id).n)}</a>`).join(', ')}. Với mỗi ví dụ "Dễ sai", tự tìm lỗi trước khi xem "Nên viết".</p></li>
     <li><h3>Làm câu hỏi</h3><p>Đã học ${c.seen}/${c.n} câu, nhớ chắc ${c.solid}.</p><div class="row"><button data-run="week" data-i="${i}">${c.seen < c.n ? `Làm ${Math.min(10, c.n - c.seen)} câu mới` : 'Làm lại các câu của tuần'}</button></div></li>
     <li><h3>Thực hành</h3>${labOf(w).map(l => `<p>${labDone(l) ? 'Đã xong bài' : 'Bài'} sửa lỗi trong Unity 6, có chấm tự động: <a href="#thuc-hanh">${esc(l.name)}</a></p>`).join('')}<p>${labOf(w).length ? 'Hoặc tự làm từ đầu: ' : ''}<strong>${esc(w.doing.x)}</strong></p><ul>${w.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(w.doing.c) + '</small>')}</li>
@@ -184,8 +187,53 @@ function sendLab() {
 }
 
 // ---- Lịch ----
-const KINDS = ['Học câu mới', 'Học câu mới', 'Học câu mới', 'Thực hành', 'Thực hành', 'Giải thích và kiểm tra', 'Nghỉ, ôn câu tới hạn'];
-const planText = day => { const p = Core.planDay(S.cfg.plan, PLAN.length, day); return p && { short: KINDS[p.i], full: `Tuần ${p.w + 1}, ${PLAN[p.w].n}: ${KINDS[p.i].toLowerCase()}` }; };
+// Mỗi tuần 7 ngày: 3 ngày học câu mới, 1 ngày bài Unity, 1 ngày tự làm, 1 ngày giải thích và đấu trùm, 1 ngày nghỉ.
+const LEARN = 3, MAX_NEW = 12;
+const planOf = day => Core.planDay(S.cfg.plan, PLAN.length, day);
+const weekSplit = w => Core.split(PLAN[w].topics.flatMap(t => topicOf(t).qs), LEARN);
+const topicsIn = qs => [...new Set(qs.map(q => q.t))].map(topicOf);
+// Tên việc và tình trạng của ngày i (0-6) trong tuần w.
+function dayInfo(w, i) {
+  const W = PLAN[w], lab = labOf(W)[0];
+  if (i < LEARN) {
+    const qs = weekSplit(w)[i], c = count(qs);
+    return { name: topicsIn(qs).map(t => t.n).join(' + '), more: `${c.n} câu${c.seen && c.seen < c.n ? `, đã học ${c.seen}` : ''}`, done: c.seen === c.n };
+  }
+  if (i === 3) return { name: 'Bài Unity: ' + lab.name, more: '', done: !!labDone(lab) };
+  if (i === 4) return { name: 'Tự làm: ' + W.doing.x, more: labDone(lab) ? 'tự chọn' : '', done: ticked(W.doing.id) };
+  if (i === 5) return { name: 'Tự giải thích và đấu trùm', more: '', done: ticked(W.ask.id) && passed(W) };
+  return { name: 'Nghỉ, chỉ ôn câu cũ', more: '', done: false };
+}
+// Hướng dẫn đầy đủ cho một ngày.
+function dayWork(w, i) {
+  const W = PLAN[w], lab = labOf(W)[0], done = dayInfo(w, i).done ? '<p><strong class="y">Đã xong phần của ngày này.</strong></p>' : '';
+  if (i < LEARN) {
+    const all = weekSplit(w), qs = all[i], c = count(qs), before = new Set(all.slice(0, i).flat().map(q => q.t));
+    return `${done}<ol>${topicsIn(qs).map(t => `<li>${before.has(t.id) ? 'Xem lại' : 'Đọc'} lý thuyết <a href="#chu-de-${t.id}">${esc(t.n)}</a>, rồi làm ${qs.filter(q => q.t === t.id).length} câu.</li>`).join('')}</ol>
+    <div class="row"><button data-run="day" data-w="${w}" data-i="${i}">${c.seen < c.n ? `Làm ${c.n - c.seen} câu của ngày này` : 'Làm lại các câu của ngày này'}</button></div>`;
+  }
+  if (i === 3) return `${done}<ol><li>Mở <a href="#thuc-hanh">${esc(lab.name)}</a> trong Unity, bấm Chơi thử để thấy bug.</li><li>Tự tìm nguyên nhân và sửa. Bí thì mở từng gợi ý.</li><li>Bấm Chấm bài, đạt hết thì nhập mã để nhận XP.</li></ol>`;
+  if (i === 4) return `${done}<p>${labDone(lab) ? 'Bạn đã xong bài Unity, nên phần này là tự chọn.' : 'Nếu bài Unity chưa đạt thì làm nốt. Xong rồi mới tới phần này.'}</p><p><strong>${esc(W.doing.x)}</strong></p><ol>${W.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${box(W.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(W.doing.c) + '</small>')}`;
+  if (i === 5) return `${done}<p>Đóng tài liệu, trả lời bằng lời của mình:</p><ul>${W.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(W.ask.id, 'Tôi giải thích được cả ' + W.ask.list.length + ' câu')}
+    <p>${passed(W) ? 'Bạn đã vượt qua thử thách cuối tuần.' : 'Sau đó chọn một: hạ trùm của vùng, hoặc đạt 80% bài kiểm tra.'}</p><div class="row"><button data-boss="${weekKey(W)}">Đấu trùm</button><button data-exam="${weekKey(W)}">Làm bài kiểm tra tuần ${w + 1}</button></div>`;
+  return '<p>Chỉ ôn các câu tới hạn. Tuần này còn việc nào chưa xong thì làm nốt.</p>';
+}
+// Bảng 7 ngày của một tuần, có ngày tháng nếu tuần đó đã được đặt lịch.
+function weekDays(w, sel) {
+  const plan = S.cfg.plan, start = plan && w >= plan.w && Core.addDays(plan.d, (w - plan.w) * 7);
+  return `<ol class="days">${Array.from({ length: 7 }, (_, i) => {
+    const x = dayInfo(w, i), d = start && Core.addDays(start, i);
+    return `<li class="${x.done ? 'done' : ''}${d === today() ? ' now' : ''}" ${d && d === sel ? 'aria-current="date"' : ''}><b>Ngày ${i + 1}${d ? `<small>${showDay(d)}${d === today() ? ', hôm nay' : ''}</small>` : ''}</b><span>${esc(x.name)}${x.more ? `<small>${x.more}</small>` : ''}</span><em>${x.done ? 'Đã xong' : ''}</em></li>`;
+  }).join('')}</ol>`;
+}
+// Buổi học hôm nay: câu tới hạn, rồi câu mới theo lịch, kể cả câu của những ngày đã lỡ. Chưa đặt lịch thì lấy câu mới lần lượt.
+function todayList() {
+  const day = today(), p = planOf(day);
+  if (!p) return Core.session(S, QS, day);
+  const fresh = [];
+  for (let w = S.cfg.plan.w; w <= p.w; w++) weekSplit(w).forEach((qs, i) => { if (w < p.w || i <= p.i) fresh.push(...qs.filter(q => !S.q[q.id])); });
+  return Core.session(S, QS, day, 20, 0).concat(fresh.slice(0, MAX_NEW));
+}
 let calMonth = '', calDay = '';
 function viewCalendar() {
   const now = today();
@@ -194,9 +242,9 @@ function viewCalendar() {
   const due = {};
   for (const q of QS) { const p = S.q[q.id]; if (p) { const d = p.d < now ? now : p.d; due[d] = (due[d] || 0) + 1; } }
   const cells = Array.from({ length: n }, (_, i) => {
-    const d = `${calMonth}-${String(i + 1).padStart(2, '0')}`, done = Core.total(S.days[d]), wait = due[d] || 0, p = planText(d);
-    const say = [showDay(d), d === now && 'hôm nay', done && `đã trả lời ${done} lượt`, wait && `${wait} câu cần ôn`, p && p.full].filter(Boolean).join(', ');
-    return `<button data-day="${d}" class="h${done ? Math.min(4, Math.ceil(done / 10)) : 0}${d === now ? ' now' : ''}" aria-pressed="${d === calDay}" aria-label="${esc(say)}"><b>${i + 1}</b>${done ? `<span>${done}<em> lượt</em></span>` : ''}${wait ? `<span class="due">ôn ${wait}</span>` : ''}${p && d >= now ? `<span class="kind">${p.short}</span>` : ''}</button>`;
+    const d = `${calMonth}-${String(i + 1).padStart(2, '0')}`, done = Core.total(S.days[d]), wait = due[d] || 0, p = planOf(d), x = p && dayInfo(p.w, p.i);
+    const say = [showDay(d), d === now && 'hôm nay', done && `đã trả lời ${done} lượt`, wait && `${wait} câu cần ôn`, p && `tuần ${p.w + 1} ngày ${p.i + 1}: ${x.name}`].filter(Boolean).join(', ');
+    return `<button data-day="${d}" class="h${done ? Math.min(4, Math.ceil(done / 10)) : 0}${d === now ? ' now' : ''}" aria-pressed="${d === calDay}" aria-label="${esc(say)}"><b>${i + 1}</b>${done ? `<span>${done}<em> lượt</em></span>` : ''}${wait ? `<span class="due">ôn ${wait}</span>` : ''}${p && d >= now ? `<span class="kind">${esc(x.name)}</span>` : ''}</button>`;
   }).join('');
   const plan = S.cfg.plan, wk = PLAN.findIndex(nextStep);
   $('view').innerHTML = `<h2>Lịch học</h2>
@@ -209,11 +257,12 @@ function viewCalendar() {
   <label for="plan-day">Tuần ${wk + 1} bắt đầu từ ngày</label><div class="ask"><input id="plan-day" type="date" value="${now}"><button class="main" id="setplan">${plan ? 'Dời lịch' : 'Đặt lịch'}</button></div>`}`;
 }
 function dayDetail(d, wait) {
-  const done = Core.total(S.days[d]), p = planText(d), now = today();
+  const done = Core.total(S.days[d]), p = planOf(d), now = today();
   const tests = Object.values(S.tests).filter(x => x.d === d), log = Object.values(S.log).filter(x => x.d === d && x.x);
-  const rows = [p && `Theo lộ trình: ${p.full}.`, done ? `Đã trả lời ${done} lượt.` : d < now ? 'Không học ngày này.' : '', wait ? `${wait} câu cần ôn.` : d > now ? 'Chưa có câu nào tới hạn ôn.' : '',
+  const rows = [done ? `Đã trả lời ${done} lượt.` : d < now ? 'Không học ngày này.' : '', wait ? `${wait} câu cần ôn.` : d > now ? 'Chưa có câu nào tới hạn ôn.' : '',
     ...Object.values(S.rpg).filter(x => x.d === d && x.ok).map(x => x.k === 'hunt' ? 'Săn được một bug.' : `Đã hạ ${rpg.bossName(x.k)}.`), ...tests.map(x => `${testName(x.k)}: đúng ${x.ok}/${x.n}.`), ...log.map(x => `Nhật ký: ${x.x}`)].filter(Boolean);
-  return `<h3>${showDay(d)}${d === now ? ' (hôm nay)' : ''}</h3>${rows.map(x => `<p class="note">${esc(x)}</p>`).join('') || '<p>Chưa có gì.</p>'}`;
+  return `<h3>${showDay(d)}${d === now ? ' (hôm nay)' : ''}${p ? `: tuần ${p.w + 1}, ngày ${p.i + 1}` : ''}</h3>${p ? dayWork(p.w, p.i) : ''}${rows.map(x => `<p class="note">${esc(x)}</p>`).join('') || (p ? '' : '<p>Chưa có gì.</p>')}
+  ${p ? `<h3>Cả tuần ${p.w + 1}: ${esc(PLAN[p.w].n)}</h3>${weekDays(p.w, d)}` : ''}`;
 }
 
 // ---- Bài kiểm tra ----
@@ -363,11 +412,15 @@ function check() {
 }
 
 // ---- Phiêu lưu ----
-const rpg = Rpg({ $, esc, rich, paint, shuffle, today, topicOf, count, weekQs, weekKey, startRun, go, save, setScene, device, get S() { return S; } });
+const rpg = Rpg({ todayList, $, esc, rich, paint, shuffle, today, topicOf, count, weekQs, weekKey, startRun, go, save, setScene, device, get S() { return S; } });
 
 // ---- Sự kiện ----
 const RUNS = {
-  today: () => startRun(Core.session(S, QS, today()), 'hom-nay'),
+  today: () => startRun(todayList(), 'hom-nay'),
+  day: b => {
+    const qs = weekSplit(+b.dataset.w)[b.dataset.i], fresh = qs.filter(q => !S.q[q.id]);
+    startRun(fresh.length ? fresh : shuffle(qs), route());
+  },
   wrong: () => startRun(wrongs(), 'hom-nay'),
   mix: () => startRun(shuffle(QS).slice(0, 20), 'hom-nay'),
   week: b => {
@@ -461,7 +514,7 @@ $('view').addEventListener('input', e => {
 });
 $('view').addEventListener('change', async e => {
   const x = e.target;
-  if (x.dataset.task) { S.tasks[x.dataset.task] = { on: x.checked ? 1 : 0, t: Date.now() }; save(); PLAN.forEach((w, i) => { $('wk-' + i).textContent = weekState(w); }); }
+  if (x.dataset.task) { S.tasks[x.dataset.task] = { on: x.checked ? 1 : 0, t: Date.now() }; save(); if (route() === 'lo-trinh') PLAN.forEach((w, i) => { $('wk-' + i).textContent = weekState(w); }); else { render(); $(x.id)?.focus({ preventScroll: true }); } }
   else if (x.id === 'file' && x.files[0]) {
     let msg = 'Đã nhập và gộp xong.';
     try { S = Core.merge(S, Core.clean(JSON.parse(await x.files[0].text()))); save(); }
