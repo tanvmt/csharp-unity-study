@@ -22,6 +22,7 @@ for (const h of HUNT) {
   if (!h.q || !h.fix || !h.e || !TOPICS.some(t => t.id === h.t)) err.push(`${h.id}: bài săn bug thiếu q, fix, e hoặc sai chủ đề`);
   if (!/\/\/!$/m.test(h.c)) err.push(`${h.id}: chưa đánh dấu dòng lỗi bằng //!`);
 }
+for (const x of [...QS, ...HUNT]) if (x.e && (x.e.split('`').length % 2 === 0 || x.e.split('**').length % 2 === 0 || /\n\s*\n/.test(x.e))) err.push(`${x.id}: giải thích có dấu \` hoặc ** chưa đóng, hoặc có dòng trống`);
 for (const t of TOPICS) for (const x of t.ex || []) if (!x.n || !x.good || !x.e) err.push(`${t.id}: ví dụ thiếu n, good hoặc e`);
 for (const t of TOPICS) {
   const y = THEORY[t.id];

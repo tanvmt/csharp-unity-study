@@ -3,6 +3,7 @@ const KEY = 'csu-study-v2', OLD_KEY = 'on-tap-csharp-unity', DEV_KEY = 'csu-stud
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const rich = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+const tell = s => s.split('\n').map(x => `<p>${rich(x)}</p>`).join(''); // mỗi dòng của lời giải thích là một đoạn
 const KW = 'var|new|class|struct|public|void|int|float|string|object|for|foreach|in|if|ref|null|event|async|await|interface|enum|static|readonly|private|return|virtual|override|yield|bool|while|try|finally|where|as|out';
 const paint = s => s.split(new RegExp(`(//.*|"[^"\\n]*"|\\b(?:${KW})\\b)`)).map((x, i) => i % 2 ? `<span class="${x[0] === '/' ? 'c' : x[0] === '"' ? 's' : 'k'}">${esc(x)}</span>` : esc(x)).join('');
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -338,7 +339,7 @@ function viewResult() {
   $('view').innerHTML = `<h2>${ok ? 'Đạt' : 'Chưa đạt'}: đúng ${rec.ok}/${rec.n} câu (${pct}%)</h2><p>${testName(rec.k)}, làm trong ${clock(rec.s)}. ${ok ? 'Bạn có thể đi tiếp.' : 'Cần 80% để đạt. Xem lại các câu sai rồi thử lại, tốt nhất là vào ngày mai.'}</p>
   <div class="row">${bad.length ? '<button class="main" id="redo">Ôn các câu chưa đúng</button>' : ''}<button id="examhome">Về trang kiểm tra</button></div>
   <h3>Theo chủ đề</h3>${tops.map(x => `<div class="score"><span><a href="#chu-de-${x.t.id}">${esc(x.t.n)}</a></span><span class="bar"><i style="width:${x.ok / x.n * 100}%"></i></span><b>${x.ok}/${x.n}</b></div>`).join('')}
-  ${bad.length ? '<h3>Các câu chưa đúng</h3>' + bad.map(r => `<details><summary>${esc(r.q.q)}</summary>${r.q.c ? `<pre tabindex="0">${paint(r.q.c)}</pre>` : ''}<p>Bạn trả lời: ${esc(say(r))}</p><p><strong>Đáp án: ${esc(r.q.o || r.q.a[0])}</strong></p><p>${rich(r.q.e)}</p></details>`).join('') : ''}`;
+  ${bad.length ? '<h3>Các câu chưa đúng</h3>' + bad.map(r => `<details><summary>${esc(r.q.q)}</summary>${r.q.c ? `<pre tabindex="0">${paint(r.q.c)}</pre>` : ''}<p>Bạn trả lời: ${esc(say(r))}</p><p><strong>Đáp án: ${esc(r.q.o || r.q.a[0])}</strong></p>${tell(r.q.e)}</details>`).join('') : ''}`;
 }
 
 function viewNotes() {
@@ -397,7 +398,7 @@ function grade(ok, chosen) {
   });
   if (q.o) { $('ans').readOnly = true; $('check').disabled = true; $('hint').textContent = ''; }
   const p = S.q[q.id];
-  $('res').innerHTML = `<div class="res"><strong class="${ok ? 'y' : 'n'}">${ok ? 'Đúng' : 'Chưa đúng'}</strong>${q.o ? `, đáp án là <code>${esc(q.o)}</code>` : ''}<p>${rich(q.e)}</p><p class="meta">${ok ? 'Ôn lại vào ' + showDay(p.d) : 'Đã đưa vào danh sách cần ôn'}</p></div>`;
+  $('res').innerHTML = `<div class="res"><strong class="${ok ? 'y' : 'n'}">${ok ? 'Đúng' : 'Chưa đúng'}</strong>${q.o ? `, đáp án là <code>${esc(q.o)}</code>` : ''}${tell(q.e)}<p class="meta">${ok ? 'Ôn lại vào ' + showDay(p.d) : 'Đã đưa vào danh sách cần ôn'}</p></div>`;
   $('note-box').innerHTML = `<label for="note">Ghi chú của bạn cho câu này (tự lưu)</label><textarea id="note" data-note="${q.id}">${esc(S.notes[q.id]?.x || '')}</textarea>`;
   $('idk').hidden = true;
   $('next').textContent = run.pos + 1 < run.list.length ? 'Câu tiếp' : 'Xem kết quả';
@@ -413,7 +414,7 @@ function check() {
 }
 
 // ---- Phiêu lưu ----
-const rpg = Rpg({ todayList, $, esc, rich, paint, shuffle, today, topicOf, count, weekQs, weekKey, startRun, go, save, setScene, device, get S() { return S; } });
+const rpg = Rpg({ tell, todayList, $, esc, rich, paint, shuffle, today, topicOf, count, weekQs, weekKey, startRun, go, save, setScene, device, get S() { return S; } });
 
 // ---- Sự kiện ----
 const RUNS = {

@@ -181,3 +181,4 @@ header{padding-inline:16px}header>div{max-width:1240px}
 .idea{border-left:4px solid #ffcf4a;background:var(--zone);padding:14px 18px;margin:0 0 8px}
 .points{list-style:none;counter-reset:n;padding:0;margin:0 0 28px}.points li{counter-increment:n;padding:18px 0 4px;border-bottom:1px solid #3b5080}
 .points h3{margin:0 0 6px;color:#ffcf4a}.points h3::before{content:counter(n) ". "}.points h3 code{font-size:.75em}.points p{margin:0 0 12px}.points pre{margin:0 0 14px}
+#view h2,#view h3,#view p,#view li,#view p code,#view .opts button{overflow-wrap:anywhere}

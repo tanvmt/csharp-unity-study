@@ -44,6 +44,7 @@ Mỗi chủ đề là một file trong `data/`. Thêm một mục vào `qs`:
 - Lý thuyết nằm ở `data/theory.js`: `s` là ví dụ đời thường mở đầu, mỗi ý trong `th` là `['kết luận', 'giải thích', code nếu cần]`. Viết cho người mới gặp khái niệm lần đầu.
 - Ví dụ sửa code nằm ở `ex`: `{n:'Tên', bad:R`...`, good:R`...`, e:'Giải thích'}`, `bad` có thể bỏ.
 - Viết các đáp án nhiễu dài tương đương đáp án đúng, `check.js` sẽ báo nếu lệch nhiều.
+- Giải thích (`e`) viết cho người vừa trả lời sai: đi từng bước, nói vì sao dễ nhầm, rồi cách sửa. Dùng `\n` để xuống đoạn.
 - `strict:true` nếu đáp án phân biệt chữ hoa và chữ thường.
 - Chủ đề mới: tạo file trong `data/`, thêm thẻ `<script>` vào `index.html` tên chủ đề vào `data/plan.js`, lý thuyết vào `data/theory.js`.
 

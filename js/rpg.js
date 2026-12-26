@@ -199,7 +199,7 @@ globalThis.Rpg = app => {
     <div class="talk">${Sprites.draw(b.k, '')}<div><p class="meta">${esc(app.topicOf(x.t).n)}</p><h2>${esc(x.q)}</h2></div></div>${x.c ? `<pre tabindex="0">${paint(x.c)}</pre>` : ''}`
     + (x.a ? `<div class="opts">${b.cur.order.filter(i => !b.cur.hide.includes(i)).map(i => `<button data-hit="${i}" ${over ? 'disabled' : ''} class="${over && i === 0 ? 'good' : over && i === b.cur.v ? 'wrong' : ''}">${esc(x.a[i])}</button>`).join('')}</div>`
            : `<div class="ask"><input id="bt-ans" aria-label="Câu trả lời" placeholder="Gõ câu trả lời" autocomplete="off" autocapitalize="off" spellcheck="false" ${over ? 'readonly' : ''} value="${esc(b.cur.v || '')}"><button class="main" id="bt-hit" ${over ? 'disabled' : ''}>Ra đòn</button></div><p id="hint" role="alert"></p>`)
-    + (over ? `<div class="res" id="bt-res"><strong class="${b.cur.ok ? 'y' : 'n'}">${b.cur.ok ? 'Đúng' : 'Chưa đúng'}</strong>${x.o ? `, đáp án là <code>${esc(x.o)}</code>` : ''}<p>${rich(x.e)}</p></div>
+    + (over ? `<div class="res" id="bt-res"><strong class="${b.cur.ok ? 'y' : 'n'}">${b.cur.ok ? 'Đúng' : 'Chưa đúng'}</strong>${x.o ? `, đáp án là <code>${esc(x.o)}</code>` : ''}${app.tell(x.e)}</div>
         <div class="row"><button class="main" id="bt-next">${b.bhp <= 0 || b.hp <= 0 ? 'Xem kết quả' : 'Lượt tiếp'}</button></div>`
       : `<div class="row">${x.a ? `<button id="bt-scan" ${b.scan && !b.cur.hide.length ? '' : 'disabled'}>Soi: bỏ 2 đáp án sai (${b.scan})</button>` : ''}<button id="bt-potion" ${b.potion && b.hp < b.max ? '' : 'disabled'}>Bình máu +40 (${b.potion})</button><button id="bt-pass">Không biết, chịu đòn</button><button id="bt-run">Rút lui</button></div>`) + '</div></div>';
     World.arena($('arena'), { i: PLAN.findIndex(w => app.weekKey(w) === b.k), fx: b.fx, text: b.fx ? b.num : '', dead: b.bhp <= 0 });
@@ -209,7 +209,7 @@ globalThis.Rpg = app => {
     app.setScene('panel', e.win ? 'Chiến thắng' : 'Thất bại');
     $('view').innerHTML = `<section class="hero ending">${Sprites.draw(e.win ? 'hero' : e.k, e.win ? 'Bạn' : B.n)}<div class="who"><h2>${e.win ? `Đã hạ ${B.n}!` : `${B.n} đã thắng trận này`}</h2>
       <p>${e.win ? (e.first ? `Nhận chiến lợi phẩm: ${B.loot}, tăng 5 máu tối đa.` : 'Trùm này bạn đã hạ trước đó, thưởng ít hơn.') : 'Bạn vẫn giữ XP từ các câu đã trả lời. Ôn các câu sai rồi quay lại.'}</p>${gained(e.g)}</div></section>
-    ${e.bad.length ? `<h3>Câu bạn trả lời sai trong trận</h3><ul class="theory">${e.bad.map(id => `<li>${esc(q(id).q)} <br><small>${rich(q(id).e)}</small></li>`).join('')}</ul>` : '<p>Không sai câu nào.</p>'}
+    ${e.bad.length ? `<h3>Câu bạn trả lời sai trong trận</h3><ul class="theory">${e.bad.map(id => `<li>${esc(q(id).q)} ${app.tell(q(id).e)}</li>`).join('')}</ul>` : '<p>Không sai câu nào.</p>'}
     <div class="row">${e.bad.length ? '<button class="main" id="bt-review">Ôn các câu này</button>' : ''}${e.win ? '' : `<button data-boss="${e.k}">Đấu lại</button>`}<button id="to-map">Về bản đồ</button></div>`;
   }
 
@@ -220,7 +220,7 @@ globalThis.Rpg = app => {
     const h = HUNT.find(x => x.id === hunt.id), lines = parse(h.c), over = hunt.done;
     $('view').innerHTML = `<p class="meta">Săn bug, ${esc(app.topicOf(h.t).n)}</p><h2>${esc(h.q)}</h2><p>${over ? '' : `Bấm vào dòng gây ra lỗi. ${stars(hunt.left)}`}</p>
     <div class="code" role="group" aria-label="Các dòng code">${lines.map((l, i) => l.x.trim() ? `<button data-line="${i}" ${over || hunt.miss.includes(i) ? 'disabled' : ''} class="${over && l.bug ? 'good' : hunt.miss.includes(i) ? 'wrong' : ''}"><span>${i + 1}</span><code>${paint(l.x)}</code></button>` : `<div><span>${i + 1}</span></div>`).join('')}</div>
-    <div aria-live="polite">${over ? `<div class="res"><strong class="${hunt.found ? 'y' : 'n'}">${hunt.found ? 'Bắt được bug!' : 'Bug nằm ở dòng được tô xanh'}</strong> ${hunt.found ? stars(hunt.left) : ''}<p>${rich(h.e)}</p>${hunt.g ? gained(hunt.g) : ''}</div><p class="meta">Cách sửa</p><pre tabindex="0">${paint(h.fix)}</pre>`
+    <div aria-live="polite">${over ? `<div class="res"><strong class="${hunt.found ? 'y' : 'n'}">${hunt.found ? 'Bắt được bug!' : 'Bug nằm ở dòng được tô xanh'}</strong> ${hunt.found ? stars(hunt.left) : ''}${app.tell(h.e)}${hunt.g ? gained(hunt.g) : ''}</div><p class="meta">Cách sửa</p><pre tabindex="0">${paint(h.fix)}</pre>`
       : hunt.miss.length ? '<p><strong>Dòng này ổn.</strong> Đọc lại triệu chứng, rồi lần theo dữ liệu từ trên xuống.</p>' : ''}</div>
     <div class="row">${over ? '<button class="main" id="hunt-next">Bug tiếp theo</button>' : '<button id="hunt-give">Xem đáp án</button>'}<button id="to-map">Về bản đồ</button></div>`;
   }
