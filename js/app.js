@@ -134,6 +134,10 @@ function nextStep(w) {
 }
 const weekState = w => nextStep(w) ? (count(weekQs(w)).seen || ticked(w.doing.id) ? 'Đang học, tiếp theo: ' : 'Tiếp theo: ') + nextStep(w) : 'Đã xong';
 const box = (id, text) => `<label class="task"><input type="checkbox" id="task-${id}" data-task="${id}" ${ticked(id) ? 'checked' : ''}><span>${text}</span></label>`;
+// Đề bài tự làm, dùng chung cho trang Lộ trình và Lịch.
+const doingWork = d => `<p>${rich(d.g)}</p><ol>${d.how.map(x => `<li>${rich(x)}</li>`).join('')}</ol>
+  ${d.hints.map((h, i) => `<details class="how"><summary>Gợi ý ${i + 1}</summary><p>${rich(h)}</p></details>`).join('')}
+  ${box(d.id, 'Tôi đã làm xong<small>Xong khi: ' + rich(d.c) + '</small>')}`;
 function viewPlan() {
   const now = PLAN.findIndex(nextStep);
   $('view').innerHTML = `<h2>Lộ trình ${PLAN.length} tuần</h2>
@@ -151,7 +155,7 @@ function viewPlan() {
     <h3>Chia theo ngày</h3>${weekDays(i)}
     <ol class="steps"><li><h3>Đọc lý thuyết</h3><p>${w.topics.map(id => `<a href="#chu-de-${id}">${esc(topicOf(id).n)}</a>`).join(', ')}. Với mỗi ví dụ "Dễ sai", tự tìm lỗi trước khi xem "Nên viết".</p></li>
     <li><h3>Làm câu hỏi</h3><p>Đã học ${c.seen}/${c.n} câu, nhớ chắc ${c.solid}.</p><div class="row"><button data-run="week" data-i="${i}">${c.seen < c.n ? `Làm ${Math.min(10, c.n - c.seen)} câu mới` : 'Làm lại các câu của tuần'}</button></div></li>
-    <li><h3>Thực hành</h3>${labOf(w).map(l => `<p>${labDone(l) ? 'Đã xong bài' : 'Bài'} sửa lỗi trong Unity 6, có chấm tự động: <a href="#thuc-hanh">${esc(l.name)}</a></p>`).join('')}<p>${labOf(w).length ? 'Hoặc tự làm từ đầu: ' : ''}<strong>${esc(w.doing.x)}</strong></p><ul>${w.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(w.doing.c) + '</small>')}</li>
+    <li><h3>Thực hành</h3>${labOf(w).map(l => `<p>${labDone(l) ? 'Đã xong bài' : 'Bài'} sửa lỗi trong Unity 6, có chấm tự động: <a href="#thuc-hanh">${esc(l.name)}</a></p>`).join('')}<p>${labOf(w).length ? 'Hoặc tự làm từ đầu: ' : ''}<strong>${esc(w.doing.x)}</strong></p>${doingWork(w.doing)}</li>
     <li><h3>Tự giải thích, không nhìn tài liệu</h3><ul>${w.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(w.ask.id, 'Tôi giải thích được cả ' + w.ask.list.length + ' câu<small>Câu nào ấp úng thì đọc lại lý thuyết, mai thử lại.</small>')}</li>
     <li><h3>Thử thách cuối tuần</h3><p>${passed(w) ? 'Đã vượt qua.' : 'Chọn một: hạ trùm của vùng, hoặc đạt 80% bài kiểm tra tính giờ.'}</p><div class="row"><button data-boss="${weekKey(w)}">Đấu trùm</button><button data-exam="${weekKey(w)}">Làm bài kiểm tra tuần ${i + 1}</button></div></li></ol></details>`;
   }).join('');
@@ -215,7 +219,7 @@ function dayWork(w, i) {
     <div class="row"><button data-run="day" data-w="${w}" data-i="${i}">${c.seen < c.n ? `Làm ${c.n - c.seen} câu của ngày này` : 'Làm lại các câu của ngày này'}</button></div>`;
   }
   if (i === 3) return `${done}<ol><li>Mở <a href="#thuc-hanh">${esc(lab.name)}</a> trong Unity, bấm Chơi thử để thấy bug.</li><li>Tự tìm nguyên nhân và sửa. Bí thì mở từng gợi ý.</li><li>Bấm Chấm bài, đạt hết thì nhập mã để nhận XP.</li></ol>`;
-  if (i === 4) return `${done}<p>${labDone(lab) ? 'Bạn đã xong bài Unity, nên phần này là tự chọn.' : 'Nếu bài Unity chưa đạt thì làm nốt. Xong rồi mới tới phần này.'}</p><p><strong>${esc(W.doing.x)}</strong></p><ol>${W.doing.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${box(W.doing.id, 'Tôi đã làm xong<small>Xong khi: ' + esc(W.doing.c) + '</small>')}`;
+  if (i === 4) return `${done}<p>${labDone(lab) ? 'Bạn đã xong bài Unity, nên phần này là tự chọn.' : 'Nếu bài Unity chưa đạt thì làm nốt. Xong rồi mới tới phần này.'}</p><p><strong>${esc(W.doing.x)}</strong></p>${doingWork(W.doing)}`;
   if (i === 5) return `${done}<p>Đóng tài liệu, trả lời bằng lời của mình:</p><ul>${W.ask.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${box(W.ask.id, 'Tôi giải thích được cả ' + W.ask.list.length + ' câu')}
     <p>${passed(W) ? 'Bạn đã vượt qua thử thách cuối tuần.' : 'Sau đó chọn một: hạ trùm của vùng, hoặc đạt 80% bài kiểm tra.'}</p><div class="row"><button data-boss="${weekKey(W)}">Đấu trùm</button><button data-exam="${weekKey(W)}">Làm bài kiểm tra tuần ${w + 1}</button></div>`;
   return '<p>Chỉ ôn các câu tới hạn. Tuần này còn việc nào chưa xong thì làm nốt.</p>';

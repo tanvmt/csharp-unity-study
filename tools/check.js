@@ -33,6 +33,10 @@ for (const t of TOPICS) {
     if (c && c.split('\n').some(l => l.length > 90)) err.push(`theory.js ${t.id}: "${h}" có dòng code quá dài`);
   }
 }
+for (const { doing: d } of PLAN) {
+  if (!d.g || !d.c || !d.how?.length || !d.hints?.length) { err.push(`${d.id}: bài tự làm thiếu g, how, hints hoặc c`); continue; }
+  if ([d.g, d.c, ...d.how, ...d.hints].some(z => z.split('`').length % 2 === 0 || z.split('**').length % 2 === 0)) err.push(`${d.id}: có dấu \` hoặc ** chưa đóng`);
+}
 for (const w of PLAN) for (const t of w.topics) if (!TOPICS.some(x => x.id === t)) err.push(`plan.js: không có chủ đề ${t}`);
 for (const t of TOPICS) if (!PLAN.some(w => w.topics.includes(t.id))) err.push(`plan.js: chủ đề ${t.id} chưa nằm trong tuần nào`);
 const lab = require('./lab.js'), at = f => path.join(root, 'unity', f);
