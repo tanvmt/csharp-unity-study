@@ -565,17 +565,20 @@ if ((!started || audioOn()) && scene() === 'world') {
 const versionOf = html => (html.match(/\?v=\w+/g) || []).join();
 let lastCheck = 0;
 async function checkUpdate() {
-  if (!location.protocol.startsWith('http') || Date.now() - lastCheck < 6e4) return;
+  if (!location.protocol.startsWith('http') || document.hidden || !$('update').hidden || Date.now() - lastCheck < 6e4) return;
+  const first = !lastCheck;
   lastCheck = Date.now();
   try {
     const r = await fetch(location.pathname, { cache: 'reload' }), v = r.ok ? versionOf(await r.text()) : '';
     if (!v || v === versionOf([...document.querySelectorAll('script[src],link[href]')].map(x => x.getAttribute('src') || x.getAttribute('href')).join())) return;
-    // Vừa mở trang, chưa bấm gì: tải lại luôn, mỗi bản chỉ thử một lần để không lặp vô hạn.
-    if (!navigator.userActivation?.hasBeenActive && sessionStorage.getItem('csu-study-reload') !== v) { sessionStorage.setItem('csu-study-reload', v); return location.reload(); }
+    // Lần hỏi đầu, chưa bấm gì: tải lại luôn, mỗi bản chỉ thử một lần để không lặp vô hạn.
+    if (first && !navigator.userActivation?.hasBeenActive && sessionStorage.getItem('csu-study-reload') !== v) { sessionStorage.setItem('csu-study-reload', v); return location.reload(); }
     $('update').hidden = false;
   } catch {}
 }
 $('update').onclick = () => location.reload();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+document.addEventListener('visibilitychange', checkUpdate);
+addEventListener('focus', checkUpdate);
+setInterval(checkUpdate, 12e4); // trang mở sẵn cạnh cửa sổ khác thì không có hai sự kiện trên
 checkUpdate();
 }
